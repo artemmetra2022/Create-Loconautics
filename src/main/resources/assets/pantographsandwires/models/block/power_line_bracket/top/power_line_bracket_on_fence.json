@@ -1,0 +1,11 @@
+{
+	"loader": "dragonlib:multipart_obj",
+	"automatic_culling": true,
+	"shade_quads": true,
+	"flip_v": true,
+	"emissive_ambient": false,
+	"model": "pantographsandwires:models/block/power_line_bracket/top/power_line_bracket_on_fence.obj",
+	"textures": {
+		"particle": "pantographsandwires:block/metal"
+	}
+}

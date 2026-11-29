@@ -1,0 +1,26 @@
+{
+	"loader": "dragonlib:multipart_obj",
+	"automatic_culling": true,
+	"shade_quads": true,
+	"flip_v": true,
+	"emissive_ambient": false,
+	"model": "pantographsandwires:models/block/power_line_bracket/bottom/power_line_bracket_on_wall2.obj",
+	"textures": {
+		"particle": "pantographsandwires:block/metal"
+	},
+	"add": [
+	  {
+		"model": "pantographsandwires:models/block/power_line_bracket/bottom/power_line_bracket_on_wall.obj",
+		"rotation": [
+		  0.0,
+		  0.0,
+		  0.0
+		],
+		"offset": [
+		  0.0,
+		  0.0,
+		  16.0
+		]
+	  }
+	]
+}

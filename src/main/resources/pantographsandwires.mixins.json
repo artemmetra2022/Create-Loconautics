@@ -1,0 +1,37 @@
+{
+  "required": true,
+  "package": "de.mrjulsen.paw.mixin",
+  "plugin": "de.mrjulsen.paw.mixin.MixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "client.CompiledSectionMixin",
+    "client.GameRendererMixin",
+    "client.GuiGraphicsMixin",
+    "client.LevelRendererMixin",
+    "client.MinecraftMixin",
+    "client.MultiPlayerGameModeMixin",
+    "client.ParticleEngineMixin",
+    "client.RenderSectionMixin"
+  ],
+  "mixins": [
+    "AbstractBlockStateMixin",
+    "AxeItemMixin",
+    "BlockItemMixin",
+    "BlockPlaceContextMixin",
+    "BlockStateBaseMixin",
+    "ChunkMapMixin",
+    "ContraptionAccessor",
+    "DimensionDataStorageAccessor",
+    "HitResultTypesMixin",
+    "HoneycombItemMixin",
+    "LevelMixin",
+    "ServerLevelMixin",
+    "datafixer.ChunkSerializerMixin",
+    "sodium.RenderSectionManagerMixin",
+    "sodium.WorldSliceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

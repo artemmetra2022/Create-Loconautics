@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "#pantographsandwires:concrete_pillars",
+        "#pantographsandwires:concrete_posts",
+        "pantographsandwires:coal_coke_block"
+    ]
+}
