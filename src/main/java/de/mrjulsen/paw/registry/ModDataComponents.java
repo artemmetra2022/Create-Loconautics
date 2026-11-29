@@ -1,5 +1,6 @@
 package de.mrjulsen.paw.registry;
 
+import com.lycoris.loconautics.LoconauticsConstants;
 import de.mrjulsen.paw.PantographsAndWires;
 import de.mrjulsen.paw.components.WireAmountComponent;
 import de.mrjulsen.paw.components.WireConnectionDataComponent;
@@ -8,6 +9,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Supplier;
@@ -15,23 +17,23 @@ import java.util.function.Supplier;
 public final class ModDataComponents {
     private ModDataComponents() {}
 
-    public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(PantographsAndWires.MOD_ID, Registries.DATA_COMPONENT_TYPE);
+    public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(LoconauticsConstants.MOD_ID, Registries.DATA_COMPONENT_TYPE);
 
-    public static final RegistrySupplier<DataComponentType<WireConnectionDataComponent>> WIRE_CONNECTION_DATA = COMPONENTS.register("wire_connection_data", () ->
+    public static final RegistrySupplier<DataComponentType<WireConnectionDataComponent>> WIRE_CONNECTION_DATA = COMPONENTS.register(ResourceLocation.fromNamespaceAndPath(PantographsAndWires.MOD_ID, "wire_connection_data"), () ->
             new DataComponentType.Builder<WireConnectionDataComponent>()
                     .persistent(WireConnectionDataComponent.CODEC)
                     .networkSynchronized(WireConnectionDataComponent.STREAM_CODEC)
                     .build()
     );
 
-    public static final RegistrySupplier<DataComponentType<WireAmountComponent>> WIRE_AMOUNT = COMPONENTS.register("wire_amount", () ->
+    public static final RegistrySupplier<DataComponentType<WireAmountComponent>> WIRE_AMOUNT = COMPONENTS.register(ResourceLocation.fromNamespaceAndPath(PantographsAndWires.MOD_ID, "wire_amount"), () ->
             new DataComponentType.Builder<WireAmountComponent>()
                     .persistent(WireAmountComponent.CODEC)
                     .networkSynchronized(WireAmountComponent.STREAM_CODEC)
                     .build()
     );
 
-    public static final RegistrySupplier<DataComponentType<WireSubtypeComponent>> WIRE_SUBTYPE = COMPONENTS.register("wire_subtype", () ->
+    public static final RegistrySupplier<DataComponentType<WireSubtypeComponent>> WIRE_SUBTYPE = COMPONENTS.register(ResourceLocation.fromNamespaceAndPath(PantographsAndWires.MOD_ID, "wire_subtype"), () ->
             new DataComponentType.Builder<WireSubtypeComponent>()
                     .persistent(WireSubtypeComponent.CODEC)
                     .networkSynchronized(WireSubtypeComponent.STREAM_CODEC)
