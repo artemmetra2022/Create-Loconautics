@@ -110,8 +110,15 @@ public class SafetyBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 
     private final Map<UUID, RedWatch> redWatch = new HashMap<>();
 
-    private record RedWatch(UUID boundary, double gap, boolean danger) {
+    /**
+     * armed is the signal this car saw at danger from a distance, so it could still have stopped for it. A signal
+     * that only turns red as the nose reaches it (the section ahead gets occupied by this very car) never arms.
+     */
+    private record RedWatch(UUID boundary, double gap, boolean danger, UUID armed) {
     }
+
+    /** a red signal only counts as passed when it was seen red at least this far away, in blocks */
+    private static final double ARM_GAP = 4.0;
 
     // carriage blocks found by the last scan
     private ServerSubLevel scannedSub;
@@ -480,17 +487,28 @@ public class SafetyBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
             UUID boundary = ahead == null ? null : ahead.signal().getId();
             double gap = ahead == null ? Double.NaN : ahead.distance();
             RedWatch previous = redWatch.get(car.id());
+            UUID armed = previous == null ? null : previous.armed;
+            if (boundary != null && danger && !Double.isNaN(gap) && gap > Math.max(ARM_GAP, blocksPerSecond * 0.3)) {
+                armed = boundary;
+            } else if (boundary != null && !danger && boundary.equals(armed)) {
+                // it cleared before the car got there
+                armed = null;
+            }
             if (blocksPerSecond >= RELEASE_SPEED) {
-                if (danger && !Double.isNaN(gap) && gap <= 0.0) {
+                if (danger && boundary != null && boundary.equals(armed) && !Double.isNaN(gap) && gap <= 0.0) {
                     passed = true;
                 } else if (previous != null && previous.danger && previous.boundary != null
+                        && previous.boundary.equals(previous.armed)
                         && !previous.boundary.equals(boundary)
                         && !Double.isNaN(previous.gap)
                         && previous.gap <= Math.max(2.0, blocksPerSecond * 0.25 + 1.0)) {
                     passed = true;
                 }
             }
-            redWatch.put(car.id(), new RedWatch(boundary, gap, danger));
+            if (armed != null && !armed.equals(boundary)) {
+                armed = null;
+            }
+            redWatch.put(car.id(), new RedWatch(boundary, gap, danger, armed));
         }
         return passed;
     }

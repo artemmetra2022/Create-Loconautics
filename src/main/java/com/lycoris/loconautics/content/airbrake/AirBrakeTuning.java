@@ -33,13 +33,17 @@ public final class AirBrakeTuning {
 
     /** Service cylinder pressure at a full 1.5 bar pipe drop, the old service ceiling. */
     public static final float BASE_SERVICE_CYLINDER_BAR = 3.8f;
-    /** Cylinder pressure at the deepest service step (position 9); positions 8 and 9 brake harder than 2-7. */
+    /** Cylinder pressure at the deepest service step (position 9); positions 7-9 brake harder than 2-6. */
     public static final float HEAVY_SERVICE_CYLINDER_BAR = 5.0f;
     private static final float FULL_SERVICE_DROP_BAR = 1.5f;
-    private static final float HEAVY_START_DROP_BAR = 1.18f;
+    /** Brake pipe drop of position 6, the last step that still follows the original linear curve. */
+    private static final float LINEAR_END_DROP_BAR = 0.98f;
+    private static final float POSITION_7_DROP_BAR = 1.18f;
     private static final float POSITION_8_DROP_BAR = 1.43f;
     private static final float POSITION_9_DROP_BAR = 1.68f;
-    private static final float POSITION_8_CYLINDER_BAR = 4.2f;
+    /** Positions 7 and 8 were slightly strengthened (they used to give about 3.0 and 4.2 bar). */
+    private static final float POSITION_7_CYLINDER_BAR = 3.2f;
+    private static final float POSITION_8_CYLINDER_BAR = 4.4f;
 
     private AirBrakeTuning() {
     }
@@ -68,19 +72,23 @@ public final class AirBrakeTuning {
     }
 
     /**
-     * Service brake cylinder pressure for a brake pipe drop below its reference. Positions 2-7 keep the
-     * original linear curve; past position 7 the curve keeps rising through 8 (4.2 bar) up to 9 (5.0 bar),
-     * so the last two steps brake clearly harder than the rest without reaching emergency braking.
+     * Service brake cylinder pressure for a brake pipe drop below its reference. Positions 2-6 keep the
+     * original linear curve; positions 7 (3.2 bar) and 8 (4.4 bar) brake a little harder than that curve,
+     * and position 9 (5.0 bar) is the deepest service step, still short of emergency braking.
      */
     public static float serviceCylinderBar(float pipeDropBar) {
         float drop = Math.max(0f, pipeDropBar);
-        if (drop <= HEAVY_START_DROP_BAR) {
+        if (drop <= LINEAR_END_DROP_BAR) {
             return BASE_SERVICE_CYLINDER_BAR * drop / FULL_SERVICE_DROP_BAR;
         }
-        float start = BASE_SERVICE_CYLINDER_BAR * HEAVY_START_DROP_BAR / FULL_SERVICE_DROP_BAR;
+        float linearEnd = BASE_SERVICE_CYLINDER_BAR * LINEAR_END_DROP_BAR / FULL_SERVICE_DROP_BAR;
+        if (drop <= POSITION_7_DROP_BAR) {
+            return Mth.lerp((drop - LINEAR_END_DROP_BAR) / (POSITION_7_DROP_BAR - LINEAR_END_DROP_BAR),
+                    linearEnd, POSITION_7_CYLINDER_BAR);
+        }
         if (drop <= POSITION_8_DROP_BAR) {
-            return Mth.lerp((drop - HEAVY_START_DROP_BAR) / (POSITION_8_DROP_BAR - HEAVY_START_DROP_BAR),
-                    start, POSITION_8_CYLINDER_BAR);
+            return Mth.lerp((drop - POSITION_7_DROP_BAR) / (POSITION_8_DROP_BAR - POSITION_7_DROP_BAR),
+                    POSITION_7_CYLINDER_BAR, POSITION_8_CYLINDER_BAR);
         }
         float t = Mth.clamp((drop - POSITION_8_DROP_BAR) / (POSITION_9_DROP_BAR - POSITION_8_DROP_BAR), 0f, 1f);
         return Mth.lerp(t, POSITION_8_CYLINDER_BAR, HEAVY_SERVICE_CYLINDER_BAR);

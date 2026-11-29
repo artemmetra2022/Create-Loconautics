@@ -1,5 +1,15 @@
 # Loconautics Changelog
 
+## Ver 0.1.22BETA (unreleased changes)
+
+### Fixed
+- Driver's Brake Valve: lap (position 0) now really holds the brake pipe pressure. The passive pipe leak no longer runs in lap, so a lapped train no longer creeps into braking.
+- Emergency Brake stop cock and Brake Hose Connector: the goggles pressure no longer reads 0 all the time (the pipe pressure is now synced to the client).
+- Safety Unit: passing a green or yellow signal no longer trips the emergency brake. A signal now only counts as passed at danger if it was seen red from at least a few blocks away; a signal that flips to red as the car reaches it does not.
+
+### Changed
+- Air brake service positions 7 and 8 brake slightly harder (about 3.0 -> 3.2 bar and 4.2 -> 4.4 bar brake cylinder pressure). Positions 2-6 and 9 are unchanged.
+
 ## Ver 0.1.22BETA
 
 ### Added

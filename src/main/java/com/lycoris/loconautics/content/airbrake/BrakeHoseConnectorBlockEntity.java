@@ -15,6 +15,8 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,6 +42,31 @@ public class BrakeHoseConnectorBlockEntity extends SmartBlockEntity
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         behaviours.add(new SteelCableHolderBehaviour(this, strandCapacity()));
+    }
+
+
+    // the pipe bus only lives on the server, so the goggles read this synced copy
+    private float shownPipe;
+
+    private void syncPipe() {
+        float pipe = AirPipeBus.readPipePressure(this);
+        if (Math.abs(pipe - shownPipe) >= 0.05f || (pipe <= 0f) != (shownPipe <= 0f)) {
+            shownPipe = pipe;
+            setChanged();
+            sendData();
+        }
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        tag.putFloat("ShownPipe", shownPipe);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        shownPipe = tag.getFloat("ShownPipe");
     }
 
     public boolean isCockOpen() {
@@ -71,6 +98,7 @@ public class BrakeHoseConnectorBlockEntity extends SmartBlockEntity
         if (!(level instanceof ServerLevel serverLevel) || serverLevel.isClientSide) {
             return;
         }
+        syncPipe();
         if (!isCockOpen()) {
             return;
         }
@@ -117,7 +145,7 @@ public class BrakeHoseConnectorBlockEntity extends SmartBlockEntity
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean open = isCockOpen();
-        float pipe = AirPipeBus.readPipePressure(this);
+        float pipe = shownPipe;
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("loconautics.brake_hose_connector.goggles.header")
                 .withStyle(ChatFormatting.GRAY));

@@ -5,6 +5,8 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +28,31 @@ public class EmergencyBrakeBlockEntity extends SmartBlockEntity implements IHave
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
+
+    // the pipe bus only lives on the server, so the goggles read this synced copy
+    private float shownPipe;
+
+    private void syncPipe() {
+        float pipe = AirPipeBus.readPipePressure(this);
+        if (Math.abs(pipe - shownPipe) >= 0.05f || (pipe <= 0f) != (shownPipe <= 0f)) {
+            shownPipe = pipe;
+            setChanged();
+            sendData();
+        }
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        tag.putFloat("ShownPipe", shownPipe);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        shownPipe = tag.getFloat("ShownPipe");
+    }
+
     public boolean isPulled() {
         return getBlockState().getOptionalValue(EmergencyBrakeBlock.POWERED).orElse(false);
     }
@@ -36,6 +63,7 @@ public class EmergencyBrakeBlockEntity extends SmartBlockEntity implements IHave
         if (!(level instanceof ServerLevel serverLevel) || serverLevel.isClientSide) {
             return;
         }
+        syncPipe();
         if (!isPulled()) {
             return;
         }
@@ -59,7 +87,7 @@ public class EmergencyBrakeBlockEntity extends SmartBlockEntity implements IHave
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean pulled = isPulled();
-        float pipe = AirPipeBus.readPipePressure(this);
+        float pipe = shownPipe;
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("loconautics.emergency_brake.goggles.header")
                 .withStyle(ChatFormatting.GRAY));

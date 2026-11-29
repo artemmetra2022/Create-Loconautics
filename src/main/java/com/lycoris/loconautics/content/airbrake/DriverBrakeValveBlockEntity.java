@@ -122,8 +122,10 @@ public class DriverBrakeValveBlockEntity extends SmartBlockEntity implements IHa
             return;
         }
 
+        // lap closes every valve, so it holds the pipe exactly; the passive leak would otherwise bleed the pipe
+        // with nothing to refill it and creep the brakes on
         float leak = LoconauticsConfig.AIR_BRAKE_LEAK_RATE.get().floatValue();
-        if (leak > 0f && current > 0f) {
+        if (notch != 0 && leak > 0f && current > 0f) {
             current = Math.max(0f, current - leak);
         }
 
