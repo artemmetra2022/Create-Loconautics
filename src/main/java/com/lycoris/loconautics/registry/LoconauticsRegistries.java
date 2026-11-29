@@ -113,6 +113,13 @@ public final class LoconauticsRegistries {
                         }
                     });
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>>
+            TRAIN_BLUEPRINT_ID = DATA_COMPONENTS.register("train_blueprint_id", () ->
+                    DataComponentType.<String>builder()
+                            .persistent(com.mojang.serialization.Codec.STRING)
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BogeyChoice>>
             BOGEY_CHOICE = DATA_COMPONENTS.register("bogey_choice", () ->
                     DataComponentType.<BogeyChoice>builder()
@@ -739,6 +746,10 @@ public final class LoconauticsRegistries {
     public static final DeferredHolder<Item, Item> BOGEY =
             ITEMS.register("bogey", () -> new BogeyItem(new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> TRAIN_BLUEPRINT =
+            ITEMS.register("train_blueprint", () -> new com.lycoris.loconautics.content.blueprint.TrainBlueprintItem(
+                    new Item.Properties().stacksTo(1)));
+
     public static final DeferredHolder<Item, Item> CREATIVE_TRAIN_RELOCATOR =
             ITEMS.register("creative_train_relocator", () -> new CreativeTrainRelocatorItem(new Item.Properties().stacksTo(1)));
 
@@ -980,6 +991,9 @@ public final class LoconauticsRegistries {
                         output.accept(com.lycoris.loconautics.content.industrial.IndustrialBlocks.TANK_ITEM.get());
 
                         output.accept(CREATIVE_TRAIN_RELOCATOR.get());
+                        for (String bp : com.lycoris.loconautics.content.blueprint.TrainBlueprintItem.TAB_IDS) {
+                            output.accept(com.lycoris.loconautics.content.blueprint.TrainBlueprintItem.stackOf(bp));
+                        }
 
                         output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.FIREBOX_ITEM.get());
                         com.lycoris.loconautics.content.boiler.BoilerBlocks.forEachBodyItem((item, inTab) ->

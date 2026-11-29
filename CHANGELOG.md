@@ -2,6 +2,9 @@
 
 ## Ver 0.1.22BETA (unreleased changes)
 
+### Added
+- Train Blueprint item: right-click a straight track and the chosen train is placed and assembled on it at once. Blueprints are datapack files (`data/<ns>/train_blueprints/*.json`, palette + blocks, copycat materials set from the palette), so new trains can be added without code. Four drafts included: Diesel Locomotive, Electric Locomotive (two Pantographs & Wires pantographs on the roof, each over an electric traction motor), Passenger Car, Boxcar, plus large 5-wide / 6-high variants (Large Diesel, Large Electric, Panorama Car, High-Cube Boxcar). Copycats+ is an optional dependency.
+
 ### Fixed
 - Driver's Brake Valve: lap (position 0) now really holds the brake pipe pressure. The passive pipe leak no longer runs in lap, so a lapped train no longer creeps into braking.
 - Emergency Brake stop cock and Brake Hose Connector: the goggles pressure no longer reads 0 all the time (the pipe pressure is now synced to the client).

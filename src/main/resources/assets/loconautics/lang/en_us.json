@@ -2161,5 +2161,20 @@
   "loconautics.driver_hint.signal_hold": "Held at a red signal",
   "loconautics.driver_hint.brake_applied": "Brakes still applied",
   "loconautics.driver_hint.low_pipe": "Brake-pipe pressure too low",
-  "loconautics.driver_hint.doors_open": "Doors are open"
+  "loconautics.driver_hint.doors_open": "Doors are open",
+  "item.loconautics.train_blueprint": "Train Blueprint",
+  "item.loconautics.train_blueprint.named": "Blueprint: %s",
+  "loconautics.blueprint.error.blueprint_missing": "Unknown train blueprint: %s",
+  "loconautics.blueprint.error.click_track": "Click a track to place the train",
+  "loconautics.blueprint.error.straight_only": "Use a straight, level track (not diagonal or sloped)",
+  "loconautics.blueprint.error.no_room": "Not enough room: %s blocks are in the way",
+  "loconautics.blueprint.error.assemble_failed": "The train could not be assembled on this track",
+  "loconautics.blueprint.diesel_locomotive": "Diesel Locomotive",
+  "loconautics.blueprint.passenger_car": "Passenger Car",
+  "loconautics.blueprint.boxcar": "Boxcar",
+  "loconautics.blueprint.electric_locomotive": "Electric Locomotive",
+  "loconautics.blueprint.diesel_locomotive_large": "Large Diesel Locomotive",
+  "loconautics.blueprint.electric_locomotive_large": "Large Electric Locomotive",
+  "loconautics.blueprint.panorama_car": "Panorama Car",
+  "loconautics.blueprint.boxcar_large": "High-Cube Boxcar"
 }

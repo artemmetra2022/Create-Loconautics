@@ -114,3 +114,10 @@ type="required"
 versionRange="[4.8.4,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.loconautics]]
+modId="copycats"
+type="optional"
+versionRange="[1,)"
+ordering="AFTER"
+side="BOTH"
