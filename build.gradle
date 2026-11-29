@@ -30,6 +30,13 @@ repositories {
     maven { url = "https://maven.blamejared.com" }
     maven { url = "https://maven.theillusivec4.top/" }
 
+    // Forge Config API Port (transitive dependency of DragonLib)
+    maven {
+        name = "Fuzs"
+        url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
+        content { includeGroup("fuzs.forgeconfigapiport") }
+    }
+
     maven {
         name = "TerraformersMC"
         url = "https://maven.terraformersmc.com/releases/"
