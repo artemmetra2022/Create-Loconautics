@@ -23,6 +23,19 @@ public final class TrainSyncCache {
     static final java.util.Map<UUID, Double> SYNCED_SLIP = new java.util.HashMap<>();
     static final java.util.Map<UUID, Double> SYNCED_TOP = new java.util.HashMap<>();
 
+    static void clear() {
+        SYNCED_SPEED.clear();
+        SYNCED_WHEELDRIVE.clear();
+        SYNCED_DERAILED.clear();
+        SYNCED_BRAKED.clear();
+        SYNCED_OFFTRACK.clear();
+        SYNCED_CONSIST.clear();
+        SYNCED_DRIVEN.clear();
+        SYNCED_SLIPPING.clear();
+        SYNCED_SLIP.clear();
+        SYNCED_TOP.clear();
+    }
+
     static void retain(java.util.Set<UUID> live) {
         SYNCED_SPEED.keySet().retainAll(live);
         SYNCED_WHEELDRIVE.keySet().retainAll(live);

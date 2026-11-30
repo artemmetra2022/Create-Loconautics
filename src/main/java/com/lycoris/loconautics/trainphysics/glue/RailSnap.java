@@ -70,6 +70,10 @@ public final class RailSnap {
         LAST_SLIDE.put(id, slide);
     }
 
+    public static void clearAll() {
+        LAST_SLIDE.clear();
+    }
+
     public static void retain(java.util.Set<UUID> live) {
         LAST_SLIDE.keySet().retainAll(live);
     }

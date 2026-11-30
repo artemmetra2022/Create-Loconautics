@@ -39,7 +39,7 @@ public record BlockVariantApplyPacket(InteractionHand hand, ResourceLocation blo
     }
 
     public static void handle(BlockVariantApplyPacket packet, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player)) return;
+        if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
         context.enqueueWork(() -> {
             ItemStack held = player.getItemInHand(packet.hand());
             if (held.isEmpty()) return;

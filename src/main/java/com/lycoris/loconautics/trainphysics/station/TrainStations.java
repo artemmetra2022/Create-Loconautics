@@ -359,6 +359,12 @@ public final class TrainStations {
         return out;
     }
 
+    public static void clearAll() {
+        OWNERS.clear();
+        ownersTick = Integer.MIN_VALUE;
+        stationTickCounter = 0;
+    }
+
     public static SableTrain stopOwner(SableTrain train) {
         ServerLevel level = train.level();
         UUID id = train.car() == null ? null : train.car().subLevelId();

@@ -34,8 +34,20 @@ public final class LateParticles {
         return liveCount;
     }
 
-    private record Ranked(Particle particle, double distanceSqr) {
+    private static final class Ranked {
+        private Particle particle;
+        private double distanceSqr;
+
+        private Ranked set(Particle particle, double distanceSqr) {
+            this.particle = particle;
+            this.distanceSqr = distanceSqr;
+            return this;
+        }
     }
+
+    private static final List<Ranked> RANKED = new ArrayList<>();
+    private static final Comparator<Ranked> FARTHEST_FIRST =
+            Comparator.comparingDouble((Ranked entry) -> entry.distanceSqr).reversed();
 
     private LateParticles() {
     }
@@ -47,6 +59,8 @@ public final class LateParticles {
     public static void clear() {
         PENDING.clear();
         LIVE.clear();
+        RANKED.clear();
+        liveCount = 0;
     }
 
     private static double distanceSqr(Particle particle, Vec3 eye) {
@@ -64,14 +78,23 @@ public final class LateParticles {
         LIVE.removeIf(particle -> !particle.isAlive());
         liveCount = LIVE.size();
         if (LIVE.isEmpty()) {
+            RANKED.clear();
             return;
         }
         Vec3 eye = camera.getPosition();
-        List<Ranked> ranked = new ArrayList<>(LIVE.size());
-        for (Particle particle : LIVE) {
-            ranked.add(new Ranked(particle, distanceSqr(particle, eye)));
+        // Reuse ranking objects between frames rather than allocating one record per particle
+        // and a new list on every rendered frame.
+        while (RANKED.size() > LIVE.size()) {
+            RANKED.remove(RANKED.size() - 1);
         }
-        ranked.sort(Comparator.comparingDouble(entry -> -entry.distanceSqr()));
+        for (int i = 0; i < LIVE.size(); i++) {
+            Particle particle = LIVE.get(i);
+            if (i == RANKED.size()) {
+                RANKED.add(new Ranked());
+            }
+            RANKED.get(i).set(particle, distanceSqr(particle, eye));
+        }
+        RANKED.sort(FARTHEST_FIRST);
         Minecraft minecraft = Minecraft.getInstance();
         var modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
@@ -92,8 +115,8 @@ public final class LateParticles {
         RenderSystem.defaultBlendFunc();
 
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        for (Ranked entry : ranked) {
-            entry.particle().render(buffer, camera, partialTick);
+        for (Ranked entry : RANKED) {
+            entry.particle.render(buffer, camera, partialTick);
         }
         MeshData mesh = buffer.build();
         if (mesh != null) {

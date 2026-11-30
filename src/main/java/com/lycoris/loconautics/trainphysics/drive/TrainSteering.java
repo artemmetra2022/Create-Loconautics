@@ -95,6 +95,10 @@ final class TrainSteering {
         }
     }
 
+    static void clearAll() {
+        ISSUE274_MODE.clear();
+    }
+
     static void clearFollow(Car car) {
         for (SableTrain.Bogey bogey : car.bogeys()) {
             if (bogey.rail() != null) {

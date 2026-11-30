@@ -46,6 +46,12 @@ public final class TrainConsist {
     private TrainConsist() {
     }
 
+    public static void clearCache() {
+        CONSIST_HITS.clear();
+        CHAIN_HITS.clear();
+        hitsTick = Long.MIN_VALUE;
+    }
+
     private static void sweepHits(long tick) {
         if (tick != hitsTick) {
             CONSIST_HITS.clear();

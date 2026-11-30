@@ -84,6 +84,12 @@ public final class PortalColliders {
         return false;
     }
 
+    /** Drops references to physics scenes that are being destroyed with the stopped server. */
+    public static void clearAll() {
+        APPLIED.clear();
+        DIRTY.clear();
+    }
+
     public static void invalidate(UUID subLevelId) {
         if (APPLIED.containsKey(subLevelId)) {
             DIRTY.add(subLevelId);

@@ -44,4 +44,10 @@ public final class CartMoveTrace {
     public static void forget(UUID id) {
         LAST_CENTER.remove(id);
     }
+    /** Clears bounded movement-trace history between server sessions. */
+    public static void clearAll() {
+        LAST_CENTER.clear();
+        lines = 0;
+    }
+
 }

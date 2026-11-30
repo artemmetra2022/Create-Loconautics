@@ -9,8 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import java.util.Collection;
 import java.util.HashSet;
+import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
 public class AnalogControllerClientHandler {
@@ -18,14 +18,15 @@ public class AnalogControllerClientHandler {
     private static final int PACKET_RATE = 5;
 
     private static BlockPos mountedPos;
-    private static Collection<Integer> currentlyPressed = new HashSet<>();
+    private static int currentlyPressedMask;
     private static int packetCooldown;
+    private static final int KEY_COUNT = 7;
 
 
 
     public static void startControlling(BlockPos pos) {
         mountedPos = pos;
-        currentlyPressed.clear();
+        currentlyPressedMask = 0;
         packetCooldown = 0;
         Minecraft.getInstance().player.displayClientMessage(
                 Component.translatable("block.loconautics.analog_controller.start"),
@@ -46,9 +47,9 @@ public class AnalogControllerClientHandler {
 
         ControlsUtil.getControls().forEach(kb -> kb.setDown(ControlsUtil.isActuallyPressed(kb)));
 
-        if (!currentlyPressed.isEmpty()) {
+        if (currentlyPressedMask != 0) {
             CatnipServices.NETWORK.sendToServer(
-                    new AnalogControllerInputPacket(currentlyPressed, false, mountedPos)
+                    new AnalogControllerInputPacket(keysForMask(currentlyPressedMask), false, mountedPos)
             );
         }
 
@@ -58,14 +59,14 @@ public class AnalogControllerClientHandler {
         );
 
         mountedPos = null;
-        currentlyPressed.clear();
+        currentlyPressedMask = 0;
         packetCooldown = 0;
     }
 
     // no packets here, the server already dropped the driver when the world went away
     public static void clear() {
         mountedPos = null;
-        currentlyPressed.clear();
+        currentlyPressedMask = 0;
         packetCooldown = 0;
     }
 
@@ -123,11 +124,27 @@ public class AnalogControllerClientHandler {
         return top <= 0.0 ? 0.0 : Math.min(1.0, Math.abs(speed) / top);
     }
 
-    private static net.minecraft.client.KeyMapping[] controlKeys() {
-        net.minecraft.client.Options o = Minecraft.getInstance().options;
-        return new net.minecraft.client.KeyMapping[] {
-                o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint
-        };
+    private static int readPressedMask(long window) {
+        net.minecraft.client.Options options = Minecraft.getInstance().options;
+        int mask = 0;
+        if (isBoundKeyDown(window, options.keyUp)) mask |= 1;
+        if (isBoundKeyDown(window, options.keyDown)) mask |= 1 << 1;
+        if (isBoundKeyDown(window, options.keyLeft)) mask |= 1 << 2;
+        if (isBoundKeyDown(window, options.keyRight)) mask |= 1 << 3;
+        if (isBoundKeyDown(window, options.keyJump)) mask |= 1 << 4;
+        if (isBoundKeyDown(window, options.keyShift)) mask |= 1 << 5;
+        if (isBoundKeyDown(window, options.keySprint)) mask |= 1 << 6;
+        return mask;
+    }
+
+    private static Set<Integer> keysForMask(int mask) {
+        HashSet<Integer> keys = new HashSet<>(Integer.bitCount(mask));
+        for (int i = 0; i < KEY_COUNT; i++) {
+            if ((mask & (1 << i)) != 0) {
+                keys.add(i);
+            }
+        }
+        return Set.copyOf(keys);
     }
 
     private static boolean isBoundKeyDown(long window, net.minecraft.client.KeyMapping kb) {
@@ -153,42 +170,33 @@ public class AnalogControllerClientHandler {
 
         long window = mc.getWindow().getWindow();
 
-        net.minecraft.client.KeyMapping[] keys = controlKeys();
-        HashSet<Integer> pressedKeys = new HashSet<>();
-        for (int i = 0; i < keys.length; i++) {
-            if (isBoundKeyDown(window, keys[i])) {
-                pressedKeys.add(i);
-            }
-        }
+        int pressedMask = readPressedMask(window);
+        int newMask = pressedMask & ~currentlyPressedMask;
+        int releasedMask = currentlyPressedMask & ~pressedMask;
 
-        HashSet<Integer> newKeys = new HashSet<>(pressedKeys);
-        Collection<Integer> releasedKeys = new HashSet<>(currentlyPressed);
-        newKeys.removeAll(currentlyPressed);
-        releasedKeys.removeAll(pressedKeys);
-
-        if (!releasedKeys.isEmpty()) {
+        if (releasedMask != 0) {
             CatnipServices.NETWORK.sendToServer(
-                    new AnalogControllerInputPacket(releasedKeys, false, mountedPos)
+                    new AnalogControllerInputPacket(keysForMask(releasedMask), false, mountedPos)
             );
         }
 
-        if (!newKeys.isEmpty()) {
+        if (newMask != 0) {
             CatnipServices.NETWORK.sendToServer(
-                    new AnalogControllerInputPacket(newKeys, true, mountedPos)
+                    new AnalogControllerInputPacket(keysForMask(newMask), true, mountedPos)
             );
             packetCooldown = PACKET_RATE;
         }
 
-        if (packetCooldown <= 0 && !pressedKeys.isEmpty()) {
+        if (packetCooldown <= 0 && pressedMask != 0) {
             CatnipServices.NETWORK.sendToServer(
-                    new AnalogControllerInputPacket(pressedKeys, true, mountedPos)
+                    new AnalogControllerInputPacket(keysForMask(pressedMask), true, mountedPos)
             );
             packetCooldown = PACKET_RATE;
         }
 
         if (packetCooldown > 0) packetCooldown--;
 
-        currentlyPressed = pressedKeys;
+        currentlyPressedMask = pressedMask;
 
         ControlsUtil.getControls().forEach(kb -> kb.setDown(false));
     }

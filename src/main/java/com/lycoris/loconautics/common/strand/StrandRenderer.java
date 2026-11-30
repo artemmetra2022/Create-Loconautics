@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -44,7 +45,46 @@ public final class StrandRenderer {
         float at(UUID strandId, double cumDist, double total, float partialTick);
     }
 
-    private record RenderPoint(Quaternionf orientation, Vector3d position) {}
+    private static final class RenderPoint {
+        private final Quaternionf orientation = new Quaternionf();
+        private final Vector3d position = new Vector3d();
+
+        private RenderPoint set(Quaternionf orientation, double x, double y, double z) {
+            this.orientation.set(orientation);
+            this.position.set(x, y, z);
+            return this;
+        }
+
+        private Quaternionf orientation() {
+            return orientation;
+        }
+
+        private Vector3d position() {
+            return position;
+        }
+    }
+
+    /** Mutable scratch state is confined to the render thread and reused between strands/frames. */
+    private static final class RenderScratch {
+        private final List<RenderPoint> points = new ArrayList<>();
+        private final List<RenderPoint> pointPool = new ArrayList<>();
+        private final Vector3d first = new Vector3d();
+        private final Vector3d second = new Vector3d();
+        private final Vector3d normal = new Vector3d();
+        private final Vector3d a = new Vector3d();
+        private final Vector3d b = new Vector3d();
+        private final Vector3d step = new Vector3d();
+        private final Vector3d last = new Vector3d();
+        private final Vector3d anchor = new Vector3d();
+        private final Vector3d midpoint = new Vector3d();
+        private final Vector3d cross = new Vector3d();
+        private final BlockPos.MutableBlockPos lightPos = new BlockPos.MutableBlockPos();
+        private boolean liveStart;
+        private boolean liveEnd;
+        private final Quaternionf running = new Quaternionf();
+    }
+
+    private static final ThreadLocal<RenderScratch> SCRATCH = ThreadLocal.withInitial(RenderScratch::new);
 
     private StrandRenderer() {
     }
@@ -73,17 +113,23 @@ public final class StrandRenderer {
         SuperByteBuffer endKnot = endKnotModel == null || endKnotModel.get() == null ? knot
                 : CachedBuffers.partialFacing(endKnotModel, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
 
+        double renderDistance = mc.options.renderDistance().get() * 16.0 + 16.0;
+        double renderDistanceSqr = renderDistance * renderDistance;
+        RenderScratch scratch = SCRATCH.get();
         for (Map.Entry<UUID, ClientStrands.Strand> entry : strands.entries()) {
-            if (endGone(level, entry.getValue().start()) || endGone(level, entry.getValue().end())) {
+            ClientStrands.Strand strand = entry.getValue();
+            if (outsideRenderRange(level, strand, camera, renderDistanceSqr, scratch)) {
                 continue;
             }
-            List<RenderPoint> render = buildRenderPoints(level, partialTick, entry.getValue(), groundOffset);
+            List<RenderPoint> render = buildRenderPoints(level, partialTick, strand, groundOffset, scratch);
             if (render.size() < 2) {
                 continue;
             }
             VertexConsumer vb = buffer.getBuffer(RenderType.solid());
-            boolean knotAtStart = endKnotOn != null && endKnotOn.test(holderAt(level, entry.getValue().start()));
-            boolean knotAtEnd = endKnotOn != null && endKnotOn.test(holderAt(level, entry.getValue().end()));
+            BlockEntity startHolder = endKnotOn == null ? null : holderAt(level, strand.start());
+            BlockEntity endHolder = endKnotOn == null ? null : holderAt(level, strand.end());
+            boolean knotAtStart = endKnotOn != null && endKnotOn.test(startHolder);
+            boolean knotAtEnd = endKnotOn != null && endKnotOn.test(endHolder);
             double total = 0.0;
             if (swell != null) {
                 for (int i = 1; i < render.size(); i++) {
@@ -96,11 +142,11 @@ public final class StrandRenderer {
                 double length = render.get(i).position().distance(from.position());
                 float girth = swell == null ? 1.0f : swell.at(entry.getKey(), cum, total, partialTick);
                 Vector3d to = render.get(i).position();
-                Vector3d mid = new Vector3d((from.position().x + to.x) * 0.5, (from.position().y + to.y) * 0.5,
-                        (from.position().z + to.z) * 0.5);
+                Vector3d mid = scratch.midpoint.set((from.position().x + to.x) * 0.5,
+                        (from.position().y + to.y) * 0.5, (from.position().z + to.z) * 0.5);
                 if (!cutAt(entry.getValue(), mid)) {
                     boolean drawKnot = i > 1;
-                    renderSegment(level, ps, vb, middle, knot, from, length, camera, drawKnot, girth);
+                    renderSegment(level, ps, vb, middle, knot, from, length, camera, drawKnot, girth, scratch);
                 }
                 cum += length;
             }
@@ -108,29 +154,93 @@ public final class StrandRenderer {
             RenderPoint last = render.get(render.size() - 1);
             if (endKnotOn == null) {
                 if (!cutAt(entry.getValue(), first.position())) {
-                    renderKnot(level, ps, vb, knot, first, camera, 1.0f);
+                    renderKnot(level, ps, vb, knot, first, camera, 1.0f, scratch);
                 }
                 if (!cutAt(entry.getValue(), last.position())) {
-                    renderKnot(level, ps, vb, knot, last, camera, 1.0f);
+                    renderKnot(level, ps, vb, knot, last, camera, 1.0f, scratch);
                 }
             } else {
-                boolean startKnot = knotAtStart || holderAt(level, entry.getValue().start()) instanceof HoseConnectorBlockEntity;
-                boolean endKnotHere = knotAtEnd || holderAt(level, entry.getValue().end()) instanceof HoseConnectorBlockEntity;
+                boolean startKnot = knotAtStart || startHolder instanceof HoseConnectorBlockEntity;
+                boolean endKnotHere = knotAtEnd || endHolder instanceof HoseConnectorBlockEntity;
                 if (startKnot && !cutAt(entry.getValue(), first.position())) {
                     Vector3d p = first.position();
                     HoseDraw.nozzleKnotAtStart(ps, vb, endKnot, first.orientation(), p.x - camera.x,
-                            p.y - camera.y, p.z - camera.z, lightAt(level, p));
+                            p.y - camera.y, p.z - camera.z, lightAt(level, p, scratch));
                 }
                 if (endKnotHere && !cutAt(entry.getValue(), last.position())) {
                     Vector3d p = last.position();
                     HoseDraw.nozzleKnotAtEnd(ps, vb, endKnot, last.orientation(), p.x - camera.x,
-                            p.y - camera.y, p.z - camera.z, lightAt(level, p));
+                            p.y - camera.y, p.z - camera.z, lightAt(level, p, scratch));
                 }
             }
             if (entry.getKey().equals(outlined)) {
                 renderOutline(ps, buffer, render, camera);
             }
         }
+    }
+
+    /**
+     * Rope points are already sent in world space. If their conservative swept bounds are outside
+     * the client's render distance, skip per-segment transforms, light lookups and buffer work.
+     * Both previous and current positions are included so interpolation cannot pop at the boundary.
+     */
+    private static boolean outsideRenderRange(Level level, ClientStrands.Strand strand, Vec3 camera,
+                                               double maxDistanceSqr, RenderScratch scratch) {
+        List<ClientStrands.Point> points = strand.points();
+        if (points.size() < 2) {
+            return true;
+        }
+        double minX = Double.POSITIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY;
+        double minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY;
+        double maxY = Double.NEGATIVE_INFINITY;
+        double maxZ = Double.NEGATIVE_INFINITY;
+        for (ClientStrands.Point point : points) {
+            Vector3d current = point.position;
+            Vector3d previous = point.previousPosition;
+            minX = Math.min(minX, Math.min(current.x, previous.x));
+            minY = Math.min(minY, Math.min(current.y, previous.y));
+            minZ = Math.min(minZ, Math.min(current.z, previous.z));
+            maxX = Math.max(maxX, Math.max(current.x, previous.x));
+            maxY = Math.max(maxY, Math.max(current.y, previous.y));
+            maxZ = Math.max(maxZ, Math.max(current.z, previous.z));
+        }
+        // A moving sublevel can move its live attachment farther than the last network snapshot.
+        // Include both current anchors to keep this culling conservative during fast movement.
+        StrandEnd start = strand.start();
+        scratch.liveStart = start != null && start.subLevelId() != null;
+        if (scratch.liveStart) {
+            Vector3d liveStart = liveEnd(level, start, scratch.first, scratch.anchor);
+            if (liveStart == null) return true;
+            minX = Math.min(minX, liveStart.x);
+            minY = Math.min(minY, liveStart.y);
+            minZ = Math.min(minZ, liveStart.z);
+            maxX = Math.max(maxX, liveStart.x);
+            maxY = Math.max(maxY, liveStart.y);
+            maxZ = Math.max(maxZ, liveStart.z);
+        }
+        StrandEnd end = strand.end();
+        scratch.liveEnd = end != null && end.subLevelId() != null;
+        if (scratch.liveEnd) {
+            Vector3d liveEnd = liveEnd(level, end, scratch.last, scratch.anchor);
+            if (liveEnd == null) return true;
+            minX = Math.min(minX, liveEnd.x);
+            minY = Math.min(minY, liveEnd.y);
+            minZ = Math.min(minZ, liveEnd.z);
+            maxX = Math.max(maxX, liveEnd.x);
+            maxY = Math.max(maxY, liveEnd.y);
+            maxZ = Math.max(maxZ, liveEnd.z);
+        }
+        // Include attachment-anchor offsets and the thickness of the rendered rope.
+        double margin = 2.0;
+        double dx = camera.x < minX - margin ? minX - margin - camera.x
+                : camera.x > maxX + margin ? camera.x - maxX - margin : 0.0;
+        double dy = camera.y < minY - margin ? minY - margin - camera.y
+                : camera.y > maxY + margin ? camera.y - maxY - margin : 0.0;
+        double dz = camera.z < minZ - margin ? minZ - margin - camera.z
+                : camera.z > maxZ + margin ? camera.z - maxZ - margin : 0.0;
+        return dx * dx + dy * dy + dz * dz > maxDistanceSqr;
     }
 
     @Nullable
@@ -149,15 +259,6 @@ public final class StrandRenderer {
         return holderLevel.getBlockEntity(end.local());
     }
 
-    // an end on a body this level does not hold is a strand left over from before a teleport
-    private static boolean endGone(Level level, @Nullable StrandEnd end) {
-        if (end == null || end.subLevelId() == null) {
-            return false;
-        }
-        SubLevelContainer container = SubLevelContainer.getContainer(level);
-        return container == null || !(container.getSubLevel(end.subLevelId()) instanceof ClientSubLevel);
-    }
-
     private static boolean cutAt(ClientStrands.Strand strand, Vector3d p) {
         StrandEnd start = strand.start();
         StrandEnd end = strand.end();
@@ -166,40 +267,38 @@ public final class StrandRenderer {
     }
 
     private static void renderKnot(Level level, PoseStack ps, VertexConsumer vb, SuperByteBuffer knot,
-                                   RenderPoint at, Vec3 camera, float scale) {
+                                   RenderPoint at, Vec3 camera, float scale, RenderScratch scratch) {
         Vector3d p = at.position();
         HoseDraw.knot(ps, vb, knot, at.orientation(), p.x - camera.x, p.y - camera.y, p.z - camera.z, scale,
-                lightAt(level, p));
+                lightAt(level, p, scratch));
     }
 
-    private static int lightAt(Level level, Vector3d p) {
-        return LevelRenderer.getLightColor(level, BlockPos.containing(p.x, p.y, p.z));
+    private static int lightAt(Level level, Vector3d p, RenderScratch scratch) {
+        return LevelRenderer.getLightColor(level, scratch.lightPos.set(Mth.floor(p.x), Mth.floor(p.y), Mth.floor(p.z)));
     }
 
     private static void renderSegment(Level level, PoseStack ps, VertexConsumer vb, SuperByteBuffer middle,
                                       SuperByteBuffer knot, RenderPoint from, double length, Vec3 camera,
-                                      boolean drawKnot, float girth) {
+                                      boolean drawKnot, float girth, RenderScratch scratch) {
         if (length < 1.0e-6) {
             return;
         }
         Vector3d p = from.position();
         HoseDraw.segment(ps, vb, middle, drawKnot ? knot : null, from.orientation(), p.x - camera.x,
-                p.y - camera.y, p.z - camera.z, length, girth, lightAt(level, p));
+                p.y - camera.y, p.z - camera.z, length, girth, lightAt(level, p, scratch));
     }
 
     private static List<RenderPoint> buildRenderPoints(Level level, float partialTick, ClientStrands.Strand strand,
-                                                       double groundOffset) {
+                                                       double groundOffset, RenderScratch scratch) {
         List<ClientStrands.Point> input = strand.points();
-        List<RenderPoint> out = new ArrayList<>();
+        List<RenderPoint> out = scratch.points;
+        out.clear();
         if (input.size() < 2) {
             return out;
         }
-        Vector3d first = liveEnd(level, strand.start());
-        if (first == null) {
-            first = input.get(0).renderPos(partialTick, new Vector3d());
-        }
-        Vector3d second = input.get(1).renderPos(partialTick, new Vector3d());
-        Vector3d normal = second.sub(first, new Vector3d());
+        Vector3d first = scratch.liveStart ? scratch.first : input.get(0).renderPos(partialTick, scratch.first);
+        Vector3d second = input.get(1).renderPos(partialTick, scratch.second);
+        Vector3d normal = second.sub(first, scratch.normal);
         double firstLength = normal.length();
         if (firstLength < 1.0e-6) {
             return out;
@@ -209,26 +308,33 @@ public final class StrandRenderer {
         if (trim > 0.0) {
             first.fma(trim, normal);
         }
-        Quaternionf running = orient(normal);
-        out.add(new RenderPoint(new Quaternionf(running), lowered(first, groundOffset)));
+        orient(normal, scratch.running, scratch.cross);
+        addRenderPoint(scratch, scratch.running, first.x, first.y - groundOffset, first.z);
 
-        Vector3d a = new Vector3d();
-        Vector3d b = new Vector3d();
         for (int i = 2; i < input.size(); i++) {
-            input.get(i - 1).renderPos(partialTick, a);
-            input.get(i).renderPos(partialTick, b);
-            Vector3d step = b.sub(a, new Vector3d());
+            input.get(i - 1).renderPos(partialTick, scratch.a);
+            input.get(i).renderPos(partialTick, scratch.b);
+            Vector3d step = scratch.b.sub(scratch.a, scratch.step);
             if (step.length() > 1.0e-6) {
-                running = orient(step.normalize());
+                orient(step.normalize(), scratch.running, scratch.cross);
             }
-            out.add(new RenderPoint(new Quaternionf(running), new Vector3d(a)));
+            // Intermediate points intentionally keep their original height offset behavior.
+            addRenderPoint(scratch, scratch.running, scratch.a.x, scratch.a.y, scratch.a.z);
         }
-        Vector3d last = liveEnd(level, strand.end());
-        if (last == null) {
-            last = input.get(input.size() - 1).renderPos(partialTick, new Vector3d());
-        }
-        out.add(new RenderPoint(new Quaternionf(running), lowered(last, groundOffset)));
+        Vector3d last = scratch.liveEnd ? scratch.last
+                : input.get(input.size() - 1).renderPos(partialTick, scratch.last);
+        addRenderPoint(scratch, scratch.running, last.x, last.y - groundOffset, last.z);
         return out;
+    }
+
+    private static void addRenderPoint(RenderScratch scratch, Quaternionf orientation,
+                                       double x, double y, double z) {
+        int index = scratch.points.size();
+        if (index == scratch.pointPool.size()) {
+            scratch.pointPool.add(new RenderPoint());
+        }
+        RenderPoint point = scratch.pointPool.get(index).set(orientation, x, y, z);
+        scratch.points.add(point);
     }
 
     private static double startTrim(Level level, @Nullable StrandEnd end) {
@@ -247,7 +353,8 @@ public final class StrandRenderer {
     }
 
     @Nullable
-    private static Vector3d liveEnd(Level level, @Nullable StrandEnd end) {
+    private static Vector3d liveEnd(Level level, @Nullable StrandEnd end, Vector3d destination,
+                                    Vector3d anchorScratch) {
         if (end == null || end.subLevelId() == null) {
             return null;
         }
@@ -255,13 +362,13 @@ public final class StrandRenderer {
         if (container == null || !(container.getSubLevel(end.subLevelId()) instanceof ClientSubLevel sub)) {
             return null;
         }
-        Vec3 anchor = sub.getLevel().getBlockEntity(end.local()) instanceof StrandHolder holder
-                ? holder.getAttachmentPoint() : Vec3.atCenterOf(end.local());
-        return sub.renderPose().transformPosition(new Vector3d(anchor.x, anchor.y, anchor.z), new Vector3d());
-    }
-
-    private static Vector3d lowered(Vector3d v, double groundOffset) {
-        return new Vector3d(v.x, v.y - groundOffset, v.z);
+        if (sub.getLevel().getBlockEntity(end.local()) instanceof StrandHolder holder) {
+            Vec3 anchor = holder.getAttachmentPoint();
+            anchorScratch.set(anchor.x, anchor.y, anchor.z);
+        } else {
+            anchorScratch.set(end.local().getX() + 0.5, end.local().getY() + 0.5, end.local().getZ() + 0.5);
+        }
+        return sub.renderPose().transformPosition(anchorScratch, destination);
     }
 
     public static Quaternionf rotationTo(Vector3dc start, Vector3dc end) {
@@ -272,11 +379,15 @@ public final class StrandRenderer {
         return q.normalize();
     }
 
-    private static Quaternionf orient(Vector3d dir) {
-        if (dir.dot(UP) < -0.15) {
-            return rotationTo(DOWN, dir).rotateZ((float) Math.PI);
+    private static Quaternionf orient(Vector3dc dir, Quaternionf destination, Vector3d cross) {
+        Vector3dc start = dir.dot(UP) < -0.15 ? DOWN : UP;
+        start.cross(dir, cross);
+        destination.set((float) cross.x, (float) cross.y, (float) cross.z,
+                1.0f + (float) start.dot(dir)).normalize();
+        if (start == DOWN) {
+            destination.rotateZ((float) Math.PI);
         }
-        return rotationTo(UP, dir);
+        return destination;
     }
 
     private static void renderOutline(PoseStack ps, MultiBufferSource buffer, List<RenderPoint> render, Vec3 camera) {

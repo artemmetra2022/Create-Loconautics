@@ -58,6 +58,30 @@ public final class SubLevelSplitWatcher {
     // true while sables own unload walk is inside our observer, taking a sub level out there kills it
     private static boolean inRemovalCallback;
 
+    /** Clears server-owned references when the hosting server stops. The split listener itself
+     * is registered globally once and must remain registered across integrated-server restarts. */
+    public static void clearAll() {
+        OBSERVED.clear();
+        synchronized (PENDING_SPLITS) {
+            PENDING_SPLITS.clear();
+        }
+        BOGEYLESS_SUSPECTS.clear();
+        IDLE_CACHE.clear();
+        IDLE_CACHED_AT.clear();
+        IGNORED_BOGEYS.clear();
+        IGNORED_RETRY_AT.clear();
+        inRemovalCallback = false;
+    }
+
+    /** Prunes train-scoped snapshots after trains have been removed or merged. */
+    public static void retainTrainState(Set<UUID> liveTrainIds) {
+        BOGEYLESS_SUSPECTS.retainAll(liveTrainIds);
+        IDLE_CACHE.keySet().retainAll(liveTrainIds);
+        IDLE_CACHED_AT.keySet().retainAll(liveTrainIds);
+        IGNORED_BOGEYS.keySet().retainAll(liveTrainIds);
+        IGNORED_RETRY_AT.keySet().retainAll(liveTrainIds);
+    }
+
     public static boolean inRemovalCallback() {
         return inRemovalCallback;
     }
@@ -883,6 +907,12 @@ public final class SubLevelSplitWatcher {
     }
 
     private static void subLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason) {
+        // Both unload and removal end this object's lifetime. Do not retain its BlockEntities
+        // through weak-cache values while Sable replaces the sub-level instance.
+        com.lycoris.loconautics.common.sable.SubLevelBlocks.invalidate(subLevel);
+        if (subLevel instanceof ServerSubLevel serverSubLevel) {
+            com.lycoris.loconautics.trainphysics.drive.DriveSources.invalidate(serverSubLevel);
+        }
         // unloaded means the sub level will come back, so only removed drops the cart, or every shutdown would wipe persistence
         if (reason != SubLevelRemovalReason.REMOVED) {
             if (reason == SubLevelRemovalReason.UNLOADED) {

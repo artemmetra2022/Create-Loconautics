@@ -56,6 +56,12 @@ public final class TrainDerailment {
         }
     };
 
+    public static void clearAll() {
+        RAILS_GONE.clear();
+        BUFFER_HELD.clear();
+        TILT_OVER.clear();
+    }
+
     static void retain(java.util.Set<UUID> live) {
         RAILS_GONE.keySet().retainAll(live);
         TILT_OVER.keySet().retainAll(live);

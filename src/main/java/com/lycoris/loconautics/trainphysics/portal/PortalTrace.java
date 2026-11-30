@@ -38,6 +38,10 @@ public final class PortalTrace {
         return String.format("%.3f", value);
     }
 
+    public static void clearAll() {
+        LAST.clear();
+    }
+
     public static boolean due(Object key, long now, long interval) {
         if (!on) {
             return false;

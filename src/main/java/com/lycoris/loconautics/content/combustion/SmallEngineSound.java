@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.lang.ref.WeakReference;
+
 @OnlyIn(Dist.CLIENT)
 public class SmallEngineSound extends AbstractTickableSoundInstance {
 
@@ -27,12 +29,12 @@ public class SmallEngineSound extends AbstractTickableSoundInstance {
     private static int counting;
     private static int crowd;
 
-    private final SmallEngineBlockEntity engine;
+    private final WeakReference<SmallEngineBlockEntity> engine;
     private float spin;
 
     public SmallEngineSound(SmallEngineBlockEntity engine) {
         super(LoconauticsSounds.SMALL_ENGINE_LOOP.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
-        this.engine = engine;
+        this.engine = new WeakReference<>(engine);
         this.looping = true;
         this.delay = 0;
         this.volume = 1.0e-4f;
@@ -43,18 +45,19 @@ public class SmallEngineSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (engine.isRemoved()) {
+        SmallEngineBlockEntity current = engine.get();
+        if (current == null || current.isRemoved() || current.getLevel() == null) {
             stop();
             return;
         }
-        spin = engine.getShownSpin();
-        if (!engine.isRunning() && spin <= 0.002f) {
+        spin = current.getShownSpin();
+        if (!current.isRunning() && spin <= 0.002f) {
             stop();
             return;
         }
         pitch = Mth.lerp(spin, SLOW_PITCH, FULL_PITCH);
         volume = FULL_VOLUME * Mth.lerp(spin, QUIET_SHARE, 1f) * Mth.clamp(spin / FADE_BELOW, 0f, 1f)
-                * crowdShare(engine.getLevel().getGameTime(), engine.getBlockPos());
+                * crowdShare(current.getLevel().getGameTime(), current.getBlockPos());
     }
 
     private static float crowdShare(long gameTime, BlockPos at) {

@@ -38,12 +38,13 @@ public record GrabUndockPacket(UUID subLevelUUID, BlockPos nozzleLocalPos, float
     public static void handle(GrabUndockPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                    || !(player.level() instanceof ServerLevel level)) {
+                    || !(player.level() instanceof ServerLevel level)
+                    || player.isSpectator()) {
                 return;
             }
             com.lycoris.loconautics.LoconauticsConstants.LOGGER.debug("[undockdbg] packet got pos={} range={}",
                     packet.nozzleLocalPos(), packet.range());
-            if (!PacketTargets.finite(packet.range())) {
+            if (!PacketTargets.validGrabRange(packet.range())) {
                 return;
             }
             SubLevelContainer container = SubLevelContainer.getContainer(level);
@@ -56,6 +57,11 @@ public record GrabUndockPacket(UUID subLevelUUID, BlockPos nozzleLocalPos, float
             if (!nozzle.canUndock()) {
                 com.lycoris.loconautics.LoconauticsConstants.LOGGER.debug(
                         "[undockdbg] packet refused, docked={} canUndock=false", nozzle.isDocked());
+                return;
+            }
+            if (!PacketTargets.withinGrabReach(player, nozzle.getGrabCenter(), packet.range())) {
+                com.lycoris.loconautics.LoconauticsConstants.LOGGER.debug(
+                        "[undockdbg] packet refused, nozzle is out of reach");
                 return;
             }
             com.lycoris.loconautics.LoconauticsConstants.LOGGER.debug("[undockdbg] packet undocking");

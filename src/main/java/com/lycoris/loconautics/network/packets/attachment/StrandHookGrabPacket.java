@@ -51,8 +51,11 @@ public record StrandHookGrabPacket(UUID strandUUID, boolean stop, float range, b
                     || !(player.level() instanceof ServerLevel level)) {
                 return;
             }
-            if (!PacketTargets.finite(packet.range())
-                    || !PacketTargets.finite((float) packet.orientation().lengthSquared())) {
+            org.joml.Quaterniond orientation = packet.stop() ? new Quaterniond()
+                    : PacketTargets.normalizedQuaternion(packet.orientation());
+            if ((!packet.stop() && player.isSpectator())
+                    || (!PacketTargets.validGrabRange(packet.range()) && !packet.stop())
+                    || orientation == null) {
                 return;
             }
             ScrewLinkHook hook = hook(level, packet.strandUUID());
@@ -63,7 +66,10 @@ public record StrandHookGrabPacket(UUID strandUUID, boolean stop, float range, b
                 hook.stopGrab(player.getUUID());
                 return;
             }
-            hook.updateGrab(player.getUUID(), packet.range(), packet.rotating(), packet.orientation());
+            if (!PacketTargets.withinGrabReach(player, hook.getGrabCenter(), packet.range())) {
+                return;
+            }
+            hook.updateGrab(player.getUUID(), packet.range(), packet.rotating(), orientation);
         });
     }
 

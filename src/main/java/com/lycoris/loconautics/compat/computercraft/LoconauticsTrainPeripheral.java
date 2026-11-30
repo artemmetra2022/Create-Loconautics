@@ -60,6 +60,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -71,7 +72,9 @@ import java.util.WeakHashMap;
 
 public class LoconauticsTrainPeripheral implements IPeripheral, CcEvents.Target {
 
-    private static final Map<BearingAxleBlockEntity, LoconauticsTrainPeripheral> CACHE = new WeakHashMap<>();
+    // A weak key is not enough when the cached value holds the BlockEntity strongly.
+    // Keep the peripheral wrapper weak as well; ComputerCraft owns active wrappers itself.
+    private static final Map<BearingAxleBlockEntity, WeakReference<LoconauticsTrainPeripheral>> CACHE = new WeakHashMap<>();
 
     private final BearingAxleBlockEntity axle;
     private final Map<String, FrequencySlot> frequencyLinks = new HashMap<>();
@@ -83,7 +86,13 @@ public class LoconauticsTrainPeripheral implements IPeripheral, CcEvents.Target 
     }
 
     public static LoconauticsTrainPeripheral of(BearingAxleBlockEntity axle) {
-        return CACHE.computeIfAbsent(axle, LoconauticsTrainPeripheral::new);
+        WeakReference<LoconauticsTrainPeripheral> reference = CACHE.get(axle);
+        LoconauticsTrainPeripheral peripheral = reference == null ? null : reference.get();
+        if (peripheral == null) {
+            peripheral = new LoconauticsTrainPeripheral(axle);
+            CACHE.put(axle, new WeakReference<>(peripheral));
+        }
+        return peripheral;
     }
 
     @Override

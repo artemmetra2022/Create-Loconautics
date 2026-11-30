@@ -8,32 +8,35 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.lang.ref.WeakReference;
+
 @OnlyIn(Dist.CLIENT)
 public class TyphonSoundInstance extends AbstractTickableSoundInstance {
 
-    private final TyphonBlockEntity typhon;
+    private final WeakReference<TyphonBlockEntity> typhon;
 
     public TyphonSoundInstance(TyphonBlockEntity typhon) {
         super(LoconauticsSounds.TYPHON.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
-        this.typhon = typhon;
+        this.typhon = new WeakReference<>(typhon);
         this.looping = true;
         this.delay = 0;
         this.volume = 1.0f;
         this.pitch = 1.0f;
-        place();
+        place(typhon);
     }
 
     @Override
     public void tick() {
-        if (typhon.isRemoved() || !typhon.isSounding()) {
+        TyphonBlockEntity current = typhon.get();
+        if (current == null || current.isRemoved() || !current.isSounding()) {
             stop();
             return;
         }
-        place();
+        place(current);
     }
 
-    private void place() {
-        Vec3 at = typhon.soundPosition();
+    private void place(TyphonBlockEntity current) {
+        Vec3 at = current.soundPosition();
         this.x = at.x;
         this.y = at.y;
         this.z = at.z;

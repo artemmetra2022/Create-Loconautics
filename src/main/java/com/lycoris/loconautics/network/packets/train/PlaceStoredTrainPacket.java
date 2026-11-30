@@ -46,6 +46,11 @@ public record PlaceStoredTrainPacket(RailPick pick, Vec3 lookAngle, boolean offH
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
+            net.minecraft.world.phys.Vec3 lookAngle = com.lycoris.loconautics.network.PacketTargets
+                    .normalizedDirection(packet.lookAngle());
+            if (lookAngle == null) {
+                return;
+            }
             ItemStack stack = player.getItemInHand(packet.offHand() ? InteractionHand.OFF_HAND
                     : InteractionHand.MAIN_HAND);
             CompoundTag data = RelocatorItemData.read(stack);
@@ -57,7 +62,7 @@ public record PlaceStoredTrainPacket(RailPick pick, Vec3 lookAngle, boolean offH
             }
             List<CompoundTag> structures = RelocatorItemData.structures(data);
             TrainStructures.Placement result = TrainStructures.placeAll(player.serverLevel(), structures,
-                    packet.pick(), packet.lookAngle(), player.getUUID(), RelocatorItemData.name(data));
+                    packet.pick(), lookAngle, player.getUUID(), RelocatorItemData.name(data));
             if (!result.success()) {
                 if (!TrainStructures.TRAIN_IN_THE_WAY.equals(result.failure())) {
                     player.sendSystemMessage(Component.literal("[sabletrain] " + result.failure()));

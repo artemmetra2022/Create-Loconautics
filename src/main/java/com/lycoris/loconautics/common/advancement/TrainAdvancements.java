@@ -50,7 +50,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 
@@ -87,8 +89,8 @@ public final class TrainAdvancements {
     private static final double LONG_TRAVEL_DISTANCE = 5000.0;
     private static final String SEAT_MOUNTED_AT = "LoconauticsSeatMountedAt";
 
-    @Nullable
-    private static BlockEntity tickingBlockEntity;
+    private static final ThreadLocal<Deque<BlockEntity>> BLOCK_ENTITY_TICK_CONTEXT =
+            ThreadLocal.withInitial(ArrayDeque::new);
 
     private TrainAdvancements() {
     }
@@ -297,14 +299,36 @@ public final class TrainAdvancements {
         }
     }
 
-    public static void blockEntityTicking(@Nullable BlockEntity blockEntity) {
-        tickingBlockEntity = blockEntity;
+    public static void enterBlockEntityTick(BlockEntity blockEntity) {
+        BLOCK_ENTITY_TICK_CONTEXT.get().push(blockEntity);
+    }
+
+    public static void exitBlockEntityTick(BlockEntity expected) {
+        Deque<BlockEntity> context = BLOCK_ENTITY_TICK_CONTEXT.get();
+        if (context.isEmpty()) {
+            BLOCK_ENTITY_TICK_CONTEXT.remove();
+            return;
+        }
+        if (context.peek() == expected) {
+            context.pop();
+        } else {
+            // A mismatched exit indicates a broken nested tick sequence. Never retain stale context.
+            context.clear();
+        }
+        if (context.isEmpty()) {
+            BLOCK_ENTITY_TICK_CONTEXT.remove();
+        }
     }
 
     // the recipe never learns where it ran, only the belt, depot or machine ticking around it knows
     public static void sequencedAssemblyFinished() {
-        BlockEntity at = tickingBlockEntity;
-        if (at == null || !(Sable.HELPER.getContaining(at) instanceof ServerSubLevel sub)) {
+        Deque<BlockEntity> context = BLOCK_ENTITY_TICK_CONTEXT.get();
+        BlockEntity at = context.peek();
+        if (at == null) {
+            BLOCK_ENTITY_TICK_CONTEXT.remove();
+            return;
+        }
+        if (!(Sable.HELPER.getContaining(at) instanceof ServerSubLevel sub)) {
             return;
         }
         SableTrain train = SableTrainRegistry.bySubLevel(sub.getUniqueId());

@@ -34,6 +34,16 @@ public final class BearingAxleValidity {
         CACHE.clear();
     }
 
+    public static void retainCache(java.util.Set<UUID> liveSubLevels) {
+        CACHE.keySet().retainAll(liveSubLevels);
+    }
+
+    public static void invalidate(UUID subLevelId) {
+        if (subLevelId != null) {
+            CACHE.remove(subLevelId);
+        }
+    }
+
     private BearingAxleValidity() {
     }
 
@@ -58,7 +68,7 @@ public final class BearingAxleValidity {
             return cached.valid();
         }
         List<BearingAxleBlockEntity> valid =
-                classify(sub.getLevel(), SubLevelBlocks.findAll(sub, BearingAxleBlockEntity.class));
+                classify(sub.getLevel(), SubLevelBlocks.findAllCached(sub, BearingAxleBlockEntity.class));
         CACHE.put(sub.getUniqueId(), new Classified(now, valid));
         return valid;
     }

@@ -2,6 +2,7 @@ package com.lycoris.loconautics.network.packets.train;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import com.lycoris.loconautics.network.PacketTargets;
 import com.lycoris.loconautics.trainphysics.rail.RailPick;
 import com.lycoris.loconautics.trainphysics.spawn.SableTrainSpawner;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -45,11 +46,15 @@ public record SableTrainRelocatePacket(UUID subLevelId, RailPick pick, Vec3 look
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
+            net.minecraft.world.phys.Vec3 lookAngle = PacketTargets.normalizedDirection(packet.lookAngle());
+            if (lookAngle == null) {
+                return;
+            }
             Item relocator = LoconauticsRegistries.CREATIVE_TRAIN_RELOCATOR.get();
             if (!player.getMainHandItem().is(relocator) && !player.getOffhandItem().is(relocator)) {
                 return;
             }
-            SableTrainSpawner.relocate(player, packet.subLevelId(), packet.pick(), packet.lookAngle());
+            SableTrainSpawner.relocate(player, packet.subLevelId(), packet.pick(), lookAngle);
         });
     }
 }

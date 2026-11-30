@@ -24,6 +24,10 @@ public class CoupleInstruction extends ScheduleInstruction {
 
 	private static final Map<UUID, Vector3d> CREEP_START = new HashMap<>();
 
+	public static void clearAll() {
+		CREEP_START.clear();
+	}
+
 	public CoupleInstruction() {
 		super();
 		data.putInt("Value", 32);

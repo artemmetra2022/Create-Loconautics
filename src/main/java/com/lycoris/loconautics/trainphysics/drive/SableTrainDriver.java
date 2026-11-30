@@ -747,6 +747,18 @@ public final class SableTrainDriver {
         DockGroups.clear();
         DockApproach.clear();
         RailGlue.clearAll();
+        DEAD_END.clear();
+        HOP_SCAN.clear();
+        DEAD_END_MISS.clear();
+        LAST_TRACTION_V.clear();
+        ConsistPower.clear();
+        TrainSyncCache.clear();
+        TrainRailAdvance.clearAll();
+        TrainSteering.clearAll();
+        TrainDerailment.clearAll();
+        ExternalForceDerail.clearAll();
+        SeatBlend.clearAll();
+        WeldedBodies.clearAll();
     }
 
     static void clearCrossState(UUID id) {
@@ -776,6 +788,8 @@ public final class SableTrainDriver {
         RerailBalance.retain(live);
         TrainResidency.forget(live);
         StationChunkTickets.retain(live);
+        DriveSources.retainCache(liveSubs);
+        com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.retainTrainState(live);
     }
 
     static void capTrainSpeed(ServerSubLevel sub, Car car, SableTrain train) {
@@ -855,7 +869,6 @@ public final class SableTrainDriver {
         return tweaked.orientation();
     }
 
-    static int massCounter = 0;
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -902,9 +915,8 @@ public final class SableTrainDriver {
         if (SableTrainRegistry.isEmpty()) {
             return;
         }
-        boolean updateMass = (massCounter++ % 10) == 0;
         TrainStations.stationTickCounter++;
-        ConsistPower.tick(updateMass);
+        ConsistPower.tick();
         DockGroups.refresh();
         for (SableTrain train : SableTrainRegistry.all()) {
             try {

@@ -224,4 +224,9 @@ public final class SubLevelMergeWatcher {
         }
         LoconauticsConstants.LOGGER.debug("[sabletrain] train {} dropped, its body is no longer a train", gone.id());
     }
+    /** Clears pending merge pulls when the owning server stops. */
+    public static void clearAll() {
+        PULLING.clear();
+    }
+
 }

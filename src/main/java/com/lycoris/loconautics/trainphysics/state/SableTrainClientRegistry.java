@@ -22,6 +22,9 @@ public final class SableTrainClientRegistry {
                               Set<BlockPos> workingBogeys, boolean endOfTrack) {}
 
     private static final Map<UUID, TrainMarker> TRAINS = new ConcurrentHashMap<>();
+    // ConcurrentHashMap's key view is already safe for concurrent iteration. Expose one read-only
+    // live view so the sound and particle tickers do not allocate Set.copyOf(...) every tick.
+    private static final Set<UUID> TRAIN_IDS = java.util.Collections.unmodifiableSet(TRAINS.keySet());
 
     private static final Set<BlockPos> PARKED_STATIONS = ConcurrentHashMap.newKeySet();
 
@@ -115,6 +118,7 @@ public final class SableTrainClientRegistry {
     public static void remove(UUID subLevelId) {
         TRAINS.remove(subLevelId);
         LEANS.remove(subLevelId);
+        com.lycoris.loconautics.client.ConductorHats.removeSubLevel(subLevelId);
     }
 
     private record Lean(Quaternionf previous, Quaternionf current, long tick) {}
@@ -161,6 +165,7 @@ public final class SableTrainClientRegistry {
         PARKED_MAP_COLORS.clear();
         PARKED_ICONS.clear();
         STATION_APPROACH.clear();
+        com.lycoris.loconautics.client.ConductorHats.clear();
     }
 
     public static TrainMarker get(UUID subLevelId) {
@@ -181,6 +186,6 @@ public final class SableTrainClientRegistry {
     }
 
     public static java.util.Set<UUID> ids() {
-        return java.util.Set.copyOf(TRAINS.keySet());
+        return TRAIN_IDS;
     }
 }

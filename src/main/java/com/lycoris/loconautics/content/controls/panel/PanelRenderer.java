@@ -26,6 +26,8 @@ import org.joml.Vector3f;
 
 public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRenderer<T> {
 
+    private static final PanelSlot[] PANEL_SLOTS = PanelSlot.values();
+
     public PanelRenderer(BlockEntityRendererProvider.Context context) {
     }
 
@@ -34,7 +36,7 @@ public class PanelRenderer<T extends PanelBlockEntity> implements BlockEntityRen
                        int packedLight, int packedOverlay) {
         BlockState state = panel.getBlockState();
 
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             PanelPart part = panel.getPart(slot);
             if (part == null) continue;
 

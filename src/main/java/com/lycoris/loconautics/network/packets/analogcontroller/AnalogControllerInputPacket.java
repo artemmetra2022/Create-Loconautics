@@ -53,6 +53,12 @@ public record AnalogControllerInputPacket(
                 ace.releaseUser(player.getUUID());
                 return;
             }
+            // The controller has exactly seven supported inputs (0..6). Do not iterate
+            // attacker-controlled oversized or invalid key lists.
+            if (packet.keys().size() > 7 || packet.keys().stream().anyMatch(key -> key < 0 || key > 6)) {
+                ace.releaseUser(player.getUUID());
+                return;
+            }
 
             for (int key : packet.keys()) {
                 ace.onKeyEvent(player.getUUID(), key, packet.pressed());

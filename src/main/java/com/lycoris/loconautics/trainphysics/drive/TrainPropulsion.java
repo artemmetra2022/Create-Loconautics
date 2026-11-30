@@ -295,7 +295,7 @@ public final class TrainPropulsion {
         }
         ServerLevel subLevel = sub.getLevel();
         for (BearingAxleBlockEntity axle
-                : com.lycoris.loconautics.common.sable.SubLevelBlocks.findAll(sub, BearingAxleBlockEntity.class)) {
+                : com.lycoris.loconautics.common.sable.SubLevelBlocks.findAllCached(sub, BearingAxleBlockEntity.class)) {
             BlockPos pos = axle.getBlockPos();
             BlockState state = subLevel.getBlockState(pos);
             if (!(state.getBlock() instanceof BearingAxleBlock)) {

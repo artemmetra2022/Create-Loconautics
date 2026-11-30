@@ -40,7 +40,7 @@ public record DispatcherSignalPacket(BlockPos pos, UUID sectionId, boolean hold)
 
     public static void handle(DispatcherSignalPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) return;
+            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
             if (!player.serverLevel().hasChunkAt(packet.pos())
                     || !player.serverLevel().getBlockState(packet.pos()).is(LoconauticsRegistries.DISPATCHER.get())
                     || !player.position().closerThan(Vec3.atCenterOf(packet.pos()), 16.0)) return;

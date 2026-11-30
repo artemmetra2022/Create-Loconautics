@@ -30,6 +30,9 @@ public record ValveTurnPacket(BlockPos panelPos, int slot, float degrees) implem
     }
 
     public static void handle(ValveTurnPacket packet, IPayloadContext context) {
+        if (!Float.isFinite(packet.degrees())) {
+            return;
+        }
         PanelPartEdit.run(context, packet.panelPos(), packet.slot(), ValvePart.class, (player, panel, slot, valve) -> {
             float degrees = ValvePart.clamp(packet.degrees());
             panel.replacePart(slot, new ValvePart(degrees, valve.safetyValve(), valve.wheelColor()));

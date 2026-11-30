@@ -2176,5 +2176,12 @@
   "loconautics.blueprint.diesel_locomotive_large": "Large Diesel Locomotive",
   "loconautics.blueprint.electric_locomotive_large": "Large Electric Locomotive",
   "loconautics.blueprint.panorama_car": "Panorama Car",
-  "loconautics.blueprint.boxcar_large": "High-Cube Boxcar"
+  "loconautics.blueprint.boxcar_large": "High-Cube Boxcar",
+  "gui.loconautics.camera_monitor.use_monitor": "To connect a monitor, hold the Camera Monitor item and right-click this camera",
+  "gui.loconautics.locomotive_gauge.bound": "Gauge linked",
+  "gui.loconautics.locomotive_gauge.bound_to": "Gauge linked to block (%s, %s, %s)",
+  "gui.loconautics.valve.bound": "Valve linked",
+  "gui.loconautics.valve.bound_to": "Valve linked to valve (%s, %s, %s)",
+  "loconautics.gui.goggles.knuckle_connected": "Status: connected",
+  "loconautics.gui.goggles.knuckle_disconnected": "Status: disconnected"
 }

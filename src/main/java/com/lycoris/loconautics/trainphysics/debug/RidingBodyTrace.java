@@ -97,4 +97,10 @@ public final class RidingBodyTrace {
         SINKS.keySet().retainAll(live);
         LAST.keySet().retainAll(live);
     }
+    /** Clears diagnostic samples from the stopped server. */
+    public static void clearAll() {
+        SINKS.clear();
+        LAST.clear();
+    }
+
 }

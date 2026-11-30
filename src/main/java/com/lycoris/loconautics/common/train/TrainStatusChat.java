@@ -77,6 +77,12 @@ public class TrainStatusChat {
         return STATES.computeIfAbsent(train.id(), key -> new State());
     }
 
+    public static void clearAll() {
+        STATES.clear();
+        PENDING.clear();
+        PARTIAL_TOLD.clear();
+    }
+
     public static void retain(Set<UUID> live) {
         STATES.keySet().retainAll(live);
         PENDING.keySet().retainAll(live);

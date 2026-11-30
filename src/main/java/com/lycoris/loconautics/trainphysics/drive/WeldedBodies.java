@@ -359,6 +359,12 @@ public final class WeldedBodies {
         }
     }
 
+    public static void clearAll() {
+        LATCHES.clear();
+        CLAIMS.clear();
+        SETTLED.clear();
+    }
+
     public static void retain(Set<UUID> liveCars) {
         LATCHES.keySet().retainAll(liveCars);
         CLAIMS.values().retainAll(liveCars);

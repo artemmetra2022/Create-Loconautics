@@ -54,6 +54,13 @@ public final class TrainRailAdvance {
         return log;
     }
 
+    public static void clearAll() {
+        TURN_LOGS.clear();
+        TURN_LEAD.clear();
+        MAX_STRESS.clear();
+        ConsistTurns.clear();
+    }
+
     static void retainTurnLogs(java.util.Set<UUID> liveSubLevels) {
         TURN_LOGS.keySet().retainAll(liveSubLevels);
         TURN_LEAD.keySet().retainAll(liveSubLevels);

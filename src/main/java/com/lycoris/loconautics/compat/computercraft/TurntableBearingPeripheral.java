@@ -16,6 +16,7 @@ import dan200.computercraft.api.peripheral.IPeripheral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -27,7 +28,9 @@ import java.util.WeakHashMap;
 
 public class TurntableBearingPeripheral implements IPeripheral {
 
-    private static final Map<TurntableBearingBlockEntity, TurntableBearingPeripheral> CACHE = new WeakHashMap<>();
+    // A weak key is not enough when the cached value holds the BlockEntity strongly.
+    // Keep the peripheral wrapper weak as well; ComputerCraft owns active wrappers itself.
+    private static final Map<TurntableBearingBlockEntity, WeakReference<TurntableBearingPeripheral>> CACHE = new WeakHashMap<>();
 
     private final TurntableBearingBlockEntity bearing;
 
@@ -36,7 +39,13 @@ public class TurntableBearingPeripheral implements IPeripheral {
     }
 
     public static TurntableBearingPeripheral of(TurntableBearingBlockEntity bearing) {
-        return CACHE.computeIfAbsent(bearing, TurntableBearingPeripheral::new);
+        WeakReference<TurntableBearingPeripheral> reference = CACHE.get(bearing);
+        TurntableBearingPeripheral peripheral = reference == null ? null : reference.get();
+        if (peripheral == null) {
+            peripheral = new TurntableBearingPeripheral(bearing);
+            CACHE.put(bearing, new WeakReference<>(peripheral));
+        }
+        return peripheral;
     }
 
     @Override

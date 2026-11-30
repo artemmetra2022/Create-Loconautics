@@ -52,20 +52,26 @@ public record RelocatePreviewPacket(boolean stored, boolean offHand, UUID subLev
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            boolean blocked = SableTrainSpawner.withinRelocateReach(player, packet.pick().pos()) && blockedByTrain(player, packet);
+            net.minecraft.world.phys.Vec3 lookAngle = com.lycoris.loconautics.network.PacketTargets
+                    .normalizedDirection(packet.lookAngle());
+            if (lookAngle == null) {
+                return;
+            }
+            boolean blocked = SableTrainSpawner.withinRelocateReach(player, packet.pick().pos())
+                    && blockedByTrain(player, packet, lookAngle);
             PacketDistributor.sendToPlayer(player, new RelocatePreviewResultPacket(packet.pick(), blocked));
         });
     }
 
-    private static boolean blockedByTrain(ServerPlayer player, RelocatePreviewPacket packet) {
+    private static boolean blockedByTrain(ServerPlayer player, RelocatePreviewPacket packet, net.minecraft.world.phys.Vec3 lookAngle) {
         if (!packet.stored()) {
             return SableTrainSpawner.relocationBlockedByTrain(player, packet.subLevelId(), packet.pick(),
-                    packet.lookAngle());
+                    lookAngle);
         }
         ItemStack stack = player.getItemInHand(packet.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         CompoundTag data = RelocatorItemData.read(stack);
         return data != null && RelocatorItemData.isStored(data)
                 && TrainStructures.blockedByTrain(player.serverLevel(), RelocatorItemData.structures(data),
-                packet.pick(), packet.lookAngle());
+                packet.pick(), lookAngle);
     }
 }

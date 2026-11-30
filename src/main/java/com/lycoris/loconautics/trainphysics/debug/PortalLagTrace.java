@@ -101,4 +101,12 @@ public final class PortalLagTrace {
         LoconauticsConstants.LOGGER.debug("[portallag] {} level tick took {} ms, subLevels={} {}{}",
                 level.dimension().location(), ms, bodies, PortalTwins.debugCounts(), twins);
     }
+    /** Clears dimension timing samples when the server session ends. */
+    public static void clearAll() {
+        LEVEL_START.clear();
+        LEVEL_MS.clear();
+        LAST_LOGGED.clear();
+        tickStart = 0L;
+    }
+
 }

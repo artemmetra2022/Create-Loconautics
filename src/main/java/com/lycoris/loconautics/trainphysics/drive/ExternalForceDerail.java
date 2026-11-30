@@ -459,6 +459,18 @@ public final class ExternalForceDerail {
         PLUNGER_LIFTED.remove(trainId);
     }
 
+    public static void clearAll() {
+        PLUNGER_PULL.clear();
+        PLUNGER_PEAK.clear();
+        PEAK.clear();
+        LIFTED.clear();
+        PLUNGER_LIFTED.clear();
+        REGRIP.clear();
+        TRACED.clear();
+        RELEASED.clear();
+        STAFF_SEEN.clear();
+    }
+
     static void retain(Set<UUID> liveTrains, Set<UUID> liveSubLevels) {
         PEAK.keySet().retainAll(liveSubLevels);
         PLUNGER_PEAK.keySet().retainAll(liveSubLevels);

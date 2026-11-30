@@ -72,6 +72,8 @@ public final class ConsistPower {
 
     private static final Map<UUID, Result> BY_SUB_LEVEL = new HashMap<>();
     private static final Map<UUID, Double> MASS_CACHE = new HashMap<>();
+    private static final Map<UUID, Set<UUID>> MASS_MEMBERS = new HashMap<>();
+    private static final int MASS_REFRESH_INTERVAL = 10;
     private static final Map<Long, Boolean> OVERSTRESSED_SEEN = new HashMap<>();
     private static final Map<UUID, Double> TARGETS = new HashMap<>();
     private static final Set<UUID> MANUAL = new HashSet<>();
@@ -131,6 +133,8 @@ public final class ConsistPower {
     public static void clear() {
         BY_SUB_LEVEL.clear();
         MASS_CACHE.clear();
+        MASS_MEMBERS.clear();
+        OVERSTRESSED_SEEN.clear();
         TARGETS.clear();
         MANUAL.clear();
         PEAK_TOP.clear();
@@ -139,34 +143,33 @@ public final class ConsistPower {
         DriveSources.clearCache();
     }
 
-    public static void tick(boolean refreshMass) {
+    public static void tick() {
         BY_SUB_LEVEL.clear();
         TARGETS.clear();
         MANUAL.clear();
         DRIVER_BOOST.clear();
-        DriveSources.clearCache();
+        List<SableTrain> trains = SableTrainRegistry.all();
         Map<UUID, SableTrain> bySubLevel = new HashMap<>();
-        for (SableTrain train : SableTrainRegistry.all()) {
+        for (SableTrain train : trains) {
             if (train.car() != null && train.car().subLevelId() != null) {
                 bySubLevel.put(train.car().subLevelId(), train);
             }
         }
-        if (refreshMass) {
-            MASS_CACHE.clear();
-        }
         Set<UUID> done = new HashSet<>();
-        for (SableTrain seed : SableTrainRegistry.all()) {
+        for (SableTrain seed : trains) {
             if (seed.car() == null || seed.car().subLevelId() == null
                     || !done.add(seed.car().subLevelId())) {
                 continue;
             }
-            solveConsist(seed, bySubLevel, done, refreshMass);
+            solveConsist(seed, bySubLevel, done);
         }
         PEAK_TOP.keySet().retainAll(done);
+        MASS_CACHE.keySet().retainAll(done);
+        MASS_MEMBERS.keySet().retainAll(done);
     }
 
     private static void solveConsist(SableTrain seed, Map<UUID, SableTrain> bySubLevel,
-                                     Set<UUID> done, boolean refreshMass) {
+                                     Set<UUID> done) {
         ServerLevel level = seed.level();
         UUID seedId = seed.car().subLevelId();
         List<UUID> members = new ArrayList<>();
@@ -250,9 +253,17 @@ public final class ConsistPower {
         double net = forward - reverse;
         double total = forward + reverse;
         double slip = total <= 0.0 ? 1.0 : Math.abs(net) / total;
-        double mass = refreshMass || !MASS_CACHE.containsKey(seedId)
-                ? TrainConsist.totalMass(level, seedId)
-                : MASS_CACHE.get(seedId);
+        Set<UUID> previousMembers = MASS_MEMBERS.get(seedId);
+        boolean membershipChanged = previousMembers == null || previousMembers.size() != members.size()
+                || !previousMembers.containsAll(members);
+        long gameTick = level.getGameTime();
+        boolean refreshMass = membershipChanged || !MASS_CACHE.containsKey(seedId)
+                || Math.floorMod(seedId.hashCode(), MASS_REFRESH_INTERVAL)
+                == Math.floorMod(gameTick, (long) MASS_REFRESH_INTERVAL);
+        double mass = refreshMass ? TrainConsist.totalMass(level, seedId) : MASS_CACHE.get(seedId);
+        if (refreshMass) {
+            MASS_MEMBERS.put(seedId, Set.copyOf(members));
+        }
         MASS_CACHE.put(seedId, mass);
 
         double baseline = TrainPropulsion.bearingAxleCapBpt();

@@ -58,6 +58,10 @@ public final class SableTrainPersistence {
     // a record that throws on restore is retried every launch and never deleted, its body is still in the world
     private static final String RESTORE_FAILURES_KEY = "RestoreFailures";
 
+    // Version 0 is the existing unversioned format; its legacy "Cars" layout is still read below.
+    private static final int TRAIN_RECORD_DATA_VERSION = 1;
+    private static final String TRAIN_RECORD_DATA_VERSION_KEY = "DataVersion";
+
     // resnapshot live trains to disk this often, so a hard crash keeps a recent rail position.
     private static final int SNAPSHOT_INTERVAL_TICKS = 200;
 
@@ -263,6 +267,7 @@ public final class SableTrainPersistence {
 
     static CompoundTag serialize(SableTrain train) {
         CompoundTag tag = new CompoundTag();
+        tag.putInt(TRAIN_RECORD_DATA_VERSION_KEY, TRAIN_RECORD_DATA_VERSION);
         tag.putUUID("Id", train.id());
         tag.putString("Dimension", train.level().dimension().location().toString());
         tag.putBoolean("Physics", train.isPhysics());
@@ -414,6 +419,22 @@ public final class SableTrainPersistence {
 
     static SableTrain deserialize(CompoundTag tag, MinecraftServer server, boolean verbose, UUID trainId,
                                   boolean offTrack) {
+        int recordVersion = tag.getInt(TRAIN_RECORD_DATA_VERSION_KEY);
+        if (recordVersion > TRAIN_RECORD_DATA_VERSION) {
+            if (verbose) {
+                LoconauticsConstants.LOGGER.warn(
+                        "[sabletrain] waiting to restore {}: record schema {} is newer than supported schema {}",
+                        trainId, recordVersion, TRAIN_RECORD_DATA_VERSION);
+            }
+            return null;
+        }
+        if (recordVersion == 0) {
+            // Existing worlds predate the version marker. Their layout needs no structural
+            // migration because the decoder already supports both legacy "Cars" and current "Car".
+            tag.putInt(TRAIN_RECORD_DATA_VERSION_KEY, TRAIN_RECORD_DATA_VERSION);
+            // Mark SavedData dirty so the migration survives even when no train changes afterward.
+            SableTrainStore.get(server).put(trainId, tag.copy());
+        }
         ResourceKey<Level> dimKey = ResourceKey.create(
                 Registries.DIMENSION, ResourceLocation.parse(tag.getString("Dimension")));
         ServerLevel level = server.getLevel(dimKey);

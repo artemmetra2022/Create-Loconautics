@@ -5,12 +5,15 @@ import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public class FireboxPeripheral implements IPeripheral {
 
-    private static final Map<FireboxBlockEntity, FireboxPeripheral> CACHE = new WeakHashMap<>();
+    // A weak key is not enough when the cached value holds the BlockEntity strongly.
+    // Keep the peripheral wrapper weak as well; ComputerCraft owns active wrappers itself.
+    private static final Map<FireboxBlockEntity, WeakReference<FireboxPeripheral>> CACHE = new WeakHashMap<>();
 
     private final FireboxBlockEntity firebox;
 
@@ -19,7 +22,13 @@ public class FireboxPeripheral implements IPeripheral {
     }
 
     public static FireboxPeripheral of(FireboxBlockEntity firebox) {
-        return CACHE.computeIfAbsent(firebox, FireboxPeripheral::new);
+        WeakReference<FireboxPeripheral> reference = CACHE.get(firebox);
+        FireboxPeripheral peripheral = reference == null ? null : reference.get();
+        if (peripheral == null) {
+            peripheral = new FireboxPeripheral(firebox);
+            CACHE.put(firebox, new WeakReference<>(peripheral));
+        }
+        return peripheral;
     }
 
     @Override

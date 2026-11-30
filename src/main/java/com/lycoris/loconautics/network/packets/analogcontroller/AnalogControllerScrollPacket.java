@@ -28,12 +28,18 @@ public record AnalogControllerScrollPacket(int delta, BlockPos pos)
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     public static void handle(AnalogControllerScrollPacket packet, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player)) return;
+        if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
         context.enqueueWork(() -> {
             AnalogControllerBlockEntity ace = PacketTargets.blockEntity(
                     player.level(), packet.pos(), AnalogControllerBlockEntity.class);
-            if (ace != null)
-                ace.onScroll(player.getUUID(), packet.delta());
+            if (ace == null) return;
+            if (!PacketTargets.withinReach(player, ace)) {
+                ace.releaseUser(player.getUUID());
+                return;
+            }
+            // Client input sends one notch per packet. Bound malformed values as well as overflow.
+            if (packet.delta() < -1 || packet.delta() > 1) return;
+            ace.onScroll(player.getUUID(), packet.delta());
         });
     }
 }

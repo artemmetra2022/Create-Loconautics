@@ -192,4 +192,10 @@ public final class ScheduleCurveSpeed {
                 Double.isFinite(plan.aheadCap) ? f(plan.aheadCap * TICKS_PER_SECOND) : "none",
                 f(plan.aheadAt - plan.travelled), plan.cars.size());
     }
+    /** Drops per-train speed plans and cached curve measurements between server sessions. */
+    public static void clearAll() {
+        PLANS.clear();
+        CURVATURE.clear();
+    }
+
 }

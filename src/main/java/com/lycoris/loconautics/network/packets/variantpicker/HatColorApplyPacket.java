@@ -36,7 +36,7 @@ public record HatColorApplyPacket(InteractionHand hand, int colorId) implements 
     }
 
     public static void handle(HatColorApplyPacket packet, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player)) return;
+        if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
         context.enqueueWork(() -> {
             ItemStack held = player.getItemInHand(packet.hand());
             DyeColor chosen = DyeColor.byId(packet.colorId());

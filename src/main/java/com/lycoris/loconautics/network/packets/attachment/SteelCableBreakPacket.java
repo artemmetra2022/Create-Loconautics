@@ -34,7 +34,8 @@ public record SteelCableBreakPacket(UUID strandUUID) implements CustomPacketPayl
     public static void handle(SteelCableBreakPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                    || !(player.level() instanceof ServerLevel level)) {
+                    || !(player.level() instanceof ServerLevel level)
+                    || player.isSpectator()) {
                 return;
             }
             SteelCableStrandManager strands = SteelCableStrandManager.get(level);

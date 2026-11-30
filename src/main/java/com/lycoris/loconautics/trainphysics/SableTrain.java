@@ -6,6 +6,7 @@ import com.lycoris.loconautics.common.train.TrainStatusChat;
 import com.lycoris.loconautics.trainphysics.rail.RailCarriage;
 import com.lycoris.loconautics.trainphysics.spacing.CarExtent;
 import com.lycoris.loconautics.trainphysics.state.SableTrainPersistence;
+import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer;
 import net.minecraft.core.BlockPos;
@@ -160,6 +161,7 @@ public final class SableTrain {
 
     public void replaceCar(Car newCar) {
         this.car = newCar;
+        SableTrainRegistry.refresh(this);
     }
 
     public void setBogeys(List<Bogey> newBogeys) {

@@ -13,11 +13,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -29,16 +32,23 @@ public final class PortalCutsClient {
         private BoundingBox3ic bounds;
         // every dimension lays its plot grid out at the same coordinates, so a cut left behind by the dimension the
         private final ClientLevel level;
+        private ClientSubLevel subLevel;
         private final Set<BlockPos> hidden = new HashSet<>();
 
-        private Entry(PortalCut cut, BoundingBox3ic bounds, ClientLevel level) {
+        private Entry(PortalCut cut, BoundingBox3ic bounds, ClientLevel level, ClientSubLevel subLevel) {
             this.cut = cut;
             this.bounds = bounds;
             this.level = level;
+            this.subLevel = subLevel;
         }
     }
 
     private static final List<Entry> ACTIVE = new CopyOnWriteArrayList<>();
+    // Rendering asks about the same body many times per frame; avoid a linear list search per query.
+    private static final Map<UUID, Entry> BY_BODY = new HashMap<>();
+    private static final ThreadLocal<Vector3d> POSITION_SCRATCH = ThreadLocal.withInitial(Vector3d::new);
+    private static final ThreadLocal<BlockPos.MutableBlockPos> BLOCK_POS_SCRATCH =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private static final AtomicInteger AIR = new AtomicInteger();
     private static final AtomicInteger GLASS = new AtomicInteger();
@@ -75,6 +85,7 @@ public final class PortalCutsClient {
             restoreVisuals(entry);
         }
         ACTIVE.clear();
+        BY_BODY.clear();
     }
 
     // a different body in a different dimension and leave the real ones visuals removed for the rest of the session
@@ -83,6 +94,7 @@ public final class PortalCutsClient {
             if (entry.level == level) {
                 restoreVisuals(entry);
                 ACTIVE.remove(entry);
+                BY_BODY.remove(entry.cut.subLevelId(), entry);
             }
         }
     }
@@ -101,6 +113,7 @@ public final class PortalCutsClient {
             if (stale.level != Minecraft.getInstance().level) {
                 restoreVisuals(stale);
                 ACTIVE.remove(stale);
+                BY_BODY.remove(stale.cut.subLevelId(), stale);
             }
         }
         Entry existing = find(cut.subLevelId());
@@ -108,11 +121,14 @@ public final class PortalCutsClient {
             return;
         }
         if (existing == null) {
-            existing = new Entry(cut, bounds, Minecraft.getInstance().level);
+            existing = new Entry(cut, bounds, Minecraft.getInstance().level, sub);
             ACTIVE.add(existing);
+            BY_BODY.put(cut.subLevelId(), existing);
         } else {
             existing.cut = cut;
             existing.bounds = bounds;
+            existing.subLevel = sub;
+            BY_BODY.put(cut.subLevelId(), existing);
         }
         PortalTrace.log("client cut applied body={} axis={} cutoff={} positive={}", PortalTrace.id(cut.subLevelId()),
                 cut.axis(), cut.cutoff(), cut.positive());
@@ -128,6 +144,7 @@ public final class PortalCutsClient {
         PortalTrace.log("client cut removed body={}", PortalTrace.id(subLevelId));
         restoreVisuals(existing);
         ACTIVE.remove(existing);
+        BY_BODY.remove(subLevelId, existing);
         remesh(resolve(existing.level, subLevelId));
     }
 
@@ -138,14 +155,14 @@ public final class PortalCutsClient {
                 continue;
             }
             if (entry.cut.hidden(pos.getX(), pos.getY(), pos.getZ())) {
-                AIR.incrementAndGet();
+                if (PortalTrace.on()) AIR.incrementAndGet();
                 return Blocks.AIR.defaultBlockState();
             }
             if (!original.isAir() && entry.cut.seam(pos.getX(), pos.getY(), pos.getZ())) {
-                GLASS.incrementAndGet();
+                if (PortalTrace.on()) GLASS.incrementAndGet();
                 return Blocks.PURPLE_STAINED_GLASS.defaultBlockState();
             }
-            UNTOUCHED.incrementAndGet();
+            if (PortalTrace.on()) UNTOUCHED.incrementAndGet();
             return null;
         }
         return null;
@@ -155,7 +172,7 @@ public final class PortalCutsClient {
         if (ACTIVE.isEmpty()) {
             return false;
         }
-        BlockPos pos = BlockPos.containing(x, y, z);
+        BlockPos pos = BLOCK_POS_SCRATCH.get().set(Mth.floor(x), Mth.floor(y), Mth.floor(z));
         for (Entry entry : ACTIVE) {
             if (entry.level == Minecraft.getInstance().level && contains(entry.bounds, pos)) {
                 return entry.cut.hidden(pos.getX(), pos.getY(), pos.getZ());
@@ -168,7 +185,7 @@ public final class PortalCutsClient {
         if (ACTIVE.isEmpty()) {
             return false;
         }
-        BlockPos pos = BlockPos.containing(x, y, z);
+        BlockPos pos = BLOCK_POS_SCRATCH.get().set(Mth.floor(x), Mth.floor(y), Mth.floor(z));
         for (Entry entry : ACTIVE) {
             if (entry.level == Minecraft.getInstance().level && contains(entry.bounds, pos)) {
                 return entry.cut.noCollider(pos.getX(), pos.getY(), pos.getZ());
@@ -181,11 +198,12 @@ public final class PortalCutsClient {
         if (ACTIVE.isEmpty()) {
             return false;
         }
-        Entry entry = find(sub.getUniqueId());
-        if (entry == null) {
+        Entry entry = BY_BODY.get(sub.getUniqueId());
+        if (entry == null || entry.level != Minecraft.getInstance().level) {
             return false;
         }
-        Vec3 local = sub.renderPose().transformPositionInverse(new Vec3(x, y, z));
+        Vector3d local = POSITION_SCRATCH.get().set(x, y, z);
+        sub.renderPose().transformPositionInverse(local, local);
         return entry.cut.hidden(Mth.floor(local.x), Mth.floor(local.y), Mth.floor(local.z));
     }
 
@@ -193,8 +211,21 @@ public final class PortalCutsClient {
         if (ACTIVE.isEmpty() || subLevelId == null) {
             return false;
         }
-        ClientSubLevel sub = resolve(Minecraft.getInstance().level, subLevelId);
-        return sub != null && hiddenAtWorld(sub, x, y, z);
+        Entry entry = BY_BODY.get(subLevelId);
+        if (entry == null || entry.level != Minecraft.getInstance().level) {
+            return false;
+        }
+        ClientSubLevel sub = entry.subLevel;
+        if (sub == null || sub.isRemoved()) {
+            sub = resolve(entry.level, subLevelId);
+            if (sub == null) {
+                return false;
+            }
+            entry.subLevel = sub;
+        }
+        Vector3d local = POSITION_SCRATCH.get().set(x, y, z);
+        sub.renderPose().transformPositionInverse(local, local);
+        return entry.cut.hidden(Mth.floor(local.x), Mth.floor(local.y), Mth.floor(local.z));
     }
 
     private static void syncVisuals(ClientSubLevel sub, Entry entry) {
@@ -236,12 +267,7 @@ public final class PortalCutsClient {
     }
 
     private static Entry find(UUID subLevelId) {
-        for (Entry entry : ACTIVE) {
-            if (entry.cut.subLevelId().equals(subLevelId)) {
-                return entry;
-            }
-        }
-        return null;
+        return BY_BODY.get(subLevelId);
     }
 
     private static ClientSubLevel resolve(ClientLevel level, UUID subLevelId) {

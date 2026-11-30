@@ -92,6 +92,9 @@ public final class SubLevelBlocks {
     }
 
     private static final Map<SubLevel, Cached> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    private record TypedCached(List<BlockEntity> source, List<?> result) { }
+    private static final Map<SubLevel, Map<Class<?>, TypedCached>> TYPED_CACHE =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     public static List<BlockEntity> blockEntities(SubLevel sub) {
         if (sub == null || sub.isRemoved()) {
@@ -128,6 +131,49 @@ public final class SubLevelBlocks {
             }
         }
         return true;
+    }
+
+    /**
+     * Returns a cached, immutable typed view of the current BlockEntity snapshot.
+     * The cache is invalidated whenever the underlying snapshot changes or the sub-level unloads.
+     * Use this only for read-only iteration; callers must not modify the returned list.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T extends BlockEntity> List<T> findAllCached(SubLevel sub, Class<T> type) {
+        List<BlockEntity> source = blockEntities(sub);
+        if (source.isEmpty()) {
+            return List.of();
+        }
+        synchronized (TYPED_CACHE) {
+            Map<Class<?>, TypedCached> byType = TYPED_CACHE.computeIfAbsent(sub, ignored -> new java.util.HashMap<>());
+            TypedCached cached = byType.get(type);
+            if (cached != null && cached.source() == source) {
+                return (List<T>) cached.result();
+            }
+            List<T> result = new ArrayList<>();
+            for (BlockEntity be : source) {
+                if (type.isInstance(be)) {
+                    result.add(type.cast(be));
+                }
+            }
+            List<T> immutable = List.copyOf(result);
+            byType.put(type, new TypedCached(source, immutable));
+            return immutable;
+        }
+    }
+
+    /** Drops strong BlockEntity references when a sub-level unloads or is removed. */
+    public static void invalidate(SubLevel sub) {
+        if (sub == null) {
+            return;
+        }
+        CACHE.remove(sub);
+        TYPED_CACHE.remove(sub);
+    }
+
+    public static void clearAll() {
+        CACHE.clear();
+        TYPED_CACHE.clear();
     }
 
     @Nullable

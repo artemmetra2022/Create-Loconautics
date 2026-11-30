@@ -72,6 +72,17 @@ public final class TrainSignals {
 
     static final double CHAIN_REACH = 256.0;
 
+    public static void clearAll() {
+        OCCUPANTS.clear();
+        HELD.clear();
+        MANEUVER_LOG.clear();
+        RESERVED.clear();
+        PREVIOUS.clear();
+        CHAINS.clear();
+        RAN_RED.clear();
+        ManeuverPriority.clearAll();
+    }
+
     private static Reservation reservationOf(UUID groupId) {
         Reservation now = RESERVED.get(groupId);
         return now != null ? now : PREVIOUS.get(groupId);

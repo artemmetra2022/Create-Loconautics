@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static com.lycoris.loconautics.foundation.LogFormat.shortId;
 
 // temporary, tag schedghost, remove once lyc confirms a parked unloaded train departs
-final class ScheduleGhostTrace {
+public final class ScheduleGhostTrace {
 
     private static final long INTERVAL_TICKS = 20L;
 
@@ -45,4 +45,8 @@ final class ScheduleGhostTrace {
         }
         log(train, "event " + text);
     }
+    public static void clearAll() {
+        LAST.clear();
+    }
+
 }

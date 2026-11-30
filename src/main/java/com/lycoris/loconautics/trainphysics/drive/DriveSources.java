@@ -22,9 +22,19 @@ public final class DriveSources {
         BearingAxleValidity.clearCache();
     }
 
+    public static void retainCache(java.util.Set<java.util.UUID> liveSubLevels) {
+        BearingAxleValidity.retainCache(liveSubLevels);
+    }
+
+    public static void invalidate(ServerSubLevel subLevel) {
+        if (subLevel != null) {
+            BearingAxleValidity.invalidate(subLevel.getUniqueId());
+        }
+    }
+
     public static List<TrainDriveSource> valid(ServerSubLevel sub) {
         List<TrainDriveSource> sources = new ArrayList<>(BearingAxleValidity.valid(sub));
-        sources.addAll(SubLevelBlocks.findAll(sub, BoilerBogeyBlockEntity.class));
+        sources.addAll(SubLevelBlocks.findAllCached(sub, BoilerBogeyBlockEntity.class));
         return sources;
     }
 

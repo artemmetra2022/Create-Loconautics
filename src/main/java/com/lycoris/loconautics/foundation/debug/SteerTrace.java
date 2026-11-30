@@ -52,4 +52,9 @@ public final class SteerTrace {
             return 1;
         })));
     }
+    public static void clearAll() {
+        LAST_MODE.clear();
+        OWNERS.clear();
+    }
+
 }

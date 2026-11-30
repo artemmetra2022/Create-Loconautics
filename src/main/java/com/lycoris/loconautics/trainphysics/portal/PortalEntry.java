@@ -29,6 +29,13 @@ public final class PortalEntry {
     private PortalEntry() {
     }
 
+    public static void clearAll() {
+        SENT.clear();
+        SENT_FOR_CAR.clear();
+        RENEWED.clear();
+        tick = 0L;
+    }
+
     public static void sync(ServerLevel home, UUID carSubId, PortalFrame frame, Collection<UUID> homeBodies,
                             Collection<UUID> standbyBodies, ServerLevel far, Collection<UUID> twinBodies) {
         Set<UUID> keep = new LinkedHashSet<>(homeBodies);

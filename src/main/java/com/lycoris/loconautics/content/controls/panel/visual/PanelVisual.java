@@ -29,6 +29,8 @@ import java.util.function.Consumer;
 
 public class PanelVisual extends AbstractBlockEntityVisual<PanelBlockEntity> implements SimpleDynamicVisual {
 
+    private static final PanelSlot[] PANEL_SLOTS = PanelSlot.values();
+
     private final VisualizationContext context;
     private final Map<PanelSlot, PanelPartVisual> parts = new EnumMap<>(PanelSlot.class);
     private final PoseStack pose = new PoseStack();
@@ -72,7 +74,7 @@ public class PanelVisual extends AbstractBlockEntityVisual<PanelBlockEntity> imp
         lastCentered = centered;
         lightChanged = false;
 
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             PanelPart part = blockEntity.getPart(slot);
             PanelPartVisual visual = parts.get(slot);
             boolean slotFull = full;

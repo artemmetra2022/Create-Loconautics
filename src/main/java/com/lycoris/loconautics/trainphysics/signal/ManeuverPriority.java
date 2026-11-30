@@ -76,6 +76,10 @@ final class ManeuverPriority {
                 wait ? ConsistNose.shortId(self.id()) : ConsistNose.shortId(other.id()));
     }
 
+    static void clearAll() {
+        LAST.clear();
+    }
+
     private ManeuverPriority() {
     }
 }

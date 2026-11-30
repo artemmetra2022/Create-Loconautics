@@ -37,12 +37,14 @@ public final class SableTrainSounds {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             stopAll();
+            BogeyWheelAnimator.clearBogeyCache();
             return;
         }
         if (mc.isPaused()) {
             return;
         }
         Set<UUID> ids = SableTrainClientRegistry.ids();
+        BogeyWheelAnimator.retainBogeyCache(ids);
         ACTIVE.entrySet().removeIf(e -> {
             if (!ids.contains(e.getKey())) {
                 e.getValue().stop();

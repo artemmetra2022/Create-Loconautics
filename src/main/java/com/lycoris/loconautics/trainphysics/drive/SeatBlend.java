@@ -95,6 +95,11 @@ public final class SeatBlend {
         return SEAT_BLEND_Q.containsKey(id);
     }
 
+    public static void clearAll() {
+        SEAT_BLEND_POS.clear();
+        SEAT_BLEND_Q.clear();
+    }
+
     public static void retain(java.util.Set<UUID> live) {
         SEAT_BLEND_POS.keySet().retainAll(live);
         SEAT_BLEND_Q.keySet().retainAll(live);

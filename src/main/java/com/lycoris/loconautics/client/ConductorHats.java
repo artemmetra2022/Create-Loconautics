@@ -20,6 +20,16 @@ public final class ConductorHats {
 
     private static final Map<UUID, Set<BlockPos>> DRIVERS = new HashMap<>();
 
+    public static void removeSubLevel(UUID subLevelId) {
+        if (subLevelId != null) {
+            DRIVERS.remove(subLevelId);
+        }
+    }
+
+    public static void clear() {
+        DRIVERS.clear();
+    }
+
     public static void setDriver(UUID subLevelId, BlockPos pos, boolean driving) {
         if (driving) {
             DRIVERS.computeIfAbsent(subLevelId, id -> new HashSet<>()).add(pos.immutable());

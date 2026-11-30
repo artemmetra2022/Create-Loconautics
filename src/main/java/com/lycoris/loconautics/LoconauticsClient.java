@@ -663,6 +663,7 @@ public final class LoconauticsClient {
     private void onClientLevelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
         if (event.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel level) {
             com.lycoris.loconautics.trainphysics.portal.PortalCutsClient.onLevelUnload(level);
+            com.lycoris.loconautics.trainphysics.visual.BogeyWheelAnimator.clearBogeyCache();
             com.lycoris.loconautics.foundation.particle.LateParticles.clear();
             com.lycoris.loconautics.content.analogcontroller.AnalogControllerClientHandler.clear();
             com.lycoris.loconautics.content.camera.CameraFeedManager.clear();
@@ -674,6 +675,7 @@ public final class LoconauticsClient {
 
     private void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         com.lycoris.loconautics.common.strand.ClientStrands.clearAll();
+        com.lycoris.loconautics.trainphysics.visual.BogeyWheelAnimator.clearBogeyCache();
         SableTrainClientRegistry.clear();
         com.lycoris.loconautics.compat.crn.CrnCartDisplays.clear();
         com.lycoris.loconautics.trainphysics.actors.TrainActorControls.clearClient();

@@ -10,12 +10,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public class TransmissionPeripheral implements IPeripheral {
 
-    private static final Map<TransmissionBlockEntity, TransmissionPeripheral> CACHE = new WeakHashMap<>();
+    // A weak key is not enough when the cached value holds the BlockEntity strongly.
+    // Keep the peripheral wrapper weak as well; ComputerCraft owns active wrappers itself.
+    private static final Map<TransmissionBlockEntity, WeakReference<TransmissionPeripheral>> CACHE = new WeakHashMap<>();
 
     private final TransmissionBlockEntity transmission;
 
@@ -24,7 +27,13 @@ public class TransmissionPeripheral implements IPeripheral {
     }
 
     public static TransmissionPeripheral of(TransmissionBlockEntity transmission) {
-        return CACHE.computeIfAbsent(transmission, TransmissionPeripheral::new);
+        WeakReference<TransmissionPeripheral> reference = CACHE.get(transmission);
+        TransmissionPeripheral peripheral = reference == null ? null : reference.get();
+        if (peripheral == null) {
+            peripheral = new TransmissionPeripheral(transmission);
+            CACHE.put(transmission, new WeakReference<>(peripheral));
+        }
+        return peripheral;
     }
 
     @Override

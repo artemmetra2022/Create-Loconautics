@@ -52,6 +52,15 @@ public final class TrainPortalCrossing {
     private TrainPortalCrossing() {
     }
 
+    public static void clearAll() {
+        STRADDLING.clear();
+        RETRY_AT.clear();
+        CLEAR_TICKS.clear();
+        ISSUE278_UNTIL.clear();
+        JAM_LAST_NANOS = System.nanoTime();
+        JAM_LAST_GC = 0L;
+    }
+
     public static Set<UUID> entering() {
         return Set.copyOf(STRADDLING.keySet());
     }

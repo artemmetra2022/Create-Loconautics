@@ -62,7 +62,8 @@ public record HoseAttachPacket(BlockPos winchPos, @Nullable UUID farSubLevelId, 
     public static void handle(HoseAttachPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                    || !(player.level() instanceof ServerLevel level)) {
+                    || !(player.level() instanceof ServerLevel level)
+                    || player.isSpectator()) {
                 return;
             }
             ItemStack hoseStack = heldHose(player);

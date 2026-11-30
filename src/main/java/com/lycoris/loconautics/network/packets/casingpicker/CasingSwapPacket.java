@@ -27,7 +27,7 @@ public record CasingSwapPacket(boolean toBogey) implements CustomPacketPayload {
     }
 
     public static void handle(CasingSwapPacket packet, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player)) return;
+        if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
         context.enqueueWork(() -> {
             ItemStack held = player.getMainHandItem();
             if (packet.toBogey() && AllBlocks.RAILWAY_CASING.isIn(held)) {

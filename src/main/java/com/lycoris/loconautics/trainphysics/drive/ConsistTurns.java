@@ -28,6 +28,10 @@ final class ConsistTurns {
     private ConsistTurns() {
     }
 
+    static void clear() {
+        MEMORIES.clear();
+    }
+
     static void retain(Set<UUID> liveSubLevels) {
         MEMORIES.keySet().retainAll(liveSubLevels);
     }

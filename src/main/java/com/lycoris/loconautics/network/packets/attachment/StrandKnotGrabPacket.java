@@ -45,7 +45,8 @@ public record StrandKnotGrabPacket(UUID strandUUID, int knotIndex, boolean stop,
                     || !(player.level() instanceof ServerLevel level)) {
                 return;
             }
-            if (!PacketTargets.finite(packet.range())) {
+            if ((!packet.stop() && player.isSpectator())
+                    || (!PacketTargets.validGrabRange(packet.range()) && !packet.stop())) {
                 return;
             }
             AttachedRopePhysicsObject rope = RopeManager.find(level, packet.strandUUID());

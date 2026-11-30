@@ -53,7 +53,7 @@ public final class ManualDrive {
                 continue;
             }
             for (AnalogControllerBlockEntity controller
-                    : SubLevelBlocks.findAll(sub, AnalogControllerBlockEntity.class)) {
+                    : SubLevelBlocks.findAllCached(sub, AnalogControllerBlockEntity.class)) {
                 if (controller.isScheduleControlled()
                         || !LocomotiveHardware.hasTransmissionFor(sub, controller)) {
                     continue;

@@ -48,4 +48,9 @@ public final class TurntableTrace {
         }
         return out.toString();
     }
+    public static void clearAll() {
+        LAST.clear();
+        lines = 0;
+    }
+
 }

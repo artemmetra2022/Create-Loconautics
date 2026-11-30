@@ -28,6 +28,16 @@ public final class RollerAnimator {
 
     private static final double DEG_PER_SEC = -1000.0;
 
+    private static final class RollerScratch {
+        final Vector3d center = new Vector3d();
+        final Vector3d current = new Vector3d();
+        final Vector3d previous = new Vector3d();
+        final Vector3d facing = new Vector3d();
+        final Vector3d delta = new Vector3d();
+    }
+    private static final ThreadLocal<RollerScratch> ROLLER_SCRATCH =
+            ThreadLocal.withInitial(RollerScratch::new);
+
     private RollerAnimator() {
     }
 
@@ -65,17 +75,20 @@ public final class RollerAnimator {
             return;
         }
 
+        RollerScratch scratch = ROLLER_SCRATCH.get();
         BlockPos bp = roller.getBlockPos();
-        Vector3d localCenter = new Vector3d(bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5);
-        Vector3d cur = sub.logicalPose().transformPosition(localCenter, new Vector3d());
-        Vector3d prev = sub.lastPose().transformPosition(localCenter, new Vector3d());
+        scratch.center.set(bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5);
+        sub.logicalPose().transformPosition(scratch.center, scratch.current);
+        sub.lastPose().transformPosition(scratch.center, scratch.previous);
 
         net.minecraft.core.Direction localFacing = state.getValue(HorizontalDirectionalBlock.FACING);
-        Vector3d facing = new Vector3d(localFacing.getStepX(), 0, localFacing.getStepZ());
-        sub.logicalPose().transformNormal(facing, facing);
+        scratch.facing.set(localFacing.getStepX(), 0, localFacing.getStepZ());
+        sub.logicalPose().transformNormal(scratch.facing, scratch.facing);
 
-        boolean grounded = BogeyWheelAnimator.isGroundedAt(sub.getLevel(), cur.x, cur.y - DRUM_DROP, cur.z);
-        double along = cur.sub(prev, new Vector3d()).dot(facing);
+        boolean grounded = BogeyWheelAnimator.isGroundedAt(sub.getLevel(),
+                scratch.current.x, scratch.current.y - DRUM_DROP, scratch.current.z);
+        scratch.current.sub(scratch.previous, scratch.delta);
+        double along = scratch.delta.dot(scratch.facing);
 
         SableTrainClientRegistry.TrainMarker marker = SableTrainClientRegistry.get(sub.getUniqueId());
         double perTick = marker != null && !marker.derailed()

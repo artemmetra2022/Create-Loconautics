@@ -314,6 +314,23 @@ public final class PortalTwins {
         return kept;
     }
 
+    /** Clears server-scoped portal bookkeeping after active twins have been released. */
+    public static void clearStaticState() {
+        BY_MASTER.clear();
+        FRAMES.clear();
+        TWIN_IDS.clear();
+        SNAPSHOTS.clear();
+        FEEDBACK.clear();
+        MIRRORS.clear();
+        RENEWED.clear();
+        ATTEMPTS.clear();
+        TWIN_DIMS.clear();
+        FOLLOWERS.clear();
+        STANDBY_REFUSED.clear();
+        REFUSALS_LOGGED.clear();
+        tick = 0L;
+    }
+
     public static void dropAll(MinecraftServer server) {
         for (UUID masterId : List.copyOf(BY_MASTER.keySet())) {
             drop(server, masterId);

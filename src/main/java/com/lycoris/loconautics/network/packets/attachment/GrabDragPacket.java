@@ -43,20 +43,23 @@ public record GrabDragPacket(UUID subLevelUUID, BlockPos nozzleLocalPos, float r
     public static void handle(GrabDragPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                    || !(player.level() instanceof ServerLevel level)) {
+                    || !(player.level() instanceof ServerLevel level)
+                    || player.isSpectator()) {
                 return;
             }
-            if (!PacketTargets.finite(packet.range()) || !PacketTargets.finite((float) packet.orientation().lengthSquared())) {
+            org.joml.Quaterniond orientation = PacketTargets.normalizedQuaternion(packet.orientation());
+            if (!PacketTargets.validGrabRange(packet.range()) || orientation == null) {
                 return;
             }
             SubLevelContainer container = SubLevelContainer.getContainer(level);
             if (container == null
                     || !(container.getSubLevel(packet.subLevelUUID()) instanceof ServerSubLevel sub)
                     || !(sub.getLevel().getBlockEntity(packet.nozzleLocalPos()) instanceof GrabbableActor grabbable)
-                    || !grabbable.canGrab()) {
+                    || !grabbable.canGrab()
+                    || !PacketTargets.withinGrabReach(player, grabbable.getGrabCenter(), packet.range())) {
                 return;
             }
-            grabbable.updateGrab(player.getUUID(), packet.range(), packet.rotating(), packet.orientation());
+            grabbable.updateGrab(player.getUUID(), packet.range(), packet.rotating(), orientation);
         });
     }
 }

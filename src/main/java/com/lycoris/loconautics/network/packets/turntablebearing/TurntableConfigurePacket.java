@@ -36,10 +36,9 @@ public record TurntableConfigurePacket(BlockPos pos, List<TurntableInstruction> 
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             if (player.isSpectator()) return;
-            if (player.distanceToSqr(packet.pos().getCenter()) > MAX_REACH_SQUARED) return;
             TurntableBearingBlockEntity bearing = PacketTargets.blockEntity(
                     player.level(), packet.pos(), TurntableBearingBlockEntity.class);
-            if (bearing == null) return;
+            if (bearing == null || !PacketTargets.withinReach(player, bearing, Math.sqrt(MAX_REACH_SQUARED))) return;
             bearing.applyConfiguration(packet.instructions());
         });
     }

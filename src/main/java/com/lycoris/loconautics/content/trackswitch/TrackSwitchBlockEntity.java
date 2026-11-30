@@ -28,6 +28,11 @@ public class TrackSwitchBlockEntity extends BlockEntity {
     /** which stand holds each junction, so that two stands never fight over the same switch */
     private static final Map<String, GlobalPos> STANDS = new ConcurrentHashMap<>();
 
+    /** Clears transient stand ownership when the server instance is stopped. */
+    public static void clearAll() {
+        STANDS.clear();
+    }
+
     private String junction = "";
     /** node id of the branch trains are sent to, empty while the stand lets Create choose */
     private String toward = "";

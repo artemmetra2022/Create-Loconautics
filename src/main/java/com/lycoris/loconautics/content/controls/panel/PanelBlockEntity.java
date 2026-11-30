@@ -33,6 +33,8 @@ import java.util.Set;
 
 public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, PartialSafeNBT {
 
+    private static final PanelSlot[] PANEL_SLOTS = PanelSlot.values();
+
     private static final String PARTS_TAG = "Gauges";
 
     private static final String TYPE_KEY = "Type";
@@ -89,7 +91,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
     private void relocateParts() {
         BlockPos shift = assemblyShift;
         assemblyShift = null;
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             PanelPart part = parts.get(slot);
             if (part == null) continue;
             PanelPart moved = part.relocated(level, shift, false);
@@ -126,7 +128,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         boolean server = level != null && !level.isClientSide;
         if (server && assemblyShift != null) relocateParts();
         if (server && schematicShift != null) followCopiedParts();
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             PanelPart part = parts.get(slot);
             if (part == null) continue;
             if (server) {
@@ -185,7 +187,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
     }
 
     private void dropAllTransmitters() {
-        for (PanelSlot slot : PanelSlot.values()) dropTransmitter(slot);
+        for (PanelSlot slot : PANEL_SLOTS) dropTransmitter(slot);
     }
 
     @Override
@@ -214,7 +216,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
     }
 
     public PanelSlot[] slots() {
-        return PanelSlot.values();
+        return PANEL_SLOTS.clone();
     }
 
     @Nullable
@@ -393,7 +395,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
     protected void syncSlots() {
         if (level == null) return;
         BlockState state = getBlockState();
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             if (!state.hasProperty(slot.property())) continue;
             state = state.setValue(slot.property(), hasPart(slot));
         }
@@ -534,7 +536,7 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         centered = tag.getBoolean("Centered");
         parts.clear();
         CompoundTag slots = tag.getCompound(PARTS_TAG);
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             String key = slot.getSerializedName();
             if (!slots.contains(key)) continue;
             CompoundTag entry = slots.getCompound(key);
@@ -546,19 +548,19 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
         inverted.clear();
         CompoundTag flipped = tag.getCompound(INVERTED_TAG);
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             if (flipped.getBoolean(slot.getSerializedName()) && parts.containsKey(slot)) inverted.add(slot);
         }
 
         glassOpen.clear();
         CompoundTag opened = tag.getCompound(GLASS_TAG);
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             if (opened.getBoolean(slot.getSerializedName()) && parts.containsKey(slot)) glassOpen.add(slot);
         }
 
         labels.clear();
         CompoundTag names = tag.getCompound(LABELS_TAG);
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             String key = slot.getSerializedName();
             if (!names.contains(key) || !parts.containsKey(slot)) continue;
             Component label = Component.Serializer.fromJson(names.getString(key), registries);
@@ -578,12 +580,12 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
         dropAllTransmitters();
         CompoundTag links = tag.getCompound(LINKS_TAG);
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             String key = slot.getSerializedName();
             if (links.contains(key)) transmitters.put(slot, PanelLinkTransmitter.read(this, links.getCompound(key), registries));
         }
 
-        for (PanelSlot slot : PanelSlot.values()) {
+        for (PanelSlot slot : PANEL_SLOTS) {
             PanelPart now = parts.get(slot);
             if (now == null || before.get(slot) != now.type()) {
                 animations.remove(slot);

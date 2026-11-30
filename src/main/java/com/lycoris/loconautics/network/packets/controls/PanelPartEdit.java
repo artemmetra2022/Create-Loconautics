@@ -21,7 +21,7 @@ public final class PanelPartEdit {
     public static <T extends PanelPart> void run(IPayloadContext context, BlockPos panelPos, int slotIndex,
                                                  Class<T> partType, Action<T> action) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
+            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) {
                 return;
             }
             if (slotIndex < 0 || slotIndex >= PanelSlot.values().length) {

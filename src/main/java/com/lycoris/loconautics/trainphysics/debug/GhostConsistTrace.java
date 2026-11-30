@@ -511,4 +511,14 @@ public final class GhostConsistTrace {
             return 1;
         }));
     }
+    /** Clears per-train diagnostic history without changing the debug toggle. */
+    public static void clearAll() {
+        SNAPS.clear();
+        PAIRS.clear();
+        STEPS.clear();
+        RECENT.clear();
+        SNATCH_NOTES.clear();
+        EMBODIED_AT.clear();
+    }
+
 }

@@ -45,7 +45,7 @@ public record LocomotiveGaugeSelectPacket(BlockPos gaugePos, int slot, GaugeMetr
 
     public static void handle(LocomotiveGaugeSelectPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) return;
+            if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
             if (packet.slot() < 0 || packet.slot() >= PanelSlot.values().length) return;
             GaugeBlockEntity gauge = PacketTargets.blockEntity(
                     player.level(), packet.gaugePos(), GaugeBlockEntity.class);
