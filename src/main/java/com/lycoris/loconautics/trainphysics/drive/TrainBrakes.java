@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaterniond;
@@ -83,11 +84,27 @@ public final class TrainBrakes {
         // while the train is moving, so the consist decelerates through the normal brake path.
         double dispatch = com.lycoris.loconautics.content.dispatcher.DispatcherTrainControl.brakeDemand(train.id());
         double scale = Math.max(dispatch, Math.max(handScale, Math.max(soft, air)));
-        TripleValveBlockEntity padValve = brakePadValve(sub);
-        if (padValve != null) {
-            padValve.tickBrakePadCondition(Math.abs(train.speed()), scale);
-            notifyBrakePadWarning(sub, padValve, padValve.pollBrakePadWarning());
-            scale *= padValve.getBrakePadEfficiency();
+        // Every triple valve owns the wear and temperature state of its own brake pads.
+        // Use the pressure actually built in that valve's cylinder, not the train-wide
+        // brake demand: a handbrake/dispatcher command alone must not wear pneumatic pads.
+        double padEfficiency = 1.0;
+        int padValveCount = 0;
+        BrakeScan padScan = BRAKE_SCANS.get(sub);
+        if (padScan != null) {
+            for (BlockPos pos : padScan.positions()) {
+                if (sub.getLevel().getBlockEntity(pos) instanceof TripleValveBlockEntity valve) {
+                    double cylinderBrake = Mth.clamp(valve.getCylinderFraction(), 0.0, 1.0);
+                    valve.tickBrakePadCondition(Math.abs(train.speed()), cylinderBrake);
+                    notifyBrakePadWarning(sub, valve, valve.pollBrakePadWarning());
+                    padEfficiency += valve.getBrakePadEfficiency() - 1.0;
+                    padValveCount++;
+                }
+            }
+        }
+        if (padValveCount > 0) {
+            // Average the condition of all fitted brake units on this carriage.
+            padEfficiency = 1.0 + (padEfficiency - 1.0) / padValveCount;
+            scale *= padEfficiency;
         }
 
         train.setBrakeScale(scale);
@@ -219,15 +236,6 @@ public final class TrainBrakes {
                 player.playNotifySound(sound, SoundSource.BLOCKS, 0.8f, pitch);
             }
         }
-    }
-
-    private static TripleValveBlockEntity brakePadValve(ServerSubLevel sub) {
-        BrakeScan scan = BRAKE_SCANS.get(sub);
-        if (scan == null) return null;
-        for (BlockPos pos : scan.positions()) {
-            if (sub.getLevel().getBlockEntity(pos) instanceof TripleValveBlockEntity valve) return valve;
-        }
-        return null;
     }
 
     // the Brake Controller lever reaches full wheel braking strength only at this position, the same

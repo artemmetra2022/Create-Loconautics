@@ -350,7 +350,7 @@
   "gui.loconautics.valve.bound": "Вентиль привязан",
   "gui.loconautics.valve.bound_to": "Вентиль привязан к клапану (%s, %s, %s)",
   "gui.loconautics.valve.cleared": "Привязка вентиля сброшена",
-  "gui.loconautics.valve.unbound": "Сначала нажмите ПКМ по предохранительному клапану",
+  "gui.loconautics.valve.unbound": "Сначала нажмите ПКМ по поддерживаемому клапану, включая кран машиниста",
   "gui.loconautics.valve_selector": "Настройка вентиля",
   "gui.loconautics.valve_selector.done": "Подтвердить",
   "item.loconautics.black_conductors_hat": "Чёрная фуражка машиниста",
@@ -2219,6 +2219,5 @@
   "block.loconautics.track_circuit_detector.tooltip.behaviour1": "Проверяет загруженные поезда Create и Loconautics; не загружает чанки и обновляет выход с небольшим интервалом.",
   "gui.loconautics.dispatcher.network_map": "Карта",
   "gui.loconautics.dispatcher.map_legend": "Поезда · участки · стрелки",
-  "loconautics.ponder.dispatcher.text_6": "Кнопка «Карта» открывает интерактивную карту сети Create с отметками поездов, занятых участков и стрелочных постов. Данные обновляются автоматически.",
-  "gui.loconautics.dispatcher.driver_delay_notice": "Диспетчер просит задержать поезд и ожидать дальнейших указаний."
+  "loconautics.ponder.dispatcher.text_6": "Кнопка «Карта» открывает интерактивную карту сети Create с отметками поездов, занятых участков и стрелочных постов. Данные обновляются автоматически."
 }

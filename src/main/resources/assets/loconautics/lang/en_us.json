@@ -346,7 +346,7 @@
   "gui.loconautics.switch_selector.done": "Confirm",
   "gui.loconautics.valve": "Valve",
   "gui.loconautics.valve.cleared": "Valve unbound",
-  "gui.loconautics.valve.unbound": "Right click a Safety Valve first",
+  "gui.loconautics.valve.unbound": "Right-click a supported valve first (including the Driver's Brake Valve)",
   "gui.loconautics.valve_selector": "Valve Appearance",
   "gui.loconautics.valve_selector.done": "Confirm",
   "item.loconautics.black_conductors_hat": "Black Conductor's Hat",
@@ -2219,6 +2219,5 @@
   "block.loconautics.track_circuit_detector.tooltip.behaviour1": "Checks loaded Create and Loconautics trains without loading chunks; its output updates at a short interval.",
   "gui.loconautics.dispatcher.network_map": "Map",
   "gui.loconautics.dispatcher.map_legend": "Trains · sections · switches",
-  "loconautics.ponder.dispatcher.text_6": "The Map button opens the interactive Create network map with markers for trains, occupied sections and switch stands. Markers refresh automatically.",
-  "gui.loconautics.dispatcher.driver_delay_notice": "Dispatcher request: please hold the train and wait for further instructions."
+  "loconautics.ponder.dispatcher.text_6": "The Map button opens the interactive Create network map with markers for trains, occupied sections and switch stands. Markers refresh automatically."
 }

@@ -147,7 +147,9 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
         float oldTemperature = brakePadTemperatureC;
         float brake = Mth.clamp((float) appliedBrake, 0.0f, 1.0f);
         if (speed > 0.1 && brake > 0.01f && brakePadWear < 1.0f) {
-            brakePadWear = Mth.clamp(brakePadWear + (float) (speed * brake * 0.0000033
+            // The previous coefficient made wear almost invisible during ordinary trips.
+            // This rate keeps maintenance gradual but lets players observe it over repeated runs.
+            brakePadWear = Mth.clamp(brakePadWear + (float) (speed * brake * 0.00002
                     * LoconauticsConfig.BRAKE_PAD_WEAR_RATE.get()), 0.0f, 1.0f);
             brakePadTemperatureC = Mth.clamp(brakePadTemperatureC + (float) (speed * brake * 0.012), ambient, 900.0f);
         } else {

@@ -3,6 +3,7 @@ package com.lycoris.loconautics.content.controls.panel;
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.foundation.LabelText;
 import com.lycoris.loconautics.foundation.LoconauticsLang;
+import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -228,6 +229,15 @@ public class PanelBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
         PanelPart part = parts.get(slot);
         if (part == null) return ItemStack.EMPTY;
         ItemStack stack = part.asStack();
+        // Preserve the dedicated driver-brake-valve item when a panel slot is picked up.
+        // ValvePart is shared with boiler controls, so its default stack is the boiler valve.
+        if (part instanceof com.lycoris.loconautics.content.controls.panelvalve.ValvePart valvePart
+                && valvePart.safetyValve() != null && level != null && level.isLoaded(valvePart.safetyValve())
+                && level.getBlockState(valvePart.safetyValve()).is(
+                        com.lycoris.loconautics.content.airbrake.AirBrakeBlocks.DRIVER_BRAKE_VALVE.get())) {
+            stack = new ItemStack(com.lycoris.loconautics.content.airbrake.AirBrakeBlocks.DRIVER_BRAKE_VALVE_ITEM.get());
+            stack.set(LoconauticsRegistries.VALVE_TARGET.get(), valvePart.safetyValve());
+        }
         Component label = labels.get(slot);
         if (label != null) stack.set(DataComponents.CUSTOM_NAME, label);
         return stack;

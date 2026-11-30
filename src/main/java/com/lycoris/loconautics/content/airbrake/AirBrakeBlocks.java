@@ -63,9 +63,12 @@ public final class AirBrakeBlocks {
                             .requiresCorrectToolForDrops()
             ));
 
-    public static final DeferredHolder<Item, BlockItem> DRIVER_BRAKE_VALVE_ITEM =
+    // The block item is also a panel control item: bind it to a driver brake valve
+    // by right-clicking that valve, then install it in any of the panel's four slots.
+    public static final DeferredHolder<Item, com.lycoris.loconautics.content.controls.panelvalve.ValveBlockItem> DRIVER_BRAKE_VALVE_ITEM =
             LoconauticsRegistries.ITEMS.register("driver_brake_valve", () ->
-                    new BlockItem(DRIVER_BRAKE_VALVE.get(), new Item.Properties().stacksTo(64)));
+                    new com.lycoris.loconautics.content.controls.panelvalve.ValveBlockItem(
+                            DRIVER_BRAKE_VALVE.get(), new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DriverBrakeValveBlockEntity>> DRIVER_BRAKE_VALVE_BE =
             LoconauticsRegistries.BLOCK_ENTITIES.register("driver_brake_valve", () ->
