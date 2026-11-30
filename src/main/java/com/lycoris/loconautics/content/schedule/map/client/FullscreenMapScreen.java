@@ -61,9 +61,10 @@ public class FullscreenMapScreen extends Screen {
     private final java.util.Map<Long, Double> pickPositions = new java.util.HashMap<>();
     private int edgeTimer;
 
-    private int mapX, mapY, mapSize;
+    private int mapX, mapY, mapWidth, mapHeight;
 
     private boolean panning, panMoved;
+    private int panButton = -1;
     private double panStartMx, panStartMy, panCamX, panCamZ;
     private boolean boxing;
     private double boxStartMx, boxStartMy, boxCurMx, boxCurMy;
@@ -105,10 +106,13 @@ public class FullscreenMapScreen extends Screen {
     @Override
     protected void init() {
         active = this;
-        int margin = 20;
-        mapSize = Math.min(width, height) - margin * 2;
-        mapX = (width - mapSize) / 2;
-        mapY = (height - mapSize) / 2;
+        // Use the available screen as a wide dispatching board rather than a square map.
+        // Leave a compact header and footer for the title and map controls.
+        mapX = 20;
+        mapY = 34;
+        mapWidth = Math.max(1, width - 40);
+        mapHeight = Math.max(1, height - 76);
+        camera.setViewportAspect(mapWidth / (double) mapHeight);
         colorsDirty = true;
         rebuildEdges();
     }
@@ -140,11 +144,12 @@ public class FullscreenMapScreen extends Screen {
     }
 
     private void forVisibleChunks(java.util.function.LongConsumer action) {
-        double v = GRID_CHUNKS / camera.getZoom();
-        int minX = Math.max(viewOriginX, (int) Math.floor(camera.getCamX() - v / 2));
-        int maxX = Math.min(viewOriginX + GRID_CHUNKS - 1, (int) Math.ceil(camera.getCamX() + v / 2));
-        int minZ = Math.max(viewOriginZ, (int) Math.floor(camera.getCamZ() - v / 2));
-        int maxZ = Math.min(viewOriginZ + GRID_CHUNKS - 1, (int) Math.ceil(camera.getCamZ() + v / 2));
+        double vZ = GRID_CHUNKS / camera.getZoom();
+        double vX = vZ * mapWidth / (double) mapHeight;
+        int minX = Math.max(viewOriginX, (int) Math.floor(camera.getCamX() - vX / 2));
+        int maxX = Math.min(viewOriginX + GRID_CHUNKS - 1, (int) Math.ceil(camera.getCamX() + vX / 2));
+        int minZ = Math.max(viewOriginZ, (int) Math.floor(camera.getCamZ() - vZ / 2));
+        int maxZ = Math.min(viewOriginZ + GRID_CHUNKS - 1, (int) Math.ceil(camera.getCamZ() + vZ / 2));
         for (int cz = minZ; cz <= maxZ; cz++)
             for (int cx = minX; cx <= maxX; cx++)
                 action.accept(key(cx, cz));
@@ -171,28 +176,31 @@ public class FullscreenMapScreen extends Screen {
 
         graphics.fill(0, 0, width, height, 0xC0101216);
 
-        graphics.fill(mapX, mapY, mapX + mapSize, mapY + mapSize, 0xFF15171C);
+        graphics.fill(mapX, mapY, mapX + mapWidth, mapY + mapHeight, 0xFF15171C);
 
         double zoom = camera.getZoom();
-        double v = GRID_CHUNKS / zoom;
-        double sx = camera.getCamX() - v / 2;
-        double sz = camera.getCamZ() - v / 2;
+        double vZ = GRID_CHUNKS / zoom;
+        double vX = vZ * mapWidth / (double) mapHeight;
+        double sx = camera.getCamX() - vX / 2;
+        double sz = camera.getCamZ() - vZ / 2;
 
         if (raster.isTextureValid()) {
             int ppc = raster.pxPerChunk();
             float u0 = (float) ((sx - viewOriginX) * ppc);
             float v0 = (float) ((sz - viewOriginZ) * ppc);
-            int srcW = Math.max(1, (int) Math.round(v * ppc));
-            graphics.enableScissor(mapX, mapY, mapX + mapSize, mapY + mapSize);
-            graphics.blit(MapRasterTexture.TEXTURE_LOC, mapX, mapY, mapSize, mapSize,
-                    u0, v0, srcW, srcW, GRID_CHUNKS * ppc, GRID_CHUNKS * ppc);
+            int srcW = Math.max(1, (int) Math.round(vX * ppc));
+            int srcH = Math.max(1, (int) Math.round(vZ * ppc));
+            graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
+            graphics.blit(MapRasterTexture.TEXTURE_LOC, mapX, mapY, mapWidth, mapHeight,
+                    u0, v0, srcW, srcH, GRID_CHUNKS * ppc, GRID_CHUNKS * ppc);
             graphics.disableScissor();
         }
 
-        renderTracks(graphics, sx, sz, v);
-        renderDispatcherMarkers(graphics, sx, sz, v);
-        renderSelectedEdges(graphics, sx, sz, v);
-        renderPlayerMarker(graphics, sx, sz, v);
+        renderTracks(graphics, sx, sz, vX, vZ);
+        renderNetworkEdges(graphics, sx, sz, vX, vZ);
+        renderDispatcherMarkers(graphics, sx, sz, vX, vZ);
+        renderSelectedEdges(graphics, sx, sz, vX, vZ);
+        renderPlayerMarker(graphics, sx, sz, vX, vZ);
 
         if (boxing) {
             int x0 = (int) Math.min(boxStartMx, boxCurMx), x1 = (int) Math.max(boxStartMx, boxCurMx);
@@ -201,8 +209,13 @@ public class FullscreenMapScreen extends Screen {
             graphics.renderOutline(x0, y0, x1 - x0, y1 - y0, 0xFF55AAFF);
         }
 
-        graphics.renderOutline(mapX, mapY, mapSize, mapSize, 0xFF3A3F4A);
+        graphics.renderOutline(mapX, mapY, mapWidth, mapHeight, 0xFF3A3F4A);
         graphics.drawCenteredString(font, title, width / 2, mapY - 12, 0xFFFFFFFF);
+        if (dispatcherTerminalPos != null) {
+            graphics.drawCenteredString(font,
+                    Component.translatable("gui.loconautics.dispatcher.map_controls"),
+                    width / 2, mapY + mapHeight + 7, 0xFFD0D7DE);
+        }
 
         super.render(graphics, mouseX, mouseY, partialTicks);
     }
@@ -210,32 +223,33 @@ public class FullscreenMapScreen extends Screen {
     @Override
     protected void renderBlurredBackground(float partialTick) {}
 
-    private void renderTracks(GuiGraphics graphics, double sx, double sz, double v) {
+    private void renderTracks(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
         if (Minecraft.getInstance().level == null) return;
         TrainMapManager.tick(Minecraft.getInstance().level.dimension());
 
-        double scale = mapSize / (16.0 * v);
-        double offX = mapX - sx / v * mapSize;
-        double offY = mapY - sz / v * mapSize;
+        double scaleX = mapWidth / (16.0 * vX);
+        double scaleY = mapHeight / (16.0 * vZ);
+        double offX = mapX - sx / vX * mapWidth;
+        double offY = mapY - sz / vZ * mapHeight;
         Rect2i bounds = new Rect2i((int) Math.floor(sx * 16), (int) Math.floor(sz * 16),
-                (int) Math.ceil(v * 16), (int) Math.ceil(v * 16));
+                (int) Math.ceil(vX * 16), (int) Math.ceil(vZ * 16));
 
-        graphics.enableScissor(mapX, mapY, mapX + mapSize, mapY + mapSize);
+        graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
         RenderSystem.enableBlend();
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate((float) offX, (float) offY, 0f);
-        pose.scale((float) scale, (float) scale, 1f);
+        pose.scale((float) scaleX, (float) scaleY, 1f);
         TrainMapRenderer.INSTANCE.render(graphics, false, bounds);
         graphics.bufferSource().endBatch();
         pose.popPose();
         graphics.disableScissor();
     }
 
-    private void renderDispatcherMarkers(GuiGraphics graphics, double sx, double sz, double v) {
+    private void renderDispatcherMarkers(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
         if (dispatcherTerminalPos == null || Minecraft.getInstance().level == null) return;
         String dimension = Minecraft.getInstance().level.dimension().location().toString();
-        graphics.enableScissor(mapX, mapY, mapX + mapSize, mapY + mapSize);
+        graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
 
         for (DispatcherSectionEntry section : dispatcherSections) {
             if (!dimension.equals(section.dimension())) continue;
@@ -245,7 +259,7 @@ public class FullscreenMapScreen extends Screen {
                 case DispatcherSectionEntry.RESERVED -> 0xFF69C7E4;
                 default -> 0xFF69D49A;
             };
-            drawDispatcherMarker(graphics, section.x(), section.z(), sx, sz, v, color, 3);
+            drawDispatcherMarker(graphics, section.x(), section.z(), sx, sz, vX, vZ, color, 3);
         }
 
         for (DispatcherRouteEntry route : dispatcherRoutes) {
@@ -256,7 +270,7 @@ public class FullscreenMapScreen extends Screen {
                 case DispatcherRouteEntry.AUTOMATIC -> 0xFF73D89C;
                 default -> 0xFF9CAAB2;
             };
-            drawDispatcherMarker(graphics, route.pos().getX(), route.pos().getZ(), sx, sz, v, color, 4);
+            drawDispatcherMarker(graphics, route.pos().getX(), route.pos().getZ(), sx, sz, vX, vZ, color, 4);
         }
 
         for (DispatcherTrainEntry train : dispatcherTrains) {
@@ -268,7 +282,7 @@ public class FullscreenMapScreen extends Screen {
                 case DispatcherTrainEntry.MOVING -> 0xFF75D59B;
                 default -> 0xFFEAF2F6;
             };
-            drawDispatcherMarker(graphics, train.x(), train.z(), sx, sz, v, color, 5);
+            drawDispatcherMarker(graphics, train.x(), train.z(), sx, sz, vX, vZ, color, 5);
         }
 
         graphics.disableScissor();
@@ -278,26 +292,47 @@ public class FullscreenMapScreen extends Screen {
     }
 
     private void drawDispatcherMarker(GuiGraphics graphics, int blockX, int blockZ,
-                                      double sx, double sz, double v, int color, int size) {
-        double px = mapX + (blockX / 16.0 - sx) / v * mapSize;
-        double py = mapY + (blockZ / 16.0 - sz) / v * mapSize;
-        if (px < mapX || px >= mapX + mapSize || py < mapY || py >= mapY + mapSize) return;
+                                      double sx, double sz, double vX, double vZ, int color, int size) {
+        double px = mapX + (blockX / 16.0 - sx) / vX * mapWidth;
+        double py = mapY + (blockZ / 16.0 - sz) / vZ * mapHeight;
+        if (px < mapX || px >= mapX + mapWidth || py < mapY || py >= mapY + mapHeight) return;
         int x = (int) Math.round(px), y = (int) Math.round(py);
         int half = size / 2;
         graphics.fill(x - half - 1, y - half - 1, x + half + 2, y + half + 2, 0xFF111820);
         graphics.fill(x - half, y - half, x + half + 1, y + half + 1, color);
     }
 
-    private void renderSelectedEdges(GuiGraphics graphics, double sx, double sz, double v) {
+    /** Draws the actual Create track graph. The terrain raster alone does not contain
+     * railway geometry, so without this overlay the dispatcher map looks empty. */
+    private void renderNetworkEdges(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
+        if (edges.isEmpty()) return;
+        graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
+        for (MapTrackOverlay.Edge edge : edges) {
+            double[] xs = edge.xs(), zs = edge.zs();
+            if (xs.length < 2 || xs.length != zs.length) continue;
+            int previousX = 0;
+            int previousY = 0;
+            for (int i = 0; i < xs.length; i++) {
+                int x = mapX + (int) Math.round((xs[i] / 16.0 - sx) / vX * mapWidth);
+                int y = mapY + (int) Math.round((zs[i] / 16.0 - sz) / vZ * mapHeight);
+                if (i > 0) drawLine(graphics, previousX, previousY, x, y, 0xFF9AA7B2);
+                previousX = x;
+                previousY = y;
+            }
+        }
+        graphics.disableScissor();
+    }
+
+    private void renderSelectedEdges(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
         if (selected.isEmpty()) return;
-        graphics.enableScissor(mapX, mapY, mapX + mapSize, mapY + mapSize);
+        graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
         for (MapTrackOverlay.Edge e : edges) {
             if (!selected.contains(e.key())) continue;
             double[] xs = e.xs(), zs = e.zs();
             int prevX = 0, prevY = 0;
             for (int i = 0; i < xs.length; i++) {
-                int px = mapX + (int) ((xs[i] / 16.0 - sx) / v * mapSize);
-                int py = mapY + (int) ((zs[i] / 16.0 - sz) / v * mapSize);
+                int px = mapX + (int) ((xs[i] / 16.0 - sx) / vX * mapWidth);
+                int py = mapY + (int) ((zs[i] / 16.0 - sz) / vZ * mapHeight);
                 if (i > 0) drawLine(graphics, prevX, prevY, px, py, 0xFFFFDD33);
                 prevX = px;
                 prevY = py;
@@ -317,13 +352,13 @@ public class FullscreenMapScreen extends Screen {
         }
     }
 
-    private void renderPlayerMarker(GuiGraphics graphics, double sx, double sz, double v) {
+    private void renderPlayerMarker(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
         Player p = Minecraft.getInstance().player;
         if (p == null) return;
         double pcx = p.getX() / 16.0, pcz = p.getZ() / 16.0;
-        int px = mapX + (int) ((pcx - sx) / v * mapSize);
-        int py = mapY + (int) ((pcz - sz) / v * mapSize);
-        if (px < mapX || px >= mapX + mapSize || py < mapY || py >= mapY + mapSize) return;
+        int px = mapX + (int) ((pcx - sx) / vX * mapWidth);
+        int py = mapY + (int) ((pcz - sz) / vZ * mapHeight);
+        if (px < mapX || px >= mapX + mapWidth || py < mapY || py >= mapY + mapHeight) return;
         graphics.fill(px - 2, py - 2, px + 2, py + 2, 0xFFFFFFFF);
         graphics.fill(px - 1, py - 1, px + 1, py + 1, 0xFFE03030);
     }
@@ -331,31 +366,40 @@ public class FullscreenMapScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (!inMap(mx, my)) return super.mouseClicked(mx, my, button);
-        if (button == 1) {
+
+        // The dispatcher map is a navigation surface: both primary and secondary
+        // drag gestures pan it. On the schedule map, right-drag remains box-select.
+        if (button == 0 || button == 2 || (dispatcherTerminalPos != null && button == 1)) {
+            beginPan(mx, my, button);
+            return true;
+        }
+        if (button == 1 && dispatcherTerminalPos == null) {
             boxing = true;
             boxStartMx = boxCurMx = mx;
             boxStartMy = boxCurMy = my;
             return true;
         }
-        if (button == 0) {
-            panning = true;
-            panMoved = false;
-            panStartMx = mx;
-            panStartMy = my;
-            panCamX = camera.getCamX();
-            panCamZ = camera.getCamZ();
-            return true;
-        }
         return super.mouseClicked(mx, my, button);
+    }
+
+    private void beginPan(double mx, double my, int button) {
+        panning = true;
+        panMoved = false;
+        panButton = button;
+        panStartMx = mx;
+        panStartMy = my;
+        panCamX = camera.getCamX();
+        panCamZ = camera.getCamZ();
     }
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (panning && button == 0) {
+        if (panning && button == panButton) {
             if (Math.abs(mx - panStartMx) > 2 || Math.abs(my - panStartMy) > 2) panMoved = true;
-            double v = GRID_CHUNKS / camera.getZoom();
-            double ppc = mapSize / v;
-            camera.setImmediate(panCamX - (mx - panStartMx) / ppc, panCamZ - (my - panStartMy) / ppc);
+            double visibleZ = GRID_CHUNKS / camera.getZoom();
+            double visibleX = visibleZ * mapWidth / (double) mapHeight;
+            camera.setImmediate(panCamX - (mx - panStartMx) / mapWidth * visibleX,
+                    panCamZ - (my - panStartMy) / mapHeight * visibleZ);
             return true;
         }
         if (boxing && button == 1) {
@@ -368,9 +412,10 @@ public class FullscreenMapScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (panning && button == 0) {
+        if (panning && button == panButton) {
             panning = false;
-            if (!panMoved) onEdgePick(mx, my);
+            panButton = -1;
+            if (!panMoved && button == 0) onEdgePick(mx, my);
             return true;
         }
         if (boxing && button == 1) {
@@ -383,14 +428,15 @@ public class FullscreenMapScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-        if (inMap(mx, my)) camera.zoomAt(mx, my, sy, mapX, mapY, mapSize);
+        if (inMap(mx, my)) camera.zoomAt(mx, my, sy, mapX, mapY, mapWidth, mapHeight);
         return true;
     }
 
     private void onEdgePick(double mx, double my) {
         if (dispatcherTerminalPos != null) return;
-        double v = GRID_CHUNKS / camera.getZoom();
-        double sx = camera.getCamX() - v / 2, sz = camera.getCamZ() - v / 2;
+        double vZ = GRID_CHUNKS / camera.getZoom();
+        double vX = vZ * mapWidth / (double) mapHeight;
+        double sx = camera.getCamX() - vX / 2, sz = camera.getCamZ() - vZ / 2;
 
         Long best = null;
         double bestDist = EDGE_PICK_PX * EDGE_PICK_PX;
@@ -400,8 +446,8 @@ public class FullscreenMapScreen extends Screen {
             double px0 = 0, py0 = 0;
             double along = 0.0;
             for (int i = 0; i < xs.length; i++) {
-                double px = mapX + (xs[i] / 16.0 - sx) / v * mapSize;
-                double py = mapY + (zs[i] / 16.0 - sz) / v * mapSize;
+                double px = mapX + (xs[i] / 16.0 - sx) / vX * mapWidth;
+                double py = mapY + (zs[i] / 16.0 - sz) / vZ * mapHeight;
                 if (i > 0) {
                     double d = distToSegSq(mx, my, px0, py0, px, py);
                     double segWorld = Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
@@ -436,16 +482,17 @@ public class FullscreenMapScreen extends Screen {
         if (dispatcherTerminalPos != null) return;
         double minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
         double minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
-        double v = GRID_CHUNKS / camera.getZoom();
-        double sx = camera.getCamX() - v / 2, sz = camera.getCamZ() - v / 2;
+        double vZ = GRID_CHUNKS / camera.getZoom();
+        double vX = vZ * mapWidth / (double) mapHeight;
+        double sx = camera.getCamX() - vX / 2, sz = camera.getCamZ() - vZ / 2;
 
         selected.clear();
         pickPositions.clear();
         for (MapTrackOverlay.Edge e : edges) {
             double[] xs = e.xs(), zs = e.zs();
             for (int i = 0; i < xs.length; i++) {
-                double px = mapX + (xs[i] / 16.0 - sx) / v * mapSize;
-                double py = mapY + (zs[i] / 16.0 - sz) / v * mapSize;
+                double px = mapX + (xs[i] / 16.0 - sx) / vX * mapWidth;
+                double py = mapY + (zs[i] / 16.0 - sz) / vZ * mapHeight;
                 if (px >= minX && px <= maxX && py >= minY && py <= maxY) {
                     selected.add(e.key());
                     break;
@@ -475,7 +522,7 @@ public class FullscreenMapScreen extends Screen {
     }
 
     private boolean inMap(double mx, double my) {
-        return mx >= mapX && mx < mapX + mapSize && my >= mapY && my < mapY + mapSize;
+        return mx >= mapX && mx < mapX + mapWidth && my >= mapY && my < mapY + mapHeight;
     }
 
     private static long key(int cx, int cz) { return ((long) cx << 32) | (cz & 0xFFFFFFFFL); }

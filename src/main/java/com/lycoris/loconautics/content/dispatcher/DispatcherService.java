@@ -5,6 +5,14 @@ import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.signal.TrainSignals;
 import com.lycoris.loconautics.trainphysics.state.CreateTrainShadow;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
+import com.lycoris.loconautics.content.schedule.ScheduleReadiness;
+import com.lycoris.loconautics.content.analogcontroller.AnalogControllerBlockEntity;
+import com.lycoris.loconautics.common.sable.SubLevelBlocks;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import com.lycoris.loconautics.content.trackswitch.TrackSwitchBlockEntity;
 import com.lycoris.loconautics.content.trackswitch.TrackSwitchJunctions;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
@@ -318,22 +326,90 @@ public final class DispatcherService {
         return id.toString().substring(0, 8);
     }
 
+    /**
+     * Resolve the id used by the dispatcher snapshot. For a coupled consist this is
+     * the Create shadow id, not necessarily the UUID of an individual Sable car.
+     */
+    private static List<SableTrain> resolveConsist(UUID trainId) {
+        if (trainId == null) return List.of();
+        SableTrain direct = SableTrainRegistry.get(trainId);
+        if (direct != null) {
+            Train shadow = CreateTrainShadow.of(trainId);
+            if (shadow != null && CreateTrainShadow.isShadow(shadow)) {
+                List<SableTrain> cars = CreateTrainShadow.carsOf(shadow);
+                if (!cars.isEmpty()) return cars;
+            }
+            return List.of(direct);
+        }
+        if (Create.RAILWAYS != null) {
+            Train shadow = Create.RAILWAYS.trains.get(trainId);
+            if (shadow != null && CreateTrainShadow.isShadow(shadow)) {
+                return CreateTrainShadow.carsOf(shadow);
+            }
+        }
+        return List.of();
+    }
+
+    /** Apply or remove a dispatcher hold on every car in the selected consist. */
     public static boolean setLoconauticsHold(UUID trainId, boolean held) {
-        SableTrain train = SableTrainRegistry.get(trainId);
-        if (train == null) return false;
-        Train shadow = CreateTrainShadow.of(trainId);
-        List<SableTrain> members = shadow != null && CreateTrainShadow.isShadow(shadow)
-                ? CreateTrainShadow.carsOf(shadow) : List.of(train);
-        if (members.isEmpty()) members = List.of(train);
+        List<SableTrain> members = resolveConsist(trainId);
+        if (members.isEmpty()) return false;
         boolean was = members.stream().anyMatch(t -> DispatcherTrainControl.isHeld(t.id()));
         for (SableTrain member : members) DispatcherTrainControl.setHeld(member.id(), held);
         if (was != held) {
-            String name = train.name() == null || train.name().isBlank()
-                    ? shortId(train.id()) : train.name();
-            long gameTime = train.level() == null ? 0L : train.level().getGameTime();
+            SableTrain lead = members.get(0);
+            String name = lead.name() == null || lead.name().isBlank()
+                    ? shortId(lead.id()) : lead.name();
+            long gameTime = lead.level() == null ? 0L : lead.level().getGameTime();
             DispatcherJournal.record(held ? DispatcherJournal.HELD : DispatcherJournal.RELEASED, name, gameTime);
         }
         return true;
+    }
+
+    /**
+     * Notify the player seated at the driver's position. No brake demand or hold is
+     * applied by this operation; it is a communication-only dispatcher command.
+     */
+    public static boolean notifyDriver(UUID trainId, Component message) {
+        List<SableTrain> members = resolveConsist(trainId);
+        if (members.isEmpty()) return false;
+        for (SableTrain member : members) {
+            if (member.level() == null || member.car() == null) continue;
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(member.level());
+            if (container == null) continue;
+            if (!(container.getSubLevel(member.car().subLevelId()) instanceof ServerSubLevel sub)
+                    || sub.isRemoved()) continue;
+            List<BlockPos> driverTargets = new ArrayList<>();
+            BlockPos markedSeat = ScheduleReadiness.driverSeat(sub, member.id());
+            if (markedSeat != null) driverTargets.add(markedSeat);
+            // Human drivers commonly sit beside the analog traction controller;
+            // include those positions even when no conductor mob is assigned.
+            for (AnalogControllerBlockEntity controller :
+                    SubLevelBlocks.findAll(sub, AnalogControllerBlockEntity.class)) {
+                driverTargets.add(controller.getBlockPos());
+            }
+            if (driverTargets.isEmpty()) continue;
+            Set<ServerPlayer> candidates = new HashSet<>();
+            for (BlockPos target : driverTargets) {
+                candidates.addAll(sub.getLevel().getEntitiesOfClass(ServerPlayer.class,
+                        new net.minecraft.world.phys.AABB(target).inflate(5.0),
+                        player -> player.isAlive() && player.isPassenger()));
+            }
+            if (candidates.isEmpty()) continue;
+            ServerPlayer driver = candidates.stream()
+                    .min(Comparator.comparingDouble(player -> {
+                        if (player.getVehicle() == null) return Double.MAX_VALUE;
+                        Vec3 position = player.getVehicle().position();
+                        return driverTargets.stream().mapToDouble(target ->
+                                position.distanceToSqr(Vec3.atCenterOf(target))).min().orElse(Double.MAX_VALUE);
+                    }))
+                    .orElse(null);
+            if (driver != null) {
+                driver.displayClientMessage(message, false);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Force every signal side that protects this section to red, or release those holds. */

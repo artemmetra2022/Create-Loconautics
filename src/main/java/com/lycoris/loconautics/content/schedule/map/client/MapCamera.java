@@ -13,6 +13,7 @@ public class MapCamera {
 
     private double camX, camZ, zoom;
     private double targetCamX, targetCamZ, targetZoom;
+    private double viewportAspect = 1.0;
     private final int viewOriginX, viewOriginZ, gridChunks;
 
     public MapCamera(int viewOriginX, int viewOriginZ, int gridChunks, int centerChunkX, int centerChunkZ) {
@@ -35,6 +36,11 @@ public class MapCamera {
         this.targetZoom = zoom;
     }
 
+    public void setViewportAspect(double aspect) {
+        viewportAspect = Math.max(0.1, aspect);
+        clampCamera();
+    }
+
     public void tick() {
         double dx = targetCamX - camX, dz = targetCamZ - camZ, dZm = targetZoom - zoom;
         if (dx * dx + dz * dz > 1e-6) { camX += dx * CAM_LERP_SPEED; camZ += dz * CAM_LERP_SPEED; }
@@ -50,17 +56,21 @@ public class MapCamera {
         savedCameraState = new CameraState(camX, camZ, zoom);
     }
 
-    public void zoomAt(double mx, double my, double sy, int mapAreaX, int mapAreaY, int mapAreaSize) {
-        double vb = gridChunks / zoom;
-        double ccx = camX - vb / 2 + ((mx - mapAreaX) / (double) mapAreaSize) * vb;
-        double ccz = camZ - vb / 2 + ((my - mapAreaY) / (double) mapAreaSize) * vb;
+    public void zoomAt(double mx, double my, double sy, int mapAreaX, int mapAreaY,
+                       int mapAreaWidth, int mapAreaHeight) {
+        double aspect = mapAreaWidth / (double) Math.max(1, mapAreaHeight);
+        double oldVZ = gridChunks / zoom;
+        double oldVX = oldVZ * aspect;
+        double ccx = camX - oldVX / 2 + ((mx - mapAreaX) / mapAreaWidth) * oldVX;
+        double ccz = camZ - oldVZ / 2 + ((my - mapAreaY) / (double) mapAreaHeight) * oldVZ;
         double old = targetZoom;
         if (sy > 0) targetZoom = Math.min(MAX_ZOOM, targetZoom * ZOOM_STEP);
-        else if (sy < 0) targetZoom = Math.max(MIN_ZOOM, targetZoom / ZOOM_STEP);
+        else if (sy < 0) targetZoom = Math.max(minZoom(), targetZoom / ZOOM_STEP);
         if (targetZoom != old) {
-            double va = gridChunks / targetZoom;
-            targetCamX = ccx - ((mx - mapAreaX) / (double) mapAreaSize - 0.5) * va;
-            targetCamZ = ccz - ((my - mapAreaY) / (double) mapAreaSize - 0.5) * va;
+            double newVZ = gridChunks / targetZoom;
+            double newVX = newVZ * aspect;
+            targetCamX = ccx - ((mx - mapAreaX) / mapAreaWidth - 0.5) * newVX;
+            targetCamZ = ccz - ((my - mapAreaY) / (double) mapAreaHeight - 0.5) * newVZ;
         }
     }
 
@@ -72,17 +82,28 @@ public class MapCamera {
         clampCamera();
     }
 
+    private double minZoom() {
+        return Math.max(MIN_ZOOM, viewportAspect);
+    }
+
     private void clampCamera() {
-        double hv = gridChunks / zoom / 2.0;
-        double mnX = viewOriginX + hv, mxX = viewOriginX + gridChunks - hv;
+        zoom = Math.max(minZoom(), zoom);
+        targetZoom = Math.max(minZoom(), targetZoom);
+        // Horizontal coverage follows the map viewport aspect ratio. The camera
+        // itself remains in chunk coordinates, so panning/zooming stays geographic.
+        double aspect = viewportAspect;
+        double hvX = gridChunks / zoom * aspect / 2.0;
+        double hvZ = gridChunks / zoom / 2.0;
+        double mnX = viewOriginX + hvX, mxX = viewOriginX + gridChunks - hvX;
         camX = mnX > mxX ? viewOriginX + gridChunks / 2.0 : Math.max(mnX, Math.min(mxX, camX));
-        double mnZ = viewOriginZ + hv, mxZ = viewOriginZ + gridChunks - hv;
+        double mnZ = viewOriginZ + hvZ, mxZ = viewOriginZ + gridChunks - hvZ;
         camZ = mnZ > mxZ ? viewOriginZ + gridChunks / 2.0 : Math.max(mnZ, Math.min(mxZ, camZ));
 
-        double th = gridChunks / targetZoom / 2.0;
-        double tnX = viewOriginX + th, txX = viewOriginX + gridChunks - th;
+        double thX = gridChunks / targetZoom * aspect / 2.0;
+        double thZ = gridChunks / targetZoom / 2.0;
+        double tnX = viewOriginX + thX, txX = viewOriginX + gridChunks - thX;
         targetCamX = tnX > txX ? viewOriginX + gridChunks / 2.0 : Math.max(tnX, Math.min(txX, targetCamX));
-        double tnZ = viewOriginZ + th, txZ = viewOriginZ + gridChunks - th;
+        double tnZ = viewOriginZ + thZ, txZ = viewOriginZ + gridChunks - thZ;
         targetCamZ = tnZ > txZ ? viewOriginZ + gridChunks / 2.0 : Math.max(tnZ, Math.min(txZ, targetCamZ));
     }
 

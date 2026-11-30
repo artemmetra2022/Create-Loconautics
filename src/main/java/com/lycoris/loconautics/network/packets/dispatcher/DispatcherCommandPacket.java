@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
 
-/** Hold/release is currently supported for Loconautics/Sable consists only. */
+/** Notify the driver or release an existing dispatcher hold on a Loconautics/Sable consist. */
 public record DispatcherCommandPacket(BlockPos pos, UUID trainId, boolean hold) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<DispatcherCommandPacket> TYPE =
@@ -43,7 +43,15 @@ public record DispatcherCommandPacket(BlockPos pos, UUID trainId, boolean hold) 
             if (!player.serverLevel().hasChunkAt(packet.pos())
                     || !DispatcherService.isTerminal(player.serverLevel(), packet.pos())
                     || !player.position().closerThan(Vec3.atCenterOf(packet.pos()), 16.0)) return;
-            if (!DispatcherService.setLoconauticsHold(packet.trainId(), packet.hold())) {
+            boolean success;
+            if (packet.hold()) {
+                success = DispatcherService.notifyDriver(packet.trainId(),
+                        net.minecraft.network.chat.Component.translatable(
+                                "gui.loconautics.dispatcher.driver_delay_notice"));
+            } else {
+                success = DispatcherService.setLoconauticsHold(packet.trainId(), false);
+            }
+            if (!success) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                         "gui.loconautics.dispatcher.command_failed"), true);
             }
