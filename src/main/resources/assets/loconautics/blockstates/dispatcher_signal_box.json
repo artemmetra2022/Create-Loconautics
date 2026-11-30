@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loconautics:block/dispatcher_signal_box"
+    },
+    "facing=east": {
+      "model": "loconautics:block/dispatcher_signal_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loconautics:block/dispatcher_signal_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loconautics:block/dispatcher_signal_box",
+      "y": 270
+    }
+  }
+}

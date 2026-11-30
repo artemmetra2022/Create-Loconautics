@@ -2,8 +2,6 @@ package com.lycoris.loconautics.network.packets.dispatcher;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.dispatcher.DispatcherService;
-import com.lycoris.loconautics.network.PacketTargets;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -30,10 +28,10 @@ public record DispatcherRequestPacket(BlockPos pos) implements CustomPacketPaylo
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             if (!player.serverLevel().hasChunkAt(packet.pos())
-                    || !player.serverLevel().getBlockState(packet.pos()).is(LoconauticsRegistries.DISPATCHER.get())
+                    || !DispatcherService.isTerminal(player.serverLevel(), packet.pos())
                     || !player.position().closerThan(Vec3.atCenterOf(packet.pos()), 16.0)) return;
             DispatcherService.Snapshot snapshot = DispatcherService.snapshot(player.getServer());
-            PacketDistributor.sendToPlayer(player, DispatcherSnapshotPacket.of(packet.pos(), snapshot));
+            PacketDistributor.sendToPlayer(player, DispatcherSnapshotPacket.of(packet.pos(), snapshot, false));
         });
     }
 }

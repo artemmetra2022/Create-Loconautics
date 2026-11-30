@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.dispatcher;
 
 import net.minecraft.server.MinecraftServer;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ public final class DispatcherJournal {
     public static final int SIGNAL_CLOSED = 6;
     public static final int SIGNAL_OPENED = 7;
     public static final int SPAD = 8;
+    public static final int ROUTE_CHANGED = 9;
 
     public record Entry(int kind, String subject, long tick) {
     }
@@ -30,12 +32,19 @@ public final class DispatcherJournal {
     private static final Set<UUID> derailed = new HashSet<>();
     private static final Set<UUID> waiting = new HashSet<>();
     private static final Set<UUID> conflicts = new HashSet<>();
+    private static long lastObservedTick = Long.MIN_VALUE;
 
     private DispatcherJournal() {
     }
 
-    public static void record(int kind, String subject) {
-        record(kind, subject, 0L);
+    /** Poll once per second on the server, independently of whether a player has the UI open. */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.overworld() == null) return;
+        long now = server.overworld().getGameTime();
+        if (now % 20L != 0L || now == lastObservedTick) return;
+        lastObservedTick = now;
+        DispatcherService.observeJournal(server);
     }
 
     public static void record(int kind, String subject, long gameTime) {
@@ -103,6 +112,7 @@ public final class DispatcherJournal {
         derailed.clear();
         waiting.clear();
         conflicts.clear();
+        lastObservedTick = Long.MIN_VALUE;
     }
 
     private static String shortId(UUID id) {

@@ -197,12 +197,20 @@ public final class KnuckleRailCoupler {
     public static void remove(KnuckleBlockEntity owner) {
         PAIRS.remove(owner);
         TRACED.remove(owner);
+        TRACED_308.remove(owner);
     }
 
     public static void releaseAllFor(UUID body) {
         SEPARATION.keySet().removeIf(key -> key.first().equals(body) || key.second().equals(body));
-        PAIRS.values().removeIf(p -> p.subA().equals(body) || p.subB().equals(body));
+        PAIRS.forEach((owner, pair) -> {
+            if (pair.subA().equals(body) || pair.subB().equals(body)) {
+                PAIRS.remove(owner, pair);
+                TRACED.remove(owner);
+                TRACED_308.remove(owner);
+            }
+        });
         TRACED.keySet().retainAll(PAIRS.keySet());
+        TRACED_308.keySet().retainAll(PAIRS.keySet());
         LAST_DS.remove(body);
         APPLIED_DS.remove(body);
         SPEED_BEFORE.remove(body);
@@ -216,6 +224,7 @@ public final class KnuckleRailCoupler {
     public static void clear() {
         PAIRS.clear();
         TRACED.clear();
+        TRACED_308.clear();
         LAST_DS.clear();
         APPLIED_DS.clear();
         SPEED_BEFORE.clear();
@@ -263,7 +272,9 @@ public final class KnuckleRailCoupler {
                 continue;
             }
             if (now - pair.tick() > STALE_TICKS) {
-                PAIRS.remove(entry.getKey());
+                PAIRS.remove(entry.getKey(), pair);
+                TRACED.remove(entry.getKey());
+                TRACED_308.remove(entry.getKey());
                 continue;
             }
             Link link = barLink(entry.getKey(), pair, a, b, dt);

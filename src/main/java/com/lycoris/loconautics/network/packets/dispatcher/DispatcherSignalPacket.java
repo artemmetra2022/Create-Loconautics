@@ -2,7 +2,6 @@ package com.lycoris.loconautics.network.packets.dispatcher;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.dispatcher.DispatcherService;
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,14 +41,14 @@ public record DispatcherSignalPacket(BlockPos pos, UUID sectionId, boolean hold)
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
             if (!player.serverLevel().hasChunkAt(packet.pos())
-                    || !player.serverLevel().getBlockState(packet.pos()).is(LoconauticsRegistries.DISPATCHER.get())
+                    || !DispatcherService.isTerminal(player.serverLevel(), packet.pos())
                     || !player.position().closerThan(Vec3.atCenterOf(packet.pos()), 16.0)) return;
-            if (!DispatcherService.setSectionHold(packet.sectionId(), packet.hold)) {
+            if (!DispatcherService.setSectionHold(packet.sectionId(), packet.hold(), player.serverLevel().getGameTime())) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                         "gui.loconautics.dispatcher.signal_failed"), true);
             }
             PacketDistributor.sendToPlayer(player, DispatcherSnapshotPacket.of(packet.pos(),
-                    DispatcherService.snapshot(player.getServer())));
+                    DispatcherService.snapshot(player.getServer()), false));
         });
     }
 }

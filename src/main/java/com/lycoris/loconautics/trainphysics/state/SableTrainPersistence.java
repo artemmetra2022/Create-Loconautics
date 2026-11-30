@@ -115,8 +115,10 @@ public final class SableTrainPersistence {
             return;
         }
         for (UUID id : List.copyOf(pending.keySet())) {
-            ListTag cars = pending.get(id).getList("Cars", Tag.TAG_COMPOUND);
-            if (cars.isEmpty() || !shadowSubLevels.contains(cars.getCompound(0).getUUID("SubLevel"))) {
+            // Use the same decoder as restore: current records store one compound under "Car",
+            // while older records store the first carriage in the "Cars" list.
+            UUID body = bodyOf(pending.get(id));
+            if (body == null || !shadowSubLevels.contains(body)) {
                 continue;
             }
             unpersist(server, id);
@@ -223,7 +225,16 @@ public final class SableTrainPersistence {
     }
 
     private static UUID bodyOf(CompoundTag tag) {
-        CompoundTag car = tag.contains("Car") ? tag.getCompound("Car") : tag.getList("Cars", Tag.TAG_COMPOUND).getCompound(0);
+        CompoundTag car;
+        if (tag.contains("Car", Tag.TAG_COMPOUND)) {
+            car = tag.getCompound("Car");
+        } else {
+            ListTag cars = tag.getList("Cars", Tag.TAG_COMPOUND);
+            if (cars.isEmpty()) {
+                return null;
+            }
+            car = cars.getCompound(0);
+        }
         return car.hasUUID("SubLevel") ? car.getUUID("SubLevel") : null;
     }
 
@@ -404,13 +415,16 @@ public final class SableTrainPersistence {
                 return null;
             }
             RailCarriage bRail = RailCarriage.restore(bGraph, bt.getCompound("Carriage"), dims);
-            if (bRail != null) {
-                bogeys.add(new SableTrain.Bogey(localPos, bRail));
-                if (bt.contains("Front")) {
-                    net.minecraft.core.Direction front = net.minecraft.core.Direction.byName(bt.getString("Front"));
-                    if (front != null) {
-                        bogeyFronts.put(localPos, front);
-                    }
+            if (bRail == null) {
+                // A partially restored consist is worse than waiting: it changes bogey count and
+                // can leave the carriage following a rail that no longer belongs to every bogey.
+                return null;
+            }
+            bogeys.add(new SableTrain.Bogey(localPos, bRail));
+            if (bt.contains("Front")) {
+                net.minecraft.core.Direction front = net.minecraft.core.Direction.byName(bt.getString("Front"));
+                if (front != null) {
+                    bogeyFronts.put(localPos, front);
                 }
             }
         }
@@ -514,7 +528,9 @@ public final class SableTrainPersistence {
 
         SableTrain train = new SableTrain(tag.getUUID("Id"), level, car, tag.getBoolean("Physics"));
         train.restoreBogeyFrontOverrides(bogeyFronts);
-        train.setDerailedQuiet(tag.getBoolean("Derailed"));
+        // A trackless fallback has no rail span to drive. Keep it on the existing derailed-body
+        // path even when an older/incomplete record did not persist the derail flag.
+        train.restoreDerailedQuiet(tag.getBoolean("Derailed") || trackless);
         if (tag.hasUUID("Owner")) {
             train.setOwner(tag.getUUID("Owner"));
         }
@@ -543,7 +559,9 @@ public final class SableTrainPersistence {
                 train.setStationState(SableTrain.StationState.RUNNING);
             }
         }
-        if (tag.hasUUID("AtStation")) {
+        // Trackless fallback has no graph. A persisted station id cannot be resolved in that
+        // state, and dereferencing graph here used to abort the entire restore operation.
+        if (graph != null && tag.hasUUID("AtStation")) {
             train.setAtStation(graph.getPoint(EdgePointType.STATION, tag.getUUID("AtStation")));
         }
         train.setBodyPointer(readPointer(tag));

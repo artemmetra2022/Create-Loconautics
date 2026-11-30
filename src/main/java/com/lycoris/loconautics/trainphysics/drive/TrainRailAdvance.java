@@ -78,6 +78,11 @@ public final class TrainRailAdvance {
     }
 
     public static void advanceRail(Car car, double ds, @Nullable Vec3 loneFacing) {
+        if (car == null || car.carriage() == null) {
+            // Trackless/free bodies have no span to advance. Their movement is handled by the
+            // derailed-body physics path, not by the rail follower.
+            return;
+        }
         var bogeys = car.chain();
         if (bogeys.isEmpty()) {
             double loneSign = travelSign(car.carriage(), car.carriage().forward());
@@ -178,7 +183,7 @@ public final class TrainRailAdvance {
         }
 
         for (SableTrain.Bogey other : car.bogeys()) {
-            if (!other.rail().isIndependent()) {
+            if (other.rail() == null || !other.rail().isIndependent()) {
                 continue;
             }
             double otherSign = travelSign(other.rail(), bodyFwd);
@@ -318,17 +323,29 @@ public final class TrainRailAdvance {
     }
 
     public static boolean railsValid(SableTrain train) {
+        if (train == null || train.car() == null) {
+            return false;
+        }
         Car car = train.car();
+        // A trackless/free body has no rail span and must never be treated as rail-valid.
+        if (car.carriage() == null) {
+            return false;
+        }
         if (car.bogeys().isEmpty()) {
             return car.carriage().edgesValid();
         }
-        // the span is rebound too but never votes, only a bogey can lose the rail
-        if (car.carriage() != null) {
-            car.carriage().edgesValid();
-        }
+        // The span is rebound too but never votes; only a bogey can lose the rail.
+        car.carriage().edgesValid();
         boolean valid = true;
         for (SableTrain.Bogey bogey : car.bogeys()) {
-            boolean edges = bogey.rail().edgesValid();
+            RailCarriage rail = bogey.rail();
+            if (rail == null) {
+                if (!train.isBogeyOffTrack(bogey.localPos())) {
+                    return false;
+                }
+                continue;
+            }
+            boolean edges = rail.edgesValid();
             if (!train.isBogeyOffTrack(bogey.localPos())) {
                 valid &= edges;
             }
@@ -349,6 +366,9 @@ public final class TrainRailAdvance {
     }
 
     static boolean anyEndedFar(Car car, SableTrain train) {
+        if (car == null) {
+            return false;
+        }
         for (SableTrain.Bogey b : car.chain()) {
             if (train.isBogeyOffTrack(b.localPos())) {
                 continue;
@@ -357,16 +377,17 @@ public final class TrainRailAdvance {
                 return true;
             }
         }
-        return car.bogeys().isEmpty() && car.carriage().reachedEnd() && car.carriage().anyPointFar();
+        return car.bogeys().isEmpty() && car.carriage() != null
+                && car.carriage().reachedEnd() && car.carriage().anyPointFar();
     }
 
     // a point parked at a portal plane looks exactly like a railhead, and it must never be hopped or coasted off
     public static boolean anyPendingPortal(Car car) {
-        if (car.carriage().pendingPortal() != null) {
+        if (car.carriage() != null && car.carriage().pendingPortal() != null) {
             return true;
         }
         for (SableTrain.Bogey b : car.bogeys()) {
-            if (b.rail().pendingPortal() != null) {
+            if (b.rail() != null && b.rail().pendingPortal() != null) {
                 return true;
             }
         }
@@ -376,10 +397,10 @@ public final class TrainRailAdvance {
     // the car span has no wheels, so it never gets a vote on running out of track, only a bogey can
     public static boolean anyReachedEnd(Car car) {
         if (car.bogeys().isEmpty()) {
-            return car.carriage().reachedEnd();
+            return car.carriage() != null && car.carriage().reachedEnd();
         }
         for (SableTrain.Bogey b : car.chain()) {
-            if (b.rail().reachedEnd()) {
+            if (b.rail() != null && b.rail().reachedEnd()) {
                 return true;
             }
         }
@@ -396,8 +417,14 @@ public final class TrainRailAdvance {
     }
 
     static boolean weldEndedFollowers(ServerSubLevel bodySub, Car car, SableTrain train) {
+        if (car == null) {
+            return false;
+        }
         Vec3 up = SableTrainDriver.bodyUpWorld(bodySub);
         if (car.bogeys().isEmpty()) {
+            if (car.carriage() == null) {
+                return false;
+            }
             Vector3d c = car.carriage().center();
             return c != null && car.carriage().reachedEnd()
                     && weldFollower(bodySub, car.carriage(), "span", new Vec3(c.x, c.y, c.z),
@@ -406,7 +433,7 @@ public final class TrainRailAdvance {
         boolean welded = false;
         for (int i = 0; i < car.bogeys().size(); i++) {
             SableTrain.Bogey b = car.bogeys().get(i);
-            if (train.isBogeyOffTrack(b.localPos())) {
+            if (b.rail() == null || train.isBogeyOffTrack(b.localPos())) {
                 continue;
             }
             if (b.rail().reachedEnd() && weldFollower(bodySub, b.rail(), "b" + i, wheelProbe(bodySub, b),
@@ -434,6 +461,10 @@ public final class TrainRailAdvance {
 
     public static List<String> hopReport(SableTrain train) {
         List<String> out = new ArrayList<>();
+        if (train == null || train.car() == null) {
+            out.add("train has no active car");
+            return out;
+        }
         Car car = train.car();
         ServerLevel level = train.level();
         ServerSubLevel sub = level == null ? null : SubLevelData.resolve(level, car.subLevelId());
@@ -443,6 +474,10 @@ public final class TrainRailAdvance {
         }
         Vec3 up = SableTrainDriver.bodyUpWorld(sub);
         if (car.bogeys().isEmpty()) {
+            if (car.carriage() == null) {
+                out.add("the car has no rail span");
+                return out;
+            }
             Vector3d c = car.carriage().center();
             reportFollower(out, level, sub, car, train, "span", car.carriage(),
                     c == null ? null : new Vec3(c.x, c.y, c.z), up);
@@ -450,7 +485,8 @@ public final class TrainRailAdvance {
         }
         for (int i = 0; i < car.bogeys().size(); i++) {
             SableTrain.Bogey b = car.bogeys().get(i);
-            reportFollower(out, level, sub, car, train, "b" + i, b.rail(), wheelProbe(sub, b), up);
+            reportFollower(out, level, sub, car, train, "b" + i, b.rail(),
+                    b.rail() == null ? null : wheelProbe(sub, b), up);
         }
         return out;
     }
@@ -461,6 +497,10 @@ public final class TrainRailAdvance {
 
     private static void reportFollower(List<String> out, ServerLevel level, ServerSubLevel sub, Car car,
                                        SableTrain train, String name, RailCarriage rail, Vec3 probe, Vec3 up) {
+        if (rail == null) {
+            out.add(name + " has no rail reference");
+            return;
+        }
         if (probe == null) {
             out.add(name + " has no rail position");
             return;
@@ -496,15 +536,21 @@ public final class TrainRailAdvance {
 
     // rail the car could still roll onto without hopping anywhere, which the hop scan never reports
     static boolean ownGraphRailAhead(Car car, ServerSubLevel sub, SableTrain train) {
+        if (car == null) {
+            return false;
+        }
         ServerLevel level = sub.getLevel();
         if (car.bogeys().isEmpty()) {
+            if (car.carriage() == null) {
+                return false;
+            }
             Vector3d c = car.carriage().center();
             return c != null && SableRailHop.ownGraphTrackAhead(level, car.carriage().graph(),
                     car.carriage().activeSub(), new Vec3(c.x, c.y, c.z),
                     outwardOf(car.carriage(), sub, car, train));
         }
         for (SableTrain.Bogey b : car.bogeys()) {
-            if (train.isBogeyOffTrack(b.localPos()) || !b.rail().reachedEnd()) {
+            if (b.rail() == null || train.isBogeyOffTrack(b.localPos()) || !b.rail().reachedEnd()) {
                 continue;
             }
             Vec3 probe = wheelProbe(sub, b);
@@ -518,6 +564,9 @@ public final class TrainRailAdvance {
 
     // must use leadingrailpos, leadingpos is already lifted a full normal off the rail by create and undercounts the drop
     static Vec3 wheelProbe(ServerSubLevel sub, SableTrain.Bogey bogey) {
+        if (sub == null || bogey == null || bogey.rail() == null) {
+            return null;
+        }
         Vec3 block = bogeyWorldPos(sub, bogey);
         Vec3 rail = bogey.rail().leadingRailPos();
         double drop = SableTrainDriver.DEFAULT_WHEEL_DROP;
@@ -542,15 +591,22 @@ public final class TrainRailAdvance {
         return new Vector3d(f.x, f.y, f.z);
     }
 
+    @Nullable
     public static ServerSubLevel leadingActiveSub(Car car) {
+        if (car == null) {
+            return null;
+        }
         var bogeys = car.chain();
         if (!bogeys.isEmpty()) {
             return bogeys.get(bogeys.size() - 1).rail().activeSub();
         }
-        return car.carriage().activeSub();
+        return car.carriage() == null ? null : car.carriage().activeSub();
     }
 
     public static Vector3d railTangentOf(SableTrain.Bogey bogey) {
+        if (bogey == null || bogey.rail() == null) {
+            return null;
+        }
         Vec3 f = bogey.rail().forward();
         Vector3d t = new Vector3d(f.x, f.y, f.z);
         return t.lengthSquared() < 1.0e-9 ? null : t.normalize();

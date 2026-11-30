@@ -40,9 +40,62 @@ public final class DispatcherScenes {
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(CONSOLE));
         scene.idle(110);
+        scene.overlay().showText(110)
+                .text(tr("loconautics.ponder.dispatcher.text_4"))
+                .attachKeyFrame().placeNearTarget()
+                .pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(120);
+        scene.overlay().showText(110)
+                .text(tr("loconautics.ponder.dispatcher.text_5"))
+                .attachKeyFrame().placeNearTarget()
+                .pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(120);
+        scene.overlay().showText(110)
+                .text(tr("loconautics.ponder.dispatcher.text_6"))
+                .attachKeyFrame().placeNearTarget()
+                .pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(120);
     }
 
     private static String tr(String key) {
         return Component.translatable(key).getString();
+    }
+
+    public static void signalBox(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("dispatcher_signal_box", tr("loconautics.ponder.dispatcher_signal_box.header"));
+        scene.configureBasePlate(0, 0, 5);
+        scene.scaleSceneView(0.85f);
+        scene.showBasePlate();
+        scene.idle(5);
+        scene.world().setBlock(CONSOLE, LoconauticsRegistries.DISPATCHER_SIGNAL_BOX.get().defaultBlockState(), false);
+        scene.world().showSection(util.select().position(CONSOLE), Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(100).text(tr("loconautics.ponder.dispatcher_signal_box.text_1"))
+                .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(110);
+        scene.overlay().showText(100).text(tr("loconautics.ponder.dispatcher_signal_box.text_2"))
+                .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(110);
+    }
+
+    public static void trackCircuitDetector(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("track_circuit_detector", tr("loconautics.ponder.track_circuit_detector.header"));
+        scene.configureBasePlate(0, 0, 5);
+        scene.scaleSceneView(0.85f);
+        scene.showBasePlate();
+        scene.idle(5);
+        scene.world().showSection(util.select().fromTo(0, 0, 0, 4, 0, 4), Direction.UP);
+        scene.idle(5);
+        scene.world().setBlock(CONSOLE, LoconauticsRegistries.TRACK_CIRCUIT_DETECTOR.get().defaultBlockState(), false);
+        scene.world().showSection(util.select().position(CONSOLE), Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(100).text(tr("loconautics.ponder.track_circuit_detector.text_1"))
+                .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(110);
+        scene.overlay().showText(100).text(tr("loconautics.ponder.track_circuit_detector.text_2"))
+                .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(110);
     }
 }

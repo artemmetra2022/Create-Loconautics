@@ -28,6 +28,10 @@ public class TrainPonderPlugin implements PonderPlugin {
 
         helper.forComponents(LoconauticsRegistries.DISPATCHER.getId())
                 .addStoryBoard("train/train", DispatcherScenes::overview);
+        helper.forComponents(LoconauticsRegistries.DISPATCHER_SIGNAL_BOX.getId())
+                .addStoryBoard("train/dispatcher_signal_box", DispatcherScenes::signalBox);
+        helper.forComponents(LoconauticsRegistries.TRACK_CIRCUIT_DETECTOR.getId())
+                .addStoryBoard("train/track_circuit_detector", DispatcherScenes::trackCircuitDetector);
         helper.forComponents(LoconauticsRegistries.TRANSMISSION.getId())
                 .addStoryBoard("transmission/transmission", TransmissionScenes::single)
                 .addStoryBoard("transmission/transmission", TransmissionScenes::direction)

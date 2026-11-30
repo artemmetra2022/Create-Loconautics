@@ -471,7 +471,7 @@ public final class SableTrainDriver {
         var bogeys = car.bogeys();
         int railedIdx = -1;
         for (int i = 0; i < bogeys.size(); i++) {
-            if (!train.isBogeyOffTrack(bogeys.get(i).localPos())) {
+            if (bogeys.get(i).rail() != null && !train.isBogeyOffTrack(bogeys.get(i).localPos())) {
                 railedIdx = i;
                 break;
             }
@@ -522,7 +522,7 @@ public final class SableTrainDriver {
         // only the wheels still on the rail drag, the loose end hangs and scrapes on its own contacts
         int railedCount = 0;
         for (SableTrain.Bogey bogey : bogeys) {
-            if (!train.isBogeyOffTrack(bogey.localPos())) {
+            if (bogey.rail() != null && !train.isBogeyOffTrack(bogey.localPos())) {
                 railedCount++;
             }
         }

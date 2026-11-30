@@ -398,7 +398,7 @@ public class SafetyBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
             if (previousReason != reason && reason == SafetyDevice.RED_SIGNAL.ordinal() && train != null) {
                 String label = train.name() == null || train.name().isBlank()
                         ? train.id().toString().substring(0, 8) : train.name();
-                DispatcherJournal.record(DispatcherJournal.SPAD, label);
+                DispatcherJournal.record(DispatcherJournal.SPAD, label, level == null ? 0L : level.getGameTime());
             }
         } else if (latched) {
             approachingLimit = false;

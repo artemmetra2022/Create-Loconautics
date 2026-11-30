@@ -1,5 +1,10 @@
 package com.lycoris.loconautics.content.schedule.map.client;
 
+import com.lycoris.loconautics.content.dispatcher.DispatcherRouteEntry;
+import com.lycoris.loconautics.content.dispatcher.DispatcherSectionEntry;
+import com.lycoris.loconautics.content.dispatcher.DispatcherTrainEntry;
+import com.lycoris.loconautics.network.packets.dispatcher.DispatcherRequestPacket;
+import com.lycoris.loconautics.network.packets.dispatcher.DispatcherSnapshotPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorRequestPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorResponsePacket;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -11,8 +16,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -39,6 +46,12 @@ public class FullscreenMapScreen extends Screen {
     private final MapCamera camera;
     private final MapRasterTexture raster;
     private final int viewOriginX, viewOriginZ;
+    /** Non-null when this map is opened from a dispatcher console. */
+    private final BlockPos dispatcherTerminalPos;
+    private List<DispatcherTrainEntry> dispatcherTrains = List.of();
+    private List<DispatcherSectionEntry> dispatcherSections = List.of();
+    private List<DispatcherRouteEntry> dispatcherRoutes = List.of();
+    private int dispatcherPollTimer;
 
     private volatile boolean colorsDirty;
     private int pollTimer;
@@ -56,16 +69,37 @@ public class FullscreenMapScreen extends Screen {
     private double boxStartMx, boxStartMy, boxCurMx, boxCurMy;
 
     public FullscreenMapScreen(Screen parent, BiConsumer<MapTrackOverlay.Edge, Double> onPick) {
+        this(parent, onPick, null, List.of(), List.of(), List.of());
+    }
+
+    public FullscreenMapScreen(Screen parent, BiConsumer<MapTrackOverlay.Edge, Double> onPick,
+                               BlockPos dispatcherTerminalPos, List<DispatcherTrainEntry> trains,
+                               List<DispatcherSectionEntry> sections, List<DispatcherRouteEntry> routes) {
         super(Component.translatable("loconautics.schedule.map_title"));
         this.parent = parent;
         this.onPick = onPick;
+        this.dispatcherTerminalPos = dispatcherTerminalPos == null ? null : dispatcherTerminalPos.immutable();
+        this.dispatcherTrains = List.copyOf(trains);
+        this.dispatcherSections = List.copyOf(sections);
+        this.dispatcherRoutes = List.copyOf(routes);
         Player p = Minecraft.getInstance().player;
-        int cx = p != null ? p.chunkPosition().x : 0;
-        int cz = p != null ? p.chunkPosition().z : 0;
+        int cx = dispatcherTerminalPos != null ? dispatcherTerminalPos.getX() >> 4
+                : p != null ? p.chunkPosition().x : 0;
+        int cz = dispatcherTerminalPos != null ? dispatcherTerminalPos.getZ() >> 4
+                : p != null ? p.chunkPosition().z : 0;
         this.viewOriginX = cx - GRID_CHUNKS / 2;
         this.viewOriginZ = cz - GRID_CHUNKS / 2;
         this.camera = new MapCamera(viewOriginX, viewOriginZ, GRID_CHUNKS, cx, cz);
         this.raster = new MapRasterTexture(GRID_CHUNKS, viewOriginX, viewOriginZ);
+    }
+
+    /** Receives live dispatcher snapshots while the map is open. */
+    public static void acceptDispatcherSnapshot(DispatcherSnapshotPacket packet) {
+        if (active == null || active.dispatcherTerminalPos == null
+                || !active.dispatcherTerminalPos.equals(packet.pos())) return;
+        active.dispatcherTrains = List.copyOf(packet.trains());
+        active.dispatcherSections = List.copyOf(packet.sections());
+        active.dispatcherRoutes = List.copyOf(packet.routes());
     }
 
     @Override
@@ -86,6 +120,10 @@ public class FullscreenMapScreen extends Screen {
 
     @Override
     public void tick() {
+        if (dispatcherTerminalPos != null && dispatcherPollTimer++ >= 20) {
+            dispatcherPollTimer = 0;
+            PacketDistributor.sendToServer(new DispatcherRequestPacket(dispatcherTerminalPos));
+        }
         if (pollTimer-- <= 0) {
             pollTimer = POLL_INTERVAL;
             requestVisibleChunks();
@@ -152,6 +190,7 @@ public class FullscreenMapScreen extends Screen {
         }
 
         renderTracks(graphics, sx, sz, v);
+        renderDispatcherMarkers(graphics, sx, sz, v);
         renderSelectedEdges(graphics, sx, sz, v);
         renderPlayerMarker(graphics, sx, sz, v);
 
@@ -191,6 +230,62 @@ public class FullscreenMapScreen extends Screen {
         graphics.bufferSource().endBatch();
         pose.popPose();
         graphics.disableScissor();
+    }
+
+    private void renderDispatcherMarkers(GuiGraphics graphics, double sx, double sz, double v) {
+        if (dispatcherTerminalPos == null || Minecraft.getInstance().level == null) return;
+        String dimension = Minecraft.getInstance().level.dimension().location().toString();
+        graphics.enableScissor(mapX, mapY, mapX + mapSize, mapY + mapSize);
+
+        for (DispatcherSectionEntry section : dispatcherSections) {
+            if (!dimension.equals(section.dimension())) continue;
+            int color = switch (section.state()) {
+                case DispatcherSectionEntry.CONFLICT -> 0xFFFF5656;
+                case DispatcherSectionEntry.OCCUPIED -> 0xFFFFC15E;
+                case DispatcherSectionEntry.RESERVED -> 0xFF69C7E4;
+                default -> 0xFF69D49A;
+            };
+            drawDispatcherMarker(graphics, section.x(), section.z(), sx, sz, v, color, 3);
+        }
+
+        for (DispatcherRouteEntry route : dispatcherRoutes) {
+            if (!dimension.equals(route.dimension())) continue;
+            int color = switch (route.state()) {
+                case DispatcherRouteEntry.FORCED -> 0xFFFFB84D;
+                case DispatcherRouteEntry.TRAIN_RESERVED -> 0xFF69C7E4;
+                case DispatcherRouteEntry.AUTOMATIC -> 0xFF73D89C;
+                default -> 0xFF9CAAB2;
+            };
+            drawDispatcherMarker(graphics, route.pos().getX(), route.pos().getZ(), sx, sz, v, color, 4);
+        }
+
+        for (DispatcherTrainEntry train : dispatcherTrains) {
+            if (!dimension.equals(train.dimension())) continue;
+            int color = switch (train.state()) {
+                case DispatcherTrainEntry.DERAILED -> 0xFFFF4545;
+                case DispatcherTrainEntry.WAITING -> 0xFFFFC15E;
+                case DispatcherTrainEntry.DISPATCH_HELD -> 0xFF69C7E4;
+                case DispatcherTrainEntry.MOVING -> 0xFF75D59B;
+                default -> 0xFFEAF2F6;
+            };
+            drawDispatcherMarker(graphics, train.x(), train.z(), sx, sz, v, color, 5);
+        }
+
+        graphics.disableScissor();
+        graphics.fill(mapX + 8, mapY + 8, mapX + 236, mapY + 25, 0xC9000000);
+        graphics.drawString(font, Component.translatable("gui.loconautics.dispatcher.map_legend"),
+                mapX + 14, mapY + 13, 0xFFEAF2F6, false);
+    }
+
+    private void drawDispatcherMarker(GuiGraphics graphics, int blockX, int blockZ,
+                                      double sx, double sz, double v, int color, int size) {
+        double px = mapX + (blockX / 16.0 - sx) / v * mapSize;
+        double py = mapY + (blockZ / 16.0 - sz) / v * mapSize;
+        if (px < mapX || px >= mapX + mapSize || py < mapY || py >= mapY + mapSize) return;
+        int x = (int) Math.round(px), y = (int) Math.round(py);
+        int half = size / 2;
+        graphics.fill(x - half - 1, y - half - 1, x + half + 2, y + half + 2, 0xFF111820);
+        graphics.fill(x - half, y - half, x + half + 1, y + half + 1, color);
     }
 
     private void renderSelectedEdges(GuiGraphics graphics, double sx, double sz, double v) {
@@ -293,6 +388,7 @@ public class FullscreenMapScreen extends Screen {
     }
 
     private void onEdgePick(double mx, double my) {
+        if (dispatcherTerminalPos != null) return;
         double v = GRID_CHUNKS / camera.getZoom();
         double sx = camera.getCamX() - v / 2, sz = camera.getCamZ() - v / 2;
 
@@ -337,6 +433,7 @@ public class FullscreenMapScreen extends Screen {
     }
 
     private void onBoxSelect(double x0, double y0, double x1, double y1) {
+        if (dispatcherTerminalPos != null) return;
         double minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
         double minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
         double v = GRID_CHUNKS / camera.getZoom();

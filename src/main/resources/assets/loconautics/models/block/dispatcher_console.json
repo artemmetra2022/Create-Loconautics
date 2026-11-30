@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "particle": "loconautics:block/dispatcher_console_side",
+    "up": "loconautics:block/dispatcher_console_top",
+    "down": "loconautics:block/dispatcher_console_side",
+    "north": "loconautics:block/dispatcher_console_front",
+    "south": "loconautics:block/dispatcher_console_side",
+    "east": "loconautics:block/dispatcher_console_side",
+    "west": "loconautics:block/dispatcher_console_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "north": {
+          "texture": "#north"
+        },
+        "south": {
+          "texture": "#south"
+        },
+        "east": {
+          "texture": "#east"
+        },
+        "west": {
+          "texture": "#west"
+        }
+      }
+    }
+  ]
+}

@@ -5,6 +5,9 @@ import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.signal.TrainSignals;
 import com.lycoris.loconautics.trainphysics.state.CreateTrainShadow;
 import com.lycoris.loconautics.trainphysics.state.SableTrainRegistry;
+import com.lycoris.loconautics.content.trackswitch.TrackSwitchBlockEntity;
+import com.lycoris.loconautics.content.trackswitch.TrackSwitchJunctions;
+import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.graph.EdgePointType;
@@ -31,8 +34,8 @@ import java.util.UUID;
 public final class DispatcherService {
 
     public record Snapshot(List<DispatcherTrainEntry> trains, List<DispatcherSectionEntry> sections,
-                           List<DispatcherEventEntry> events, int occupiedSections,
-                           int reservedSections, int conflicts, int totalSections) {
+                           List<DispatcherRouteEntry> routes, List<DispatcherEventEntry> events,
+                           int occupiedSections, int reservedSections, int conflicts, int totalSections) {
     }
 
     private record Anchor(String dimension, int x, int y, int z, boolean held) {
@@ -42,16 +45,27 @@ public final class DispatcherService {
     }
 
     public static Snapshot snapshot(MinecraftServer server) {
+        return snapshot(server, true);
+    }
+
+    /** Periodic server-side observation keeps the event journal live even when no console is open. */
+    public static void observeJournal(MinecraftServer server) {
+        snapshot(server, false);
+    }
+
+    private static Snapshot snapshot(MinecraftServer server, boolean includeRoutes) {
         List<DispatcherTrainEntry> result = new ArrayList<>();
         Set<UUID> seenSableConsists = new HashSet<>();
         Map<UUID, String> trainNames = new HashMap<>();
 
-        for (Train train : new ArrayList<>(Create.RAILWAYS.trains.values())) {
-            if (train == null || train.invalid || CreateTrainShadow.isShadow(train)) continue;
-            DispatcherTrainEntry entry = createEntry(train);
-            if (entry != null) {
-                result.add(entry);
-                trainNames.put(entry.id(), entry.name());
+        if (Create.RAILWAYS != null) {
+            for (Train train : new ArrayList<>(Create.RAILWAYS.trains.values())) {
+                if (train == null || train.invalid || CreateTrainShadow.isShadow(train)) continue;
+                DispatcherTrainEntry entry = createEntry(train);
+                if (entry != null) {
+                    result.add(entry);
+                    trainNames.put(entry.id(), entry.name());
+                }
             }
         }
 
@@ -81,7 +95,8 @@ public final class DispatcherService {
                 .thenComparing(e -> e.id().toString()));
 
         Map<UUID, Anchor> anchors = collectAnchors();
-        Set<UUID> allSectionIds = new HashSet<>(Create.RAILWAYS.signalEdgeGroups.keySet());
+        Set<UUID> allSectionIds = Create.RAILWAYS == null ? new HashSet<>()
+                : new HashSet<>(Create.RAILWAYS.signalEdgeGroups.keySet());
         allSectionIds.addAll(TrainSignals.trackedGroups());
         allSectionIds.addAll(anchors.keySet());
 
@@ -90,7 +105,8 @@ public final class DispatcherService {
         int reserved = 0;
         int conflicts = 0;
         for (UUID sectionId : allSectionIds) {
-            SignalEdgeGroup group = Create.RAILWAYS.signalEdgeGroups.get(sectionId);
+            SignalEdgeGroup group = Create.RAILWAYS == null ? null
+                    : Create.RAILWAYS.signalEdgeGroups.get(sectionId);
             Set<UUID> occupants = new HashSet<>();
             if (group != null) {
                 for (Train train : group.trains) {
@@ -140,12 +156,14 @@ public final class DispatcherService {
 
         sections.sort(Comparator.comparingInt((DispatcherSectionEntry s) -> -s.state())
                 .thenComparing(s -> s.id().toString()));
-        if (sections.size() > 48) {
-            sections = new ArrayList<>(sections.subList(0, 48));
+        // Observe the complete set before truncating the rows sent to the client.
+        DispatcherJournal.observe(server, result, sections);
+        if (sections.size() > 128) {
+            sections = new ArrayList<>(sections.subList(0, 128));
         }
 
-        DispatcherJournal.observe(server, result, sections);
-        return new Snapshot(List.copyOf(result), List.copyOf(sections),
+        List<DispatcherRouteEntry> routes = includeRoutes ? collectRoutes() : List.of();
+        return new Snapshot(List.copyOf(result), List.copyOf(sections), List.copyOf(routes),
                 DispatcherJournal.recent(server), occupied, reserved, conflicts, allSectionIds.size());
     }
 
@@ -241,7 +259,7 @@ public final class DispatcherService {
                 TrainSignals.reservedGroupsOf(train.id()).size(), held);
     }
 
-    private static Vec3 positionOf(SableTrain train) {
+    public static Vec3 positionOf(SableTrain train) {
         Vector3dc known = train.lastKnownPos();
         if (known != null && Double.isFinite(known.x()) && Double.isFinite(known.y()) && Double.isFinite(known.z())) {
             return new Vec3(known.x(), known.y(), known.z());
@@ -258,6 +276,38 @@ public final class DispatcherService {
             }
         }
         return null;
+    }
+
+    private static List<DispatcherRouteEntry> collectRoutes() {
+        List<DispatcherRouteEntry> routes = new ArrayList<>();
+        for (TrackSwitchBlockEntity stand : TrackSwitchBlockEntity.loadedStands()) {
+            if (stand == null || stand.isRemoved() || stand.getLevel() == null
+                    || !(stand.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) continue;
+            String junction = stand.junctionId();
+            TrackSwitchJunctions.Junction found = junction.isEmpty() ? null
+                    : TrackSwitchJunctions.find(junction);
+            int state = junction.isEmpty() || found == null ? DispatcherRouteEntry.UNBOUND
+                    : stand.isHeldByTrain() ? DispatcherRouteEntry.TRAIN_RESERVED
+                    : stand.isForced() ? DispatcherRouteEntry.FORCED : DispatcherRouteEntry.AUTOMATIC;
+            int branchCount = found == null ? 0 : found.branches().size();
+            int branchNumber = found == null ? 0 : stand.branchNumber();
+            routes.add(new DispatcherRouteEntry(level.dimension().location().toString(),
+                    stand.getBlockPos().immutable(), junction, state, branchNumber, branchCount,
+                    found == null ? "" : stand.dispatcherTargetLabel()));
+        }
+        routes.sort(Comparator.comparing(DispatcherRouteEntry::dimension)
+                .thenComparingInt(e -> e.pos().getX()).thenComparingInt(e -> e.pos().getY())
+                .thenComparingInt(e -> e.pos().getZ()));
+        if (routes.size() > 128) return new ArrayList<>(routes.subList(0, 128));
+        return routes;
+    }
+
+    /** Both the main console and remote signal box are valid command terminals. */
+    public static boolean isTerminal(Level level, BlockPos pos) {
+        if (level == null || pos == null) return false;
+        var state = level.getBlockState(pos);
+        return state.is(LoconauticsRegistries.DISPATCHER.get())
+                || state.is(LoconauticsRegistries.DISPATCHER_SIGNAL_BOX.get());
     }
 
     private static int floor(double value) {
@@ -280,14 +330,24 @@ public final class DispatcherService {
         if (was != held) {
             String name = train.name() == null || train.name().isBlank()
                     ? shortId(train.id()) : train.name();
-            DispatcherJournal.record(held ? DispatcherJournal.HELD : DispatcherJournal.RELEASED, name);
+            long gameTime = train.level() == null ? 0L : train.level().getGameTime();
+            DispatcherJournal.record(held ? DispatcherJournal.HELD : DispatcherJournal.RELEASED, name, gameTime);
         }
         return true;
     }
 
     /** Force every signal side that protects this section to red, or release those holds. */
-    public static boolean setSectionHold(UUID sectionId, boolean hold) {
+    private static boolean isSectionOccupiedOrReserved(UUID sectionId) {
+        SignalEdgeGroup group = Create.RAILWAYS.signalEdgeGroups.get(sectionId);
+        if (group != null) {
+            if (group.reserved != null || (group.trains != null && !group.trains.isEmpty())) return true;
+        }
+        return !TrainSignals.occupantsOf(sectionId).isEmpty() || TrainSignals.reserved(sectionId);
+    }
+
+    public static boolean setSectionHold(UUID sectionId, boolean hold, long gameTime) {
         if (sectionId == null || Create.RAILWAYS == null) return false;
+        if (!hold && isSectionOccupiedOrReserved(sectionId)) return false;
         int changed = 0;
         for (TrackGraph graph : new ArrayList<>(Create.RAILWAYS.trackNetworks.values())) {
             for (SignalBoundary signal : graph.getPoints(EdgePointType.SIGNAL)) {
@@ -302,7 +362,7 @@ public final class DispatcherService {
         }
         if (changed == 0) return false;
         DispatcherJournal.record(hold ? DispatcherJournal.SIGNAL_CLOSED : DispatcherJournal.SIGNAL_OPENED,
-                shortId(sectionId));
+                shortId(sectionId), gameTime);
         return true;
     }
 }

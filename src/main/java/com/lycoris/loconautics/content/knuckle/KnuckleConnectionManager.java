@@ -78,6 +78,8 @@ public final class KnuckleConnectionManager {
             Map<UUID, List<KnuckleBlockEntity>> knuckles = collectKnuckles(container);
             dropRemovedPartners(container, knuckles);
             if (knuckles.isEmpty()) {
+                // Do not retain block entities/sub-levels from connections that have all been removed.
+                watched.clear();
                 return;
             }
             scanForNewConnections(container, knuckles);
@@ -179,11 +181,11 @@ public final class KnuckleConnectionManager {
 
         private static boolean matable(ServerSubLevel sub, Vector3d facing) {
             SableTrain train = SableTrainRegistry.bySubLevel(sub.getUniqueId());
-            if (train == null || train.isDerailed() || !KnuckleRailCoupler.glued(sub)) {
+            if (train == null || train.car() == null || train.isDerailed() || !KnuckleRailCoupler.glued(sub)) {
                 return false;
             }
             for (SableTrain.Bogey bogey : train.car().bogeys()) {
-                if (train.isBogeyOffTrack(bogey.localPos())) {
+                if (bogey.rail() == null || train.isBogeyOffTrack(bogey.localPos())) {
                     return false;
                 }
             }
@@ -240,6 +242,7 @@ public final class KnuckleConnectionManager {
             if (partnerId == null || partnerPos == null) {
                 LoconauticsConstants.LOGGER.debug("[iss234k] uncouple {} reason=no partner recorded", be.getBlockPos());
                 be.clearConnection();
+                be.clearPartner();
                 return;
             }
             SubLevel loaded = container.getSubLevel(partnerId);

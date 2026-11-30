@@ -33,8 +33,11 @@ public final class BogeyVisualUpdates {
             return;
         }
         Car car = train.car();
-        if (car.subLevelId() == null
-                || !(container.getSubLevel(car.subLevelId()) instanceof ServerSubLevel sub)
+        if (car == null || car.carriage() == null || car.subLevelId() == null) {
+            clearBogeyRailPose(train);
+            return;
+        }
+        if (!(container.getSubLevel(car.subLevelId()) instanceof ServerSubLevel sub)
                 || sub.isRemoved()) {
             return;
         }
@@ -90,7 +93,7 @@ public final class BogeyVisualUpdates {
             return;
         }
         Car car = train.car();
-        if (car.subLevelId() == null
+        if (car == null || car.subLevelId() == null
                 || !(container.getSubLevel(car.subLevelId()) instanceof ServerSubLevel sub) || sub.isRemoved()) {
             return;
         }
@@ -105,7 +108,7 @@ public final class BogeyVisualUpdates {
 
     static void updateWheels(SableTrain train) {
         Car car = train.car();
-        if (SableTrainDriver.useForceGlue(car) || train.isTrackless()) return;
+        if (car == null || car.carriage() == null || SableTrainDriver.useForceGlue(car) || train.isTrackless()) return;
         double ds = train.speed();
         if (ds == 0.0) return;
 

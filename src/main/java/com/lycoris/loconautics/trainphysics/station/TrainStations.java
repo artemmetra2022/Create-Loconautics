@@ -425,8 +425,16 @@ public final class TrainStations {
         ConsistNose.Nose nose = ConsistNose.of(train);
         StringBuilder bogeys = new StringBuilder();
         for (SableTrain.Bogey bogey : train.car().bogeys()) {
-            bogeys.append(bogey.rail() == nose.rail() ? "NOSE " : "").append(bogey.rail().center() == null ? "none"
-                    : String.format("%.2f,%.2f", bogey.rail().center().x, bogey.rail().center().z)).append(' ');
+            var rail = bogey.rail();
+            bogeys.append(rail != null && rail == nose.rail() ? "NOSE " : "");
+            if (rail == null) {
+                bogeys.append("off-rail");
+            } else {
+                var center = rail.center();
+                bogeys.append(center == null ? "none"
+                        : String.format("%.2f,%.2f", center.x, center.z));
+            }
+            bogeys.append(' ');
         }
         LoconauticsConstants.LOGGER.debug("[issue255] {} car={} station={} gap={} dir={} nowCar={} noseCar={} sense={} "
                         + "flip={} speed={} cars={} noseOnThisCar={} bogeysOfThisCar={}", how,

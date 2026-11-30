@@ -487,6 +487,42 @@ public final class LoconauticsRegistries {
     public static final DeferredHolder<Item, BlockItem> DISPATCHER_ITEM = ITEMS.register("dispatcher", () ->
             new BlockItem(DISPATCHER.get(), new Item.Properties().stacksTo(64)));
 
+    public static final DeferredHolder<Block, com.lycoris.loconautics.content.dispatcher.DispatcherBlock>
+            DISPATCHER_SIGNAL_BOX = BLOCKS.register("dispatcher_signal_box", () ->
+            new com.lycoris.loconautics.content.dispatcher.DispatcherBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(3.0f)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredHolder<Item, BlockItem> DISPATCHER_SIGNAL_BOX_ITEM =
+            ITEMS.register("dispatcher_signal_box", () ->
+                    new BlockItem(DISPATCHER_SIGNAL_BOX.get(), new Item.Properties().stacksTo(64)));
+
+    public static final DeferredHolder<Block, com.lycoris.loconautics.content.dispatcher.TrackCircuitDetectorBlock>
+            TRACK_CIRCUIT_DETECTOR = BLOCKS.register("track_circuit_detector", () ->
+            new com.lycoris.loconautics.content.dispatcher.TrackCircuitDetectorBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(2.0f)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()
+                            .noOcclusion()
+            ));
+
+    public static final DeferredHolder<Item, BlockItem> TRACK_CIRCUIT_DETECTOR_ITEM =
+            ITEMS.register("track_circuit_detector", () ->
+                    new BlockItem(TRACK_CIRCUIT_DETECTOR.get(), new Item.Properties().stacksTo(64)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<
+            com.lycoris.loconautics.content.dispatcher.TrackCircuitDetectorBlockEntity>>
+            TRACK_CIRCUIT_DETECTOR_BE = BLOCK_ENTITIES.register("track_circuit_detector", () ->
+            BlockEntityType.Builder.of(
+                    com.lycoris.loconautics.content.dispatcher.TrackCircuitDetectorBlockEntity::new,
+                    TRACK_CIRCUIT_DETECTOR.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<
             com.lycoris.loconautics.content.railsignal.RailwaySignalBlockEntity>>
             RAIL_SIGNAL_BE = BLOCK_ENTITIES.register("rail_signal", () ->
@@ -941,6 +977,8 @@ public final class LoconauticsRegistries {
                         output.accept(ROUTE_INDICATOR_ITEM.get());
                         output.accept(SIGNAL_REPEATER_ITEM.get());
                         output.accept(DISPATCHER_ITEM.get());
+                        output.accept(DISPATCHER_SIGNAL_BOX_ITEM.get());
+                        output.accept(TRACK_CIRCUIT_DETECTOR_ITEM.get());
                         output.accept(com.simibubi.create.AllBlocks.TRACK_OBSERVER.asStack());
                         output.accept(com.simibubi.create.AllBlocks.PACKAGE_POSTBOXES
                                 .get(net.minecraft.world.item.DyeColor.RED).asStack());

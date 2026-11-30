@@ -152,7 +152,7 @@ public final class TrainDerailment {
             for (SableTrain.Bogey bogey : train.car().bogeys()) {
                 bogeys.append(' ').append(bogey.localPos().toShortString()).append(" offTrack=")
                         .append(train.isBogeyOffTrack(bogey.localPos())).append(" edgesValid=")
-                        .append(bogey.rail().edgesValid());
+                        .append(bogey.rail() != null && bogey.rail().edgesValid());
             }
             LoconauticsConstants.TRACE.warn("[rerailwire] rails gone car {} missed {} of {}{}", train.id(), missed,
                     RAILS_GONE_GRACE_TICKS, bogeys);
@@ -179,6 +179,9 @@ public final class TrainDerailment {
             TILT_OVER.remove(train.id());
             return false;
         }
+        if (train.car() == null || train.car().carriage() == null) {
+            return false;
+        }
         double limit = LoconauticsConfig.DERAIL_MAX_TILT_DEGREES.get();
         double tilt = Math.toDegrees(train.car().carriage().hostTilt());
         if (limit >= 180.0 || tilt <= limit) {
@@ -200,7 +203,7 @@ public final class TrainDerailment {
         boolean any = false;
         boolean full = false;
         for (SableTrain.Bogey bogey : car.bogeys()) {
-            if (!train.isBogeyOffTrack(bogey.localPos()) && bogey.rail().reachedEnd()) {
+            if (!train.isBogeyOffTrack(bogey.localPos()) && bogey.rail() != null && bogey.rail().reachedEnd()) {
                 any = true;
                 full |= derailBogey(train, car, bogey, DerailReason.END_OF_TRACK);
             }
@@ -233,7 +236,7 @@ public final class TrainDerailment {
     static SableTrain.Bogey nextRailedBogey(SableTrain train) {
         java.util.List<SableTrain.Bogey> onRail = new java.util.ArrayList<>();
         for (SableTrain.Bogey bogey : train.car().bogeys()) {
-            if (!train.isBogeyOffTrack(bogey.localPos())) {
+            if (bogey.rail() != null && !train.isBogeyOffTrack(bogey.localPos())) {
                 onRail.add(bogey);
             }
         }

@@ -86,6 +86,13 @@ public final class PointOverrides {
         return OWNERS.containsValue(MANUAL);
     }
 
+    /** True while an active train schedule owns this junction reservation. */
+    public static boolean isHeldByTrain(String junction) {
+        if (junction == null || junction.isEmpty()) return false;
+        String owner = OWNERS.get(junction);
+        return owner != null && owner.startsWith("train:");
+    }
+
     /** the branch a player or a stand has locked at the junction, null when none or when a train holds it */
     public static String manualLock(String junction) {
         return MANUAL.equals(OWNERS.get(junction)) ? POINTS.get(junction) : null;

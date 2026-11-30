@@ -213,6 +213,9 @@ public final class LoconauticsNetwork {
         r.playToServer(com.lycoris.loconautics.network.packets.dispatcher.DispatcherSignalPacket.TYPE,
                 com.lycoris.loconautics.network.packets.dispatcher.DispatcherSignalPacket.STREAM_CODEC,
                 com.lycoris.loconautics.network.packets.dispatcher.DispatcherSignalPacket::handle);
+        r.playToServer(com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket.TYPE,
+                com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket.STREAM_CODEC,
+                com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket::handle);
     }
 
     public static void sendMount(ServerPlayer player, boolean mounted, BlockPos pos) {

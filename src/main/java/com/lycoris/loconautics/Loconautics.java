@@ -62,6 +62,7 @@ public final class Loconautics {
 
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.lycoris.loconautics.content.dispatcher.DispatcherJournal::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
         NeoForge.EVENT_BUS.register(new com.lycoris.loconautics.content.schedule.map.ChunkColorSamplerHandler());
@@ -294,6 +295,7 @@ public final class Loconautics {
         runStopHook("PortalTrace", com.lycoris.loconautics.trainphysics.portal.PortalTrace::clearAll);
         runStopHook("DispatcherTrainControl", com.lycoris.loconautics.content.dispatcher.DispatcherTrainControl::clear);
         runStopHook("DispatcherJournal", com.lycoris.loconautics.content.dispatcher.DispatcherJournal::clear);
+        runStopHook("DispatcherTrackCircuit", com.lycoris.loconautics.content.dispatcher.DispatcherTrackCircuit::clearAll);
         runStopHook("DriverHintService", com.lycoris.loconautics.content.driverhint.DriverHintService::clear);
     }
 

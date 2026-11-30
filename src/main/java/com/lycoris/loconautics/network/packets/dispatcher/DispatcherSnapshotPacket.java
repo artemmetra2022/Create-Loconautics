@@ -2,10 +2,12 @@ package com.lycoris.loconautics.network.packets.dispatcher;
 
 import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.content.dispatcher.DispatcherEventEntry;
+import com.lycoris.loconautics.content.dispatcher.DispatcherRouteEntry;
 import com.lycoris.loconautics.content.dispatcher.DispatcherScreen;
 import com.lycoris.loconautics.content.dispatcher.DispatcherSectionEntry;
 import com.lycoris.loconautics.content.dispatcher.DispatcherService;
 import com.lycoris.loconautics.content.dispatcher.DispatcherTrainEntry;
+import com.lycoris.loconautics.content.schedule.map.client.FullscreenMapScreen;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -17,14 +19,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> trains,
+public record DispatcherSnapshotPacket(BlockPos pos, boolean openScreen, List<DispatcherTrainEntry> trains,
                                        List<DispatcherSectionEntry> sections,
+                                       List<DispatcherRouteEntry> routes,
                                        List<DispatcherEventEntry> events,
                                        int occupiedSections, int reservedSections,
                                        int conflicts, int totalSections) implements CustomPacketPayload {
 
     public static final int MAX_TRAINS = 256;
-    public static final int MAX_SECTIONS = 64;
+    public static final int MAX_SECTIONS = 128;
+    public static final int MAX_ROUTES = 128;
     public static final int MAX_EVENTS = 48;
     public static final CustomPacketPayload.Type<DispatcherSnapshotPacket> TYPE =
             new CustomPacketPayload.Type<>(LoconauticsConstants.id("dispatcher_snapshot"));
@@ -34,6 +38,7 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
 
     private static void write(RegistryFriendlyByteBuf buf, DispatcherSnapshotPacket packet) {
         BlockPos.STREAM_CODEC.encode(buf, packet.pos);
+        buf.writeBoolean(packet.openScreen);
         buf.writeVarInt(packet.trains.size());
         for (DispatcherTrainEntry entry : packet.trains) {
             buf.writeUUID(entry.id());
@@ -60,6 +65,16 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
             buf.writeInt(section.z());
             buf.writeBoolean(section.held());
         }
+        buf.writeVarInt(packet.routes.size());
+        for (DispatcherRouteEntry route : packet.routes) {
+            buf.writeUtf(route.dimension(), 128);
+            BlockPos.STREAM_CODEC.encode(buf, route.pos());
+            buf.writeUtf(route.junction(), 128);
+            buf.writeVarInt(route.state());
+            buf.writeVarInt(route.branchNumber());
+            buf.writeVarInt(route.branchCount());
+            buf.writeUtf(route.target(), 48);
+        }
         buf.writeVarInt(packet.events.size());
         for (DispatcherEventEntry event : packet.events) {
             buf.writeVarInt(event.kind());
@@ -74,6 +89,7 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
 
     private static DispatcherSnapshotPacket read(RegistryFriendlyByteBuf buf) {
         BlockPos pos = BlockPos.STREAM_CODEC.decode(buf);
+        boolean openScreen = buf.readBoolean();
         int size = buf.readVarInt();
         if (size < 0 || size > MAX_TRAINS) throw new DecoderException("dispatcher train count " + size);
         List<DispatcherTrainEntry> entries = new ArrayList<>(size);
@@ -101,6 +117,26 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
             sections.add(new DispatcherSectionEntry(buf.readUUID(), buf.readVarInt(), buf.readUtf(96),
                     buf.readUtf(128), buf.readInt(), buf.readInt(), buf.readInt(), buf.readBoolean()));
         }
+        int routeCount = buf.readVarInt();
+        if (routeCount < 0 || routeCount > MAX_ROUTES) {
+            throw new DecoderException("dispatcher route count " + routeCount);
+        }
+        List<DispatcherRouteEntry> routes = new ArrayList<>(routeCount);
+        for (int i = 0; i < routeCount; i++) {
+            String dimension = buf.readUtf(128);
+            BlockPos switchPos = BlockPos.STREAM_CODEC.decode(buf);
+            String junction = buf.readUtf(128);
+            int state = nonNegative(buf.readVarInt());
+            int branchNumber = nonNegative(buf.readVarInt());
+            int branchCount = nonNegative(buf.readVarInt());
+            String target = buf.readUtf(48);
+            if (state > DispatcherRouteEntry.TRAIN_RESERVED || branchCount > 64
+                    || branchNumber > branchCount) {
+                throw new DecoderException("invalid dispatcher route entry");
+            }
+            routes.add(new DispatcherRouteEntry(dimension, switchPos, junction, state,
+                    branchNumber, branchCount, target));
+        }
         int eventCount = buf.readVarInt();
         if (eventCount < 0 || eventCount > MAX_EVENTS) {
             throw new DecoderException("dispatcher event count " + eventCount);
@@ -110,8 +146,8 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
             events.add(new DispatcherEventEntry(nonNegative(buf.readVarInt()), buf.readUtf(96),
                     nonNegative(buf.readVarInt())));
         }
-        return new DispatcherSnapshotPacket(pos, List.copyOf(entries), List.copyOf(sections),
-                List.copyOf(events),
+        return new DispatcherSnapshotPacket(pos, openScreen, List.copyOf(entries), List.copyOf(sections),
+                List.copyOf(routes), List.copyOf(events),
                 nonNegative(buf.readVarInt()), nonNegative(buf.readVarInt()),
                 nonNegative(buf.readVarInt()), nonNegative(buf.readVarInt()));
     }
@@ -122,13 +158,19 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
     }
 
     public static DispatcherSnapshotPacket of(BlockPos pos, DispatcherService.Snapshot snapshot) {
+        return of(pos, snapshot, true);
+    }
+
+    public static DispatcherSnapshotPacket of(BlockPos pos, DispatcherService.Snapshot snapshot, boolean openScreen) {
         List<DispatcherTrainEntry> entries = snapshot.trains().size() > MAX_TRAINS
                 ? snapshot.trains().subList(0, MAX_TRAINS) : snapshot.trains();
         List<DispatcherSectionEntry> sections = snapshot.sections().size() > MAX_SECTIONS
                 ? snapshot.sections().subList(0, MAX_SECTIONS) : snapshot.sections();
         List<DispatcherEventEntry> events = snapshot.events().size() > MAX_EVENTS
                 ? snapshot.events().subList(0, MAX_EVENTS) : snapshot.events();
-        return new DispatcherSnapshotPacket(pos, entries, sections, events, snapshot.occupiedSections(),
+        List<DispatcherRouteEntry> routes = snapshot.routes().size() > MAX_ROUTES
+                ? snapshot.routes().subList(0, MAX_ROUTES) : snapshot.routes();
+        return new DispatcherSnapshotPacket(pos, openScreen, entries, sections, routes, events, snapshot.occupiedSections(),
                 snapshot.reservedSections(), snapshot.conflicts(), snapshot.totalSections());
     }
 
@@ -138,6 +180,12 @@ public record DispatcherSnapshotPacket(BlockPos pos, List<DispatcherTrainEntry> 
     }
 
     public static void handle(DispatcherSnapshotPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> DispatcherScreen.open(packet));
+        context.enqueueWork(() -> {
+            if (packet.openScreen()) DispatcherScreen.open(packet);
+            else {
+                DispatcherScreen.update(packet);
+                FullscreenMapScreen.acceptDispatcherSnapshot(packet);
+            }
+        });
     }
 }

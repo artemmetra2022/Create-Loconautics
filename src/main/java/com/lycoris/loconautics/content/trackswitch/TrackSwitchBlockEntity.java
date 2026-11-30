@@ -27,10 +27,17 @@ public class TrackSwitchBlockEntity extends BlockEntity {
 
     /** which stand holds each junction, so that two stands never fight over the same switch */
     private static final Map<String, GlobalPos> STANDS = new ConcurrentHashMap<>();
+    /** Loaded stands only; the dispatcher never loads chunks to discover switches. */
+    private static final Map<GlobalPos, TrackSwitchBlockEntity> LOADED_STANDS = new ConcurrentHashMap<>();
 
     /** Clears transient stand ownership when the server instance is stopped. */
     public static void clearAll() {
         STANDS.clear();
+        LOADED_STANDS.clear();
+    }
+
+    public static List<TrackSwitchBlockEntity> loadedStands() {
+        return List.copyOf(LOADED_STANDS.values());
     }
 
     private String junction = "";
@@ -42,6 +49,9 @@ public class TrackSwitchBlockEntity extends BlockEntity {
 
     public int branchNumber() { return branchNumber; }
     public int branchCount() { return branchCount; }
+    public String junctionId() { return junction; }
+    public String towardId() { return toward; }
+    public boolean isHeldByTrain() { return PointOverrides.isHeldByTrain(junction); }
 
     public TrackSwitchBlockEntity(BlockPos pos, BlockState state) {
         super(LoconauticsRegistries.TRACK_SWITCH_BE.get(), pos, state);
@@ -50,7 +60,9 @@ public class TrackSwitchBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
+        unloading = false;
         if (level instanceof ServerLevel server) {
+            LOADED_STANDS.put(GlobalPos.of(server.dimension(), worldPosition), this);
             if (!junction.isEmpty() && !claim(junction)) {
                 junction = "";
                 toward = "";
@@ -74,13 +86,17 @@ public class TrackSwitchBlockEntity extends BlockEntity {
     public void onChunkUnloaded() {
         // an unloading chunk keeps its stand locks, only a real removal lets go of the junction
         unloading = true;
+        if (level instanceof ServerLevel server) {
+            LOADED_STANDS.remove(GlobalPos.of(server.dimension(), worldPosition), this);
+        }
         super.onChunkUnloaded();
     }
 
     @Override
     public void setRemoved() {
-        if (level instanceof ServerLevel && !unloading) {
-            release();
+        if (level instanceof ServerLevel server) {
+            LOADED_STANDS.remove(GlobalPos.of(server.dimension(), worldPosition), this);
+            if (!unloading) release();
         }
         super.setRemoved();
     }
@@ -197,6 +213,69 @@ public class TrackSwitchBlockEntity extends BlockEntity {
                     index + 1, branches.size(),
                     Math.round(branch.at().x), Math.round(branch.at().y), Math.round(branch.at().z)), true);
         }
+    }
+
+    /** Select a branch by its zero-based index, or -1 to return control to scheduled trains. */
+    public boolean setDispatcherBranch(int branchIndex) {
+        if (!(level instanceof ServerLevel) || junction.isEmpty() || isRemoved()) return false;
+        // A scheduled train may already be traversing this junction. Never change its live reservation.
+        if (PointOverrides.isHeldByTrain(junction)) return false;
+        TrackSwitchJunctions.Junction current = TrackSwitchJunctions.find(junction);
+        if (current == null) return false;
+        List<TrackSwitchJunctions.Branch> branches = current.branches();
+        if (branchIndex < -1 || branchIndex >= branches.size()) return false;
+
+        if (branchIndex == -1) {
+            toward = "";
+            branchNumber = 0;
+            branchCount = branches.size();
+            PointOverrides.clear(junction);
+            PointOverrides.markAuto(junction);
+            setChanged();
+            apply();
+            show(null, null);
+            return true;
+        }
+
+        TrackSwitchJunctions.Branch branch = branches.get(branchIndex);
+        toward = branch.id();
+        branchNumber = branchIndex + 1;
+        branchCount = branches.size();
+        setChanged();
+        apply();
+        show(current.at(), branch.at());
+        return true;
+    }
+
+    /** Advance through the available branches, then return to automatic routing. */
+    public boolean advanceDispatcherBranch() {
+        if (!(level instanceof ServerLevel) || junction.isEmpty() || isRemoved()) return false;
+        if (PointOverrides.isHeldByTrain(junction)) return false;
+        TrackSwitchJunctions.Junction current = TrackSwitchJunctions.find(junction);
+        if (current == null || current.branches().isEmpty()) return false;
+        int currentIndex = -1;
+        for (int i = 0; i < current.branches().size(); i++) {
+            if (current.branches().get(i).id().equals(toward)) {
+                currentIndex = i;
+                break;
+            }
+        }
+        int nextIndex = currentIndex + 1;
+        return setDispatcherBranch(nextIndex >= current.branches().size() ? -1 : nextIndex);
+    }
+
+    public String dispatcherTargetLabel() {
+        if (junction.isEmpty()) return "";
+        if (toward.isEmpty()) return "AUTO";
+        TrackSwitchJunctions.Junction current = TrackSwitchJunctions.find(junction);
+        if (current == null) return "?";
+        for (TrackSwitchJunctions.Branch branch : current.branches()) {
+            if (branch.id().equals(toward)) {
+                return Math.round(branch.at().x) + ", " + Math.round(branch.at().y)
+                        + ", " + Math.round(branch.at().z);
+            }
+        }
+        return "?";
     }
 
     /** arrow toward the held branch, or the auto fork when there is none */

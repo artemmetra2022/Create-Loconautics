@@ -1392,6 +1392,9 @@ public final class SableTrainSpawner {
     }
 
     public static boolean trackUnderRailedBogey(SableTrain train, ServerSubLevel sub) {
+        if (train == null || train.car() == null || train.car().carriage() == null || sub == null) {
+            return false;
+        }
         Vec3 fwd = train.car().carriage().forward();
         if (train.car().bogeys().isEmpty()) {
             Vector3dc p = sub.logicalPose().position();
@@ -1412,6 +1415,9 @@ public final class SableTrainSpawner {
     }
 
     public static boolean reseatOnRail(SableTrain train, ServerSubLevel sub) {
+        if (train == null || train.car() == null || train.car().carriage() == null || sub == null) {
+            return false;
+        }
         ServerLevel level = train.level();
         Vec3 fwd = train.car().carriage().forward();
         Vector3dc p = sub.logicalPose().position();
@@ -1490,7 +1496,8 @@ public final class SableTrainSpawner {
     private static final double RERAIL_MAX_YAW_DEGREES = 45.0;
 
     public static boolean tryRerailOffTrackBogeys(SableTrain train) {
-        if (!LoconauticsConfig.AUTO_RERAIL_ENABLED.get() || train.isDerailed() || !train.hasOffTrackBogey()) {
+        if (!LoconauticsConfig.AUTO_RERAIL_ENABLED.get() || train.isDerailed() || !train.hasOffTrackBogey()
+                || train.car() == null || train.car().carriage() == null) {
             return false;
         }
         ServerLevel level = train.level();

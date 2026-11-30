@@ -595,7 +595,8 @@ public final class PortalTwins {
         Vector3d masterVelocity = pipeline.getLinearVelocity(master, new Vector3d());
         keepOnRails(twin.carId(), linear, angular);
         SableTrain jamTrain = SableTrainRegistry.bySubLevel(twin.carId());
-        Vec3 jamAlong = jamTrain == null || jamTrain.car().carriage() == null ? null : jamTrain.car().carriage().forward();
+        Vec3 jamAlong = jamTrain == null || jamTrain.car() == null || jamTrain.car().carriage() == null
+                ? null : jamTrain.car().carriage().forward();
         LoconauticsConstants.LOGGER.debug("[xjam] feedback twin={} master={} raw={} sent={} masterV={} alongV={} railed={}",
                 PortalTrace.id(twin.twinId()), PortalTrace.id(twin.masterId()), PortalTrace.f(rawLinear.length()),
                 PortalTrace.f(linear.length()), PortalTrace.f(masterVelocity.length()),
@@ -609,8 +610,8 @@ public final class PortalTwins {
     // the twin has no rails, so a side push on it must not walk the railed car off its track
     private static void keepOnRails(UUID carId, Vector3d linear, Vector3d angular) {
         SableTrain train = SableTrainRegistry.bySubLevel(carId);
-        if (train == null || train.isDerailed() || train.isPhysics() || train.offTrackBogeyCount() > 0
-                || train.car().carriage() == null) {
+        if (train == null || train.car() == null || train.isDerailed() || train.isPhysics()
+                || train.offTrackBogeyCount() > 0 || train.car().carriage() == null) {
             return;
         }
         Vec3 along = train.car().carriage().forward();

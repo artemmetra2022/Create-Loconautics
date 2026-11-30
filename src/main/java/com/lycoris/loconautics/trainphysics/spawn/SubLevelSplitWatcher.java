@@ -351,6 +351,15 @@ public final class SubLevelSplitWatcher {
 
     private static final Map<UUID, Long> IDLE_CACHED_AT = new HashMap<>();
 
+    /** Invalidate derived visual data whenever the train's bogey membership changes. */
+    public static void invalidateIdleBogeys(UUID trainId) {
+        if (trainId == null) {
+            return;
+        }
+        IDLE_CACHE.remove(trainId);
+        IDLE_CACHED_AT.remove(trainId);
+    }
+
     public static Set<BlockPos> idleBogeysCached(SableTrain train) {
         long now = train.level().getGameTime();
         Long at = IDLE_CACHED_AT.get(train.id());
@@ -601,7 +610,8 @@ public final class SubLevelSplitWatcher {
                 nearest = candidate;
             }
         }
-        if (nearest == null || nearest.rail().seedPoint() == null) {
+        if (nearest == null || nearest.rail() == null || nearest.rail().seedPoint() == null
+                || nearest.rail().graph() == null) {
             return null;
         }
         RailCarriage rail = RailCarriage.seededAt(nearest.rail().seedPoint(), nearest.rail().graph(),

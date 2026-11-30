@@ -25,6 +25,10 @@ public final class SableTrain {
     public record Car(UUID subLevelId, RailCarriage carriage, List<Bogey> bogeys,
                       Vector3dc localLead, Vector3dc localTrail) {
 
+        public Car {
+            bogeys = List.copyOf(bogeys);
+        }
+
         public List<Bogey> chain() {
             List<Bogey> railed = bogeys.stream().filter(b -> b.rail() != null).toList();
             List<Bogey> chain = railed.stream().filter(b -> !b.rail().isIndependent()).toList();
@@ -143,10 +147,12 @@ public final class SableTrain {
 
     private void swapRails(RailCarriage newCarriage, List<Bogey> newBogeys, Vector3dc lead, Vector3dc trail) {
         this.car = new Car(car.subLevelId(), newCarriage, newBogeys, lead, trail);
-        // a bogey that left with a split island would otherwise stay flagged here, smoking and failing to rerail forever
-        offTrackBogeys.removeIf(pos -> !hasBogeyAt(newBogeys, pos));
-        offTrackSince.keySet().removeIf(pos -> !hasBogeyAt(newBogeys, pos));
+        pruneBogeyState(this.car.bogeys());
         dropReasonWhenRailed();
+        // Refresh the reverse sub-level -> train index on every car replacement path.
+        // This keeps lookups correct during split/merge and portal transition recovery.
+        SableTrainRegistry.refresh(this);
+        com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.invalidateIdleBogeys(id);
     }
 
     private void relocate(RailCarriage newCarriage, List<Bogey> newBogeys, Vector3dc lead, Vector3dc trail) {
@@ -160,15 +166,28 @@ public final class SableTrain {
     }
 
     public void replaceCar(Car newCar) {
-        this.car = newCar;
+        this.car = java.util.Objects.requireNonNull(newCar, "newCar");
+        pruneBogeyState(newCar.bogeys());
+        dropReasonWhenRailed();
         SableTrainRegistry.refresh(this);
+        com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.invalidateIdleBogeys(id);
     }
 
     public void setBogeys(List<Bogey> newBogeys) {
         this.car = new Car(car.subLevelId(), car.carriage(), newBogeys, car.localLead(), car.localTrail());
-        offTrackBogeys.removeIf(pos -> !hasBogeyAt(newBogeys, pos));
-        bogeyFront.keySet().removeIf(pos -> !hasBogeyAt(newBogeys, pos));
+        pruneBogeyState(this.car.bogeys());
         dropReasonWhenRailed();
+        com.lycoris.loconautics.trainphysics.spawn.SubLevelSplitWatcher.invalidateIdleBogeys(id);
+    }
+
+    private void pruneBogeyState(List<Bogey> bogeys) {
+        java.util.Set<BlockPos> livePositions = new java.util.HashSet<>();
+        for (Bogey bogey : bogeys) {
+            livePositions.add(bogey.localPos());
+        }
+        offTrackBogeys.retainAll(livePositions);
+        offTrackSince.keySet().retainAll(livePositions);
+        bogeyFront.keySet().retainAll(livePositions);
     }
 
     private static boolean hasBogeyAt(List<Bogey> bogeys, BlockPos localPos) {
@@ -286,6 +305,19 @@ public final class SableTrain {
         }
         SableTrainPersistence.persist(this);
         return true;
+    }
+
+    /**
+     * Restores the persisted derail flag without writing a partially restored train back
+     * to saved data. This is intentionally separate from setDerailedQuiet(), whose runtime
+     * state changes must continue to be persisted.
+     */
+    public void restoreDerailedQuiet(boolean derailed) {
+        this.derailed = derailed;
+        if (!derailed) {
+            offTrackBogeys.clear();
+        }
+        derailReason = null;
     }
 
     public void queueKnockback(Vector3d worldDeltaVelocity) {
