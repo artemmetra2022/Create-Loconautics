@@ -11,8 +11,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class MapColorStorage {
 
@@ -24,6 +26,8 @@ public class MapColorStorage {
 
     private final Path                           baseDir;
     private final Map<Long, MapColorRegionFile>  openFiles = new HashMap<>();
+    /** Regions known not to exist, avoiding repeated filesystem checks per requested chunk. */
+    private final Set<Long> missingRegions = new HashSet<>();
 
     private MapColorStorage(Path baseDir) {
         this.baseDir = baseDir;
@@ -51,13 +55,17 @@ public class MapColorStorage {
                 }
             }
             store.openFiles.clear();
+            store.missingRegions.clear();
         }
         STORES.clear();
     }
 
     public synchronized void write(int chunkX, int chunkZ, byte[] colors) {
         try {
-            MapColorRegionFile region = getOrOpen(regionX(chunkX), regionZ(chunkZ));
+            int rx = regionX(chunkX);
+            int rz = regionZ(chunkZ);
+            missingRegions.remove(regionKey(rx, rz));
+            MapColorRegionFile region = getOrOpen(rx, rz);
             region.write(localX(chunkX), localZ(chunkZ), colors);
         } catch (IOException e) {
             LoconauticsConstants.LOGGER.error(
@@ -70,7 +78,11 @@ public class MapColorStorage {
             int rx = regionX(chunkX);
             int rz = regionZ(chunkZ);
             long key = regionKey(rx, rz);
-            if (!openFiles.containsKey(key) && !regionFileExists(rx, rz)) return null;
+            if (missingRegions.contains(key)) return null;
+            if (!openFiles.containsKey(key) && !regionFileExists(rx, rz)) {
+                missingRegions.add(key);
+                return null;
+            }
             MapColorRegionFile region = getOrOpen(rx, rz);
             return region.read(localX(chunkX), localZ(chunkZ));
         } catch (IOException e) {

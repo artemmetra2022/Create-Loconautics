@@ -36,7 +36,9 @@ public final class MapTrackOverlay {
         }
     }
 
-    public static List<Edge> collect(ResourceKey<Level> dim) {
+    public static List<Edge> collect(ResourceKey<Level> dim,
+                                     double minBlockX, double minBlockZ,
+                                     double maxBlockX, double maxBlockZ) {
         List<Edge> out = new ArrayList<>();
         if (Create.RAILWAYS.trackNetworks == null) return out;
 
@@ -55,11 +57,25 @@ public final class MapTrackOverlay {
                     int seg = edge.isTurn() ? Math.max(1, edge.getTurn().getSegmentCount()) : 1;
                     double[] xs = new double[seg + 1];
                     double[] zs = new double[seg + 1];
+                    double edgeMinX = Double.POSITIVE_INFINITY;
+                    double edgeMinZ = Double.POSITIVE_INFINITY;
+                    double edgeMaxX = Double.NEGATIVE_INFINITY;
+                    double edgeMaxZ = Double.NEGATIVE_INFINITY;
                     for (int i = 0; i <= seg; i++) {
                         Vec3 p = edge.getPosition(graph, (double) i / seg);
                         xs[i] = p.x;
                         zs[i] = p.z;
+                        edgeMinX = Math.min(edgeMinX, p.x);
+                        edgeMinZ = Math.min(edgeMinZ, p.z);
+                        edgeMaxX = Math.max(edgeMaxX, p.x);
+                        edgeMaxZ = Math.max(edgeMaxZ, p.z);
                     }
+
+                    // Discard railway geometry outside this map's fixed chunk window.
+                    // This keeps render and hit-test work proportional to visible tracks.
+                    if (edgeMaxX < minBlockX || edgeMinX > maxBlockX
+                            || edgeMaxZ < minBlockZ || edgeMinZ > maxBlockZ) continue;
+
                     out.add(new Edge(graph.id, a.getLocation(), b.getLocation(),
                             Math.min(a.getNetId(), b.getNetId()),
                             Math.max(a.getNetId(), b.getNetId()), xs, zs));

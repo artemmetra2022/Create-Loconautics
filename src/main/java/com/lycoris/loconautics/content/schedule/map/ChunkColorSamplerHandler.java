@@ -3,6 +3,8 @@ package com.lycoris.loconautics.content.schedule.map;
 import com.simibubi.create.content.trains.track.ITrackBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
@@ -13,8 +15,10 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class ChunkColorSamplerHandler {
 
@@ -31,12 +35,33 @@ public class ChunkColorSamplerHandler {
         instance = this;
     }
 
+    private record SampleKey(ResourceKey<Level> dimension, int chunkX, int chunkZ) {}
     private record PendingSample(ServerLevel level, ChunkPos pos, boolean force) {}
 
-    private final Queue<PendingSample> pending = new ConcurrentLinkedQueue<>();
+    // Chunk load and block events can enqueue the same position repeatedly.
+    // Keep only one queued sample per dimension/chunk and upgrade it to forced
+    // when a track is changed before the queued sample is processed.
+    private final Queue<SampleKey> pending = new ArrayDeque<>();
+    private final Map<SampleKey, PendingSample> queuedSamples = new HashMap<>();
 
     public void forceResample(ServerLevel level, ChunkPos pos) {
-        pending.add(new PendingSample(level, pos, true));
+        enqueue(level, pos, true);
+    }
+
+    private synchronized void enqueue(ServerLevel level, ChunkPos pos, boolean force) {
+        SampleKey key = new SampleKey(level.dimension(), pos.x, pos.z);
+        PendingSample existing = queuedSamples.get(key);
+        if (existing == null) {
+            pending.add(key);
+            queuedSamples.put(key, new PendingSample(level, pos, force));
+        } else if (force && !existing.force()) {
+            queuedSamples.put(key, new PendingSample(level, pos, true));
+        }
+    }
+
+    private synchronized PendingSample pollPending() {
+        SampleKey key = pending.poll();
+        return key == null ? null : queuedSamples.remove(key);
     }
 
     @SubscribeEvent
@@ -47,7 +72,7 @@ public class ChunkColorSamplerHandler {
         ChunkPos pos = event.getChunk().getPos();
         if (!hasNearbyPlayer(level, pos)) return;
 
-        pending.add(new PendingSample(level, pos, false));
+        enqueue(level, pos, false);
     }
 
     @SubscribeEvent
@@ -60,10 +85,12 @@ public class ChunkColorSamplerHandler {
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
+        // Spread terrain sampling over more ticks to avoid concentrated server
+        // tick spikes when a player enters a newly generated area.
         int processed = 0;
         PendingSample sample;
-        while (processed < 16 && (sample = pending.poll()) != null) {
-            processChunk(sample.level, sample.pos, sample.force);
+        while (processed < 6 && (sample = pollPending()) != null) {
+            processChunk(sample.level(), sample.pos(), sample.force());
             processed++;
         }
     }

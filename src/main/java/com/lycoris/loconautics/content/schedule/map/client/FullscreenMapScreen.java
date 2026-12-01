@@ -7,8 +7,11 @@ import com.lycoris.loconautics.network.packets.dispatcher.DispatcherRequestPacke
 import com.lycoris.loconautics.network.packets.dispatcher.DispatcherSnapshotPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorRequestPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorResponsePacket;
+import com.lycoris.loconautics.foundation.debug.DebugRenderTypes;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix4f;
 import com.simibubi.create.compat.trainmap.TrainMapManager;
 import com.simibubi.create.compat.trainmap.TrainMapRenderer;
 import net.createmod.catnip.platform.CatnipServices;
@@ -22,11 +25,11 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 public class FullscreenMapScreen extends Screen {
@@ -34,12 +37,11 @@ public class FullscreenMapScreen extends Screen {
     private static final int GRID_CHUNKS = 96;
     private static final int REQUEST_CAP = 400;
     private static final int POLL_INTERVAL = 20;
-    private static final int EDGE_INTERVAL = 20;
+    private static final int EDGE_INTERVAL = 100;
+    private static final int REQUEST_RETRY_TICKS = 1200;
     private static final double EDGE_PICK_PX = 6.0;
 
     private static FullscreenMapScreen active;
-
-    private static final Map<Long, byte[]> COLORS = new ConcurrentHashMap<>();
 
     private final Screen parent;
     private final BiConsumer<MapTrackOverlay.Edge, Double> onPick;
@@ -53,8 +55,13 @@ public class FullscreenMapScreen extends Screen {
     private List<DispatcherRouteEntry> dispatcherRoutes = List.of();
     private int dispatcherPollTimer;
 
+    /** Terrain cache belongs to this screen/dimension and is released when the map closes. */
+    private final Map<Long, byte[]> colors = new HashMap<>();
+    /** Last request tick for each missing chunk, preventing repeated in-flight requests. */
+    private final Map<Long, Integer> requestedAt = new HashMap<>();
     private volatile boolean colorsDirty;
     private int pollTimer;
+    private int clientTicks;
 
     private List<MapTrackOverlay.Edge> edges = new ArrayList<>();
     private final Set<Long> selected = new HashSet<>();
@@ -119,11 +126,28 @@ public class FullscreenMapScreen extends Screen {
 
     private void rebuildEdges() {
         Player p = Minecraft.getInstance().player;
-        if (p != null) edges = MapTrackOverlay.collect(p.level().dimension());
+        if (p == null) return;
+
+        // The map displays a fixed 96x96 chunk window. Do not retain distant
+        // railway edges that can never be seen on this screen.
+        int minBlockX = viewOriginX * 16;
+        int minBlockZ = viewOriginZ * 16;
+        int maxBlockX = (viewOriginX + GRID_CHUNKS) * 16;
+        int maxBlockZ = (viewOriginZ + GRID_CHUNKS) * 16;
+        edges = MapTrackOverlay.collect(p.level().dimension(),
+                minBlockX, minBlockZ, maxBlockX, maxBlockZ);
     }
 
     @Override
     public void tick() {
+        clientTicks++;
+
+        // Create's train-map cache is tick-driven. Updating it from render() ran
+        // once per frame (often 60+ times per second) instead of once per game tick.
+        if (Minecraft.getInstance().level != null) {
+            TrainMapManager.tick(Minecraft.getInstance().level.dimension());
+        }
+
         if (dispatcherTerminalPos != null && dispatcherPollTimer++ >= 20) {
             dispatcherPollTimer = 0;
             PacketDistributor.sendToServer(new DispatcherRequestPacket(dispatcherTerminalPos));
@@ -137,9 +161,10 @@ public class FullscreenMapScreen extends Screen {
             rebuildEdges();
         }
         raster.tick();
-        if (colorsDirty) {
+        // Keep the dirty flag until a rebuild actually starts. Responses can
+        // arrive while the previous raster job is still running.
+        if (colorsDirty && raster.rebuildAsync(colors)) {
             colorsDirty = false;
-            raster.rebuildAsync(COLORS);
         }
     }
 
@@ -156,18 +181,29 @@ public class FullscreenMapScreen extends Screen {
     }
 
     private void requestVisibleChunks() {
-        List<long[]> req = new ArrayList<>();
+        List<long[]> req = new ArrayList<>(REQUEST_CAP);
         forVisibleChunks(k -> {
-            if (req.size() < REQUEST_CAP && !COLORS.containsKey(k)) req.add(new long[]{ (int) (k >> 32), (int) k });
+            if (req.size() >= REQUEST_CAP || colors.containsKey(k)) return;
+
+            Integer lastRequested = requestedAt.get(k);
+            if (lastRequested != null && clientTicks - lastRequested < REQUEST_RETRY_TICKS) return;
+
+            req.add(new long[]{ (int) (k >> 32), (int) k });
+            requestedAt.put(k, clientTicks);
         });
         if (!req.isEmpty()) CatnipServices.NETWORK.sendToServer(new MapColorRequestPacket(req));
     }
 
     public static void acceptColors(List<MapColorResponsePacket.Entry> entries) {
+        FullscreenMapScreen screen = active;
+        if (screen == null) return;
+
         for (MapColorResponsePacket.Entry e : entries) {
-            COLORS.put(key(e.chunkX(), e.chunkZ()), e.colors());
+            long chunkKey = key(e.chunkX(), e.chunkZ());
+            screen.colors.put(chunkKey, e.colors());
+            screen.requestedAt.remove(chunkKey);
         }
-        if (active != null) active.colorsDirty = true;
+        if (!entries.isEmpty()) screen.colorsDirty = true;
     }
 
     @Override
@@ -199,7 +235,6 @@ public class FullscreenMapScreen extends Screen {
         renderTracks(graphics, sx, sz, vX, vZ);
         renderNetworkEdges(graphics, sx, sz, vX, vZ);
         renderDispatcherMarkers(graphics, sx, sz, vX, vZ);
-        renderSelectedEdges(graphics, sx, sz, vX, vZ);
         renderPlayerMarker(graphics, sx, sz, vX, vZ);
 
         if (boxing) {
@@ -225,7 +260,6 @@ public class FullscreenMapScreen extends Screen {
 
     private void renderTracks(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
         if (Minecraft.getInstance().level == null) return;
-        TrainMapManager.tick(Minecraft.getInstance().level.dimension());
 
         double scaleX = mapWidth / (16.0 * vX);
         double scaleY = mapHeight / (16.0 * vZ);
@@ -302,54 +336,117 @@ public class FullscreenMapScreen extends Screen {
         graphics.fill(x - half, y - half, x + half + 1, y + half + 1, color);
     }
 
-    /** Draws the actual Create track graph. The terrain raster alone does not contain
-     * railway geometry, so without this overlay the dispatcher map looks empty. */
+    /**
+     * Draws the Create track graph in one buffered pass. The previous renderer
+     * expanded every segment into one GuiGraphics.fill call per screen pixel,
+     * which generated thousands of tiny draw operations on busy rail networks.
+     */
     private void renderNetworkEdges(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
         if (edges.isEmpty()) return;
-        graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
+
+        PoseStack.Pose pose = graphics.pose().last();
+        Matrix4f matrix = pose.pose();
+        VertexConsumer buffer = graphics.bufferSource().getBuffer(DebugRenderTypes.XRAY_LINES);
+
+        // Draw the base network first, then selected edges on top in the same batch.
         for (MapTrackOverlay.Edge edge : edges) {
-            double[] xs = edge.xs(), zs = edge.zs();
-            if (xs.length < 2 || xs.length != zs.length) continue;
-            int previousX = 0;
-            int previousY = 0;
-            for (int i = 0; i < xs.length; i++) {
-                int x = mapX + (int) Math.round((xs[i] / 16.0 - sx) / vX * mapWidth);
-                int y = mapY + (int) Math.round((zs[i] / 16.0 - sz) / vZ * mapHeight);
-                if (i > 0) drawLine(graphics, previousX, previousY, x, y, 0xFF9AA7B2);
-                previousX = x;
-                previousY = y;
+            addPolyline(buffer, matrix, edge, sx, sz, vX, vZ, 0xFF9AA7B2);
+        }
+        if (!selected.isEmpty()) {
+            for (MapTrackOverlay.Edge edge : edges) {
+                if (selected.contains(edge.key())) {
+                    addPolyline(buffer, matrix, edge, sx, sz, vX, vZ, 0xFFFFDD33);
+                }
             }
         }
-        graphics.disableScissor();
+        graphics.bufferSource().endBatch(DebugRenderTypes.XRAY_LINES);
     }
 
-    private void renderSelectedEdges(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
-        if (selected.isEmpty()) return;
-        graphics.enableScissor(mapX, mapY, mapX + mapWidth, mapY + mapHeight);
-        for (MapTrackOverlay.Edge e : edges) {
-            if (!selected.contains(e.key())) continue;
-            double[] xs = e.xs(), zs = e.zs();
-            int prevX = 0, prevY = 0;
-            for (int i = 0; i < xs.length; i++) {
-                int px = mapX + (int) ((xs[i] / 16.0 - sx) / vX * mapWidth);
-                int py = mapY + (int) ((zs[i] / 16.0 - sz) / vZ * mapHeight);
-                if (i > 0) drawLine(graphics, prevX, prevY, px, py, 0xFFFFDD33);
-                prevX = px;
-                prevY = py;
+    private void addPolyline(VertexConsumer buffer, Matrix4f matrix, MapTrackOverlay.Edge edge,
+                             double sx, double sz, double vX, double vZ, int color) {
+        double[] xs = edge.xs();
+        double[] zs = edge.zs();
+        if (xs.length < 2 || xs.length != zs.length) return;
+
+        double previousX = mapX + (xs[0] / 16.0 - sx) / vX * mapWidth;
+        double previousY = mapY + (zs[0] / 16.0 - sz) / vZ * mapHeight;
+        for (int i = 1; i < xs.length; i++) {
+            double x = mapX + (xs[i] / 16.0 - sx) / vX * mapWidth;
+            double y = mapY + (zs[i] / 16.0 - sz) / vZ * mapHeight;
+            addClippedLine(buffer, matrix, previousX, previousY, x, y, color);
+            previousX = x;
+            previousY = y;
+        }
+    }
+
+    /** Clips a segment to the map viewport, then emits a thin quad into the shared buffer. */
+    private void addClippedLine(VertexConsumer buffer, Matrix4f matrix,
+                                double x0, double y0, double x1, double y1, int color) {
+        final int left = 1, right = 2, top = 4, bottom = 8;
+        int code0 = outCode(x0, y0, left, right, top, bottom);
+        int code1 = outCode(x1, y1, left, right, top, bottom);
+
+        while (true) {
+            if ((code0 | code1) == 0) break;
+            if ((code0 & code1) != 0) return;
+
+            int codeOut = code0 != 0 ? code0 : code1;
+            double x, y;
+            if ((codeOut & top) != 0) {
+                if (y1 == y0) return;
+                x = x0 + (x1 - x0) * (mapY - y0) / (y1 - y0);
+                y = mapY;
+            } else if ((codeOut & bottom) != 0) {
+                if (y1 == y0) return;
+                x = x0 + (x1 - x0) * (mapY + mapHeight - y0) / (y1 - y0);
+                y = mapY + mapHeight;
+            } else if ((codeOut & right) != 0) {
+                if (x1 == x0) return;
+                y = y0 + (y1 - y0) * (mapX + mapWidth - x0) / (x1 - x0);
+                x = mapX + mapWidth;
+            } else {
+                if (x1 == x0) return;
+                y = y0 + (y1 - y0) * (mapX - x0) / (x1 - x0);
+                x = mapX;
+            }
+
+            if (codeOut == code0) {
+                x0 = x;
+                y0 = y;
+                code0 = outCode(x0, y0, left, right, top, bottom);
+            } else {
+                x1 = x;
+                y1 = y;
+                code1 = outCode(x1, y1, left, right, top, bottom);
             }
         }
-        graphics.disableScissor();
+
+        double dx = x1 - x0;
+        double dy = y1 - y0;
+        double length = Math.sqrt(dx * dx + dy * dy);
+        if (length < 0.001) return;
+
+        // A 1.3 px quad is predictable across GPUs, unlike GL line-width state.
+        double ox = -dy / length * 0.65;
+        double oy = dx / length * 0.65;
+        float red = ((color >> 16) & 0xFF) / 255.0f;
+        float green = ((color >> 8) & 0xFF) / 255.0f;
+        float blue = (color & 0xFF) / 255.0f;
+        float alpha = ((color >>> 24) & 0xFF) / 255.0f;
+
+        buffer.addVertex(matrix, (float) (x0 + ox), (float) (y0 + oy), 0).setColor(red, green, blue, alpha);
+        buffer.addVertex(matrix, (float) (x1 + ox), (float) (y1 + oy), 0).setColor(red, green, blue, alpha);
+        buffer.addVertex(matrix, (float) (x1 - ox), (float) (y1 - oy), 0).setColor(red, green, blue, alpha);
+        buffer.addVertex(matrix, (float) (x0 - ox), (float) (y0 - oy), 0).setColor(red, green, blue, alpha);
     }
 
-    private static void drawLine(GuiGraphics graphics, int x0, int y0, int x1, int y1, int color) {
-        int dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
-        int steps = Math.max(dx, dy);
-        if (steps == 0) { graphics.fill(x0, y0, x0 + 1, y0 + 1, color); return; }
-        for (int i = 0; i <= steps; i++) {
-            int x = x0 + (x1 - x0) * i / steps;
-            int y = y0 + (y1 - y0) * i / steps;
-            graphics.fill(x, y, x + 1, y + 1, color);
-        }
+    private int outCode(double x, double y, int left, int right, int top, int bottom) {
+        int code = 0;
+        if (x < mapX) code |= left;
+        else if (x > mapX + mapWidth) code |= right;
+        if (y < mapY) code |= top;
+        else if (y > mapY + mapHeight) code |= bottom;
+        return code;
     }
 
     private void renderPlayerMarker(GuiGraphics graphics, double sx, double sz, double vX, double vZ) {
@@ -531,6 +628,8 @@ public class FullscreenMapScreen extends Screen {
     public void removed() {
         camera.saveState();
         raster.free();
+        requestedAt.clear();
+        colors.clear();
         if (active == this) active = null;
     }
 
