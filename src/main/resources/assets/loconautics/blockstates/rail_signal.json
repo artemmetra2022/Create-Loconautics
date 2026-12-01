@@ -3,7 +3,8 @@
     {
       "when": {
         "aspect": "red",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_red"
@@ -12,7 +13,52 @@
     {
       "when": {
         "aspect": "red",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_north"
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_east"
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_south"
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_west"
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_red",
@@ -22,7 +68,56 @@
     {
       "when": {
         "aspect": "red",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_red",
@@ -32,7 +127,56 @@
     {
       "when": {
         "aspect": "red",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_red",
@@ -41,8 +185,57 @@
     },
     {
       "when": {
+        "aspect": "red",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "red",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_red_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "aspect": "yellow",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow"
@@ -51,7 +244,52 @@
     {
       "when": {
         "aspect": "yellow",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_north"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_east"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_south"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_west"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow",
@@ -61,7 +299,56 @@
     {
       "when": {
         "aspect": "yellow",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow",
@@ -71,7 +358,56 @@
     {
       "when": {
         "aspect": "yellow",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow",
@@ -80,8 +416,57 @@
     },
     {
       "when": {
+        "aspect": "yellow",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "aspect": "yellow_green",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow_green"
@@ -90,7 +475,52 @@
     {
       "when": {
         "aspect": "yellow_green",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_north"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_east"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_south"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_west"
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow_green",
@@ -100,7 +530,56 @@
     {
       "when": {
         "aspect": "yellow_green",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow_green",
@@ -110,7 +589,56 @@
     {
       "when": {
         "aspect": "yellow_green",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_yellow_green",
@@ -119,8 +647,57 @@
     },
     {
       "when": {
+        "aspect": "yellow_green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "yellow_green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_yellow_green_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "aspect": "green",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_green"
@@ -129,7 +706,52 @@
     {
       "when": {
         "aspect": "green",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_north"
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_east"
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_south"
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_west"
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_green",
@@ -139,7 +761,56 @@
     {
       "when": {
         "aspect": "green",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_green",
@@ -149,7 +820,56 @@
     {
       "when": {
         "aspect": "green",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_green",
@@ -158,9 +878,58 @@
     },
     {
       "when": {
+        "aspect": "green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "aspect": "green",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_green_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "1",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_on"
@@ -170,7 +939,56 @@
       "when": {
         "route": "1",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_on",
@@ -181,7 +999,60 @@
       "when": {
         "route": "1",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_on",
@@ -192,7 +1063,60 @@
       "when": {
         "route": "1",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_on",
@@ -202,8 +1126,61 @@
     {
       "when": {
         "route": "1",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_off"
@@ -213,7 +1190,56 @@
       "when": {
         "route": "1",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_off",
@@ -224,7 +1250,60 @@
       "when": {
         "route": "1",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_off",
@@ -235,7 +1314,60 @@
       "when": {
         "route": "1",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_1_off",
@@ -244,9 +1376,62 @@
     },
     {
       "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "1",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_1_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "2",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_on"
@@ -256,7 +1441,56 @@
       "when": {
         "route": "2",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_on",
@@ -267,7 +1501,60 @@
       "when": {
         "route": "2",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_on",
@@ -278,7 +1565,60 @@
       "when": {
         "route": "2",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_on",
@@ -288,8 +1628,61 @@
     {
       "when": {
         "route": "2",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_off"
@@ -299,7 +1692,56 @@
       "when": {
         "route": "2",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_off",
@@ -310,7 +1752,60 @@
       "when": {
         "route": "2",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_off",
@@ -321,7 +1816,60 @@
       "when": {
         "route": "2",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_2_off",
@@ -330,9 +1878,62 @@
     },
     {
       "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "2",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_2_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "3",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_on"
@@ -342,7 +1943,56 @@
       "when": {
         "route": "3",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_on",
@@ -353,7 +2003,60 @@
       "when": {
         "route": "3",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_on",
@@ -364,7 +2067,60 @@
       "when": {
         "route": "3",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_on",
@@ -374,8 +2130,61 @@
     {
       "when": {
         "route": "3",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_off"
@@ -385,7 +2194,56 @@
       "when": {
         "route": "3",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_off",
@@ -396,7 +2254,60 @@
       "when": {
         "route": "3",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_off",
@@ -407,7 +2318,60 @@
       "when": {
         "route": "3",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_3_off",
@@ -416,9 +2380,62 @@
     },
     {
       "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "3",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_3_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "4",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_on"
@@ -428,7 +2445,56 @@
       "when": {
         "route": "4",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_on",
@@ -439,7 +2505,60 @@
       "when": {
         "route": "4",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_on",
@@ -450,7 +2569,60 @@
       "when": {
         "route": "4",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_on",
@@ -460,8 +2632,61 @@
     {
       "when": {
         "route": "4",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_off"
@@ -471,7 +2696,56 @@
       "when": {
         "route": "4",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_off",
@@ -482,7 +2756,60 @@
       "when": {
         "route": "4",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_off",
@@ -493,7 +2820,60 @@
       "when": {
         "route": "4",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_4_off",
@@ -502,9 +2882,62 @@
     },
     {
       "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "4",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_4_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "5",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_on"
@@ -514,7 +2947,56 @@
       "when": {
         "route": "5",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_on",
@@ -525,7 +3007,60 @@
       "when": {
         "route": "5",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_on",
@@ -536,7 +3071,60 @@
       "when": {
         "route": "5",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_on",
@@ -546,8 +3134,61 @@
     {
       "when": {
         "route": "5",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_off"
@@ -557,7 +3198,56 @@
       "when": {
         "route": "5",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_off",
@@ -568,7 +3258,60 @@
       "when": {
         "route": "5",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_off",
@@ -579,7 +3322,60 @@
       "when": {
         "route": "5",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_5_off",
@@ -588,9 +3384,62 @@
     },
     {
       "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "5",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_5_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "6",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_on"
@@ -600,7 +3449,56 @@
       "when": {
         "route": "6",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_on",
@@ -611,7 +3509,60 @@
       "when": {
         "route": "6",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_on",
@@ -622,7 +3573,60 @@
       "when": {
         "route": "6",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_on",
@@ -632,8 +3636,61 @@
     {
       "when": {
         "route": "6",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_off"
@@ -643,7 +3700,56 @@
       "when": {
         "route": "6",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_off",
@@ -654,7 +3760,60 @@
       "when": {
         "route": "6",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_off",
@@ -665,7 +3824,60 @@
       "when": {
         "route": "6",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_6_off",
@@ -674,9 +3886,62 @@
     },
     {
       "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "6",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_6_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "7",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_on"
@@ -686,7 +3951,56 @@
       "when": {
         "route": "7",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_on",
@@ -697,7 +4011,60 @@
       "when": {
         "route": "7",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_on",
@@ -708,7 +4075,60 @@
       "when": {
         "route": "7",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_on",
@@ -718,8 +4138,61 @@
     {
       "when": {
         "route": "7",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_off"
@@ -729,7 +4202,56 @@
       "when": {
         "route": "7",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_off",
@@ -740,7 +4262,60 @@
       "when": {
         "route": "7",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_off",
@@ -751,7 +4326,60 @@
       "when": {
         "route": "7",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_7_off",
@@ -760,9 +4388,62 @@
     },
     {
       "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "7",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_7_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "8",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_on"
@@ -772,7 +4453,56 @@
       "when": {
         "route": "8",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_on",
@@ -783,7 +4513,60 @@
       "when": {
         "route": "8",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_on",
@@ -794,7 +4577,60 @@
       "when": {
         "route": "8",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_on",
@@ -804,8 +4640,61 @@
     {
       "when": {
         "route": "8",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_off"
@@ -815,7 +4704,56 @@
       "when": {
         "route": "8",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_off",
@@ -826,7 +4764,60 @@
       "when": {
         "route": "8",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_off",
@@ -837,7 +4828,60 @@
       "when": {
         "route": "8",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_8_off",
@@ -846,9 +4890,62 @@
     },
     {
       "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "8",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_8_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "9",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_on"
@@ -858,7 +4955,56 @@
       "when": {
         "route": "9",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_on",
@@ -869,7 +5015,60 @@
       "when": {
         "route": "9",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_on",
@@ -880,7 +5079,60 @@
       "when": {
         "route": "9",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_on",
@@ -890,8 +5142,61 @@
     {
       "when": {
         "route": "9",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_off"
@@ -901,7 +5206,56 @@
       "when": {
         "route": "9",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_off",
@@ -912,7 +5266,60 @@
       "when": {
         "route": "9",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_off",
@@ -923,7 +5330,60 @@
       "when": {
         "route": "9",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_left_off",
@@ -932,9 +5392,62 @@
     },
     {
       "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "9",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_left_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "10",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_on"
@@ -944,7 +5457,56 @@
       "when": {
         "route": "10",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_on",
@@ -955,7 +5517,60 @@
       "when": {
         "route": "10",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_on",
@@ -966,7 +5581,60 @@
       "when": {
         "route": "10",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_on",
@@ -976,8 +5644,61 @@
     {
       "when": {
         "route": "10",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_off"
@@ -987,7 +5708,56 @@
       "when": {
         "route": "10",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_off",
@@ -998,7 +5768,60 @@
       "when": {
         "route": "10",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_off",
@@ -1009,7 +5832,60 @@
       "when": {
         "route": "10",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_right_off",
@@ -1018,9 +5894,62 @@
     },
     {
       "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "10",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_right_off_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "route": "11",
         "route_lit": "true",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_on"
@@ -1030,7 +5959,56 @@
       "when": {
         "route": "11",
         "route_lit": "true",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_north"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_east"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_south"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_west"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_on",
@@ -1041,7 +6019,60 @@
       "when": {
         "route": "11",
         "route_lit": "true",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_on",
@@ -1052,7 +6083,60 @@
       "when": {
         "route": "11",
         "route_lit": "true",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_on",
@@ -1062,8 +6146,61 @@
     {
       "when": {
         "route": "11",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "true",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_on_north",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
         "route_lit": "false",
-        "facing": "north"
+        "facing": "north",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_off"
@@ -1073,7 +6210,56 @@
       "when": {
         "route": "11",
         "route_lit": "false",
-        "facing": "east"
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_north"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_east"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_south"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "north",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_west"
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_off",
@@ -1084,7 +6270,60 @@
       "when": {
         "route": "11",
         "route_lit": "false",
-        "facing": "south"
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_north",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "east",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_south",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_off",
@@ -1095,10 +6334,115 @@
       "when": {
         "route": "11",
         "route_lit": "false",
-        "facing": "west"
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_south",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_north",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "south",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "false"
       },
       "apply": {
         "model": "loconautics:block/rail_signal_route_ahead_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "north"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "east"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_south",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "south"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "11",
+        "route_lit": "false",
+        "facing": "west",
+        "mounted": "true",
+        "mount_side": "west"
+      },
+      "apply": {
+        "model": "loconautics:block/mounted/rail_signal_route_ahead_off_north",
         "y": 270
       }
     }

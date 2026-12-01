@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.railsignal;
 
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
+import com.lycoris.loconautics.content.overhead.CatenaryMastBlock;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import com.mojang.serialization.MapCodec;
@@ -49,6 +51,11 @@ public class RailwaySignalBlock extends SignalBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Aspect> ASPECT = EnumProperty.create("aspect", Aspect.class);
+    /** True when the standard signal head is visually attached to a nearby catenary mast. */
+    public static final BooleanProperty MOUNTED = BooleanProperty.create("mounted");
+    /** Direction from the signal block toward the supporting mast (horizontal only). */
+    public static final EnumProperty<Direction> MOUNT_SIDE = EnumProperty.create("mount_side", Direction.class,
+            Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
 
     /**
      * Route indicator clamped to the mast: 0 = none, 1..11 = symbol index + 1 (digits 1-8, left,
@@ -102,7 +109,9 @@ public class RailwaySignalBlock extends SignalBlock {
                 .setValue(FACING, Direction.NORTH)
                 .setValue(ASPECT, Aspect.RED)
                 .setValue(ROUTE, 0)
-                .setValue(ROUTE_LIT, false));
+                .setValue(ROUTE_LIT, false)
+                .setValue(MOUNTED, false)
+                .setValue(MOUNT_SIDE, Direction.NORTH));
     }
 
     @Override
@@ -112,13 +121,27 @@ public class RailwaySignalBlock extends SignalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(FACING, ASPECT, ROUTE, ROUTE_LIT));
+        super.createBlockStateDefinition(builder.add(FACING, ASPECT, ROUTE, ROUTE_LIT, MOUNTED, MOUNT_SIDE));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
-        return state == null ? null : state.setValue(FACING, context.getHorizontalDirection().getOpposite());
+        if (state == null) {
+            return null;
+        }
+        state = state.setValue(FACING, context.getHorizontalDirection().getOpposite());
+        // Click a catenary mast to place this signal in the adjacent block, visually shifted
+        // toward the mast. Only the standard signal is mounted in this first implementation.
+        BlockState clicked = context.getLevel().getBlockState(context.getClickedPos());
+        if (getClass() == RailwaySignalBlock.class && clicked.getBlock() instanceof CatenaryMastBlock) {
+            Direction side = context.getClickedFace().getOpposite();
+            if (!side.getAxis().isHorizontal()) {
+                side = context.getHorizontalDirection();
+            }
+            state = state.setValue(MOUNTED, true).setValue(MOUNT_SIDE, side);
+        }
+        return state;
     }
 
     @Override
@@ -133,6 +156,10 @@ public class RailwaySignalBlock extends SignalBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(MOUNTED)) {
+            // Mounted heads are visually shifted into the mast block; no collision is needed.
+            return Shapes.empty();
+        }
         int index = state.getValue(FACING).get2DDataValue();
         return state.getValue(ROUTE) > 0 ? SHAPES_ROUTE[index] : SHAPES[index];
     }

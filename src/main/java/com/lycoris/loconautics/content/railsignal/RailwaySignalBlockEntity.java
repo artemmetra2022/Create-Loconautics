@@ -5,6 +5,8 @@ import com.lycoris.loconautics.content.trackswitch.TrackSwitchBlockEntity;
 import com.lycoris.loconautics.trainphysics.signal.TrainSignals;
 import com.simibubi.create.content.trains.signal.SignalBlockEntity;
 import com.simibubi.create.content.trains.signal.SignalBoundary;
+import com.simibubi.create.content.trains.signal.SignalBlock.SignalType;
+import com.simibubi.create.content.trains.graph.TrackNode;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,6 +108,52 @@ public class RailwaySignalBlockEntity extends SignalBlockEntity {
                 edgePoint.getTargetDirection(), edgePoint.getTargetBezier(), getSignal());
     }
 
+    /** Automatically selects Create's Cross Signal mode at switch approaches. */
+    private void updateAutomaticCrossMode(Level level) {
+        if (!LoconauticsConfig.AUTO_CROSS_SIGNALS.get() || edgePoint == null) {
+            return;
+        }
+        SignalBoundary boundary = getSignal();
+        if (boundary == null) {
+            return;
+        }
+        BlockPos railPos = edgePoint.hasValidTrack() ? edgePoint.getGlobalPosition() : worldPosition;
+        if (!hasNearbySwitch(level, railPos) && !hasNearbySwitch(level, worldPosition)) {
+            return;
+        }
+        boolean primary = boundary.blockEntities.getFirst().containsKey(worldPosition);
+        if (boundary.types.get(primary) == SignalType.CROSS_SIGNAL) {
+            return;
+        }
+        var location = edgePoint.determineGraphLocation();
+        if (location == null || location.graph == null || location.edge == null) {
+            return;
+        }
+        TrackNode first = location.graph.locateNode(location.edge.getFirst());
+        TrackNode second = location.graph.locateNode(location.edge.getSecond());
+        if (first == null || second == null) {
+            return;
+        }
+        TrackNode signalSide = boundary.isPrimary(first) == primary ? first : second;
+        boundary.types.set(primary, SignalType.CROSS_SIGNAL);
+        boundary.queueUpdate(signalSide);
+    }
+
+    private static boolean hasNearbySwitch(Level level, BlockPos center) {
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos candidate = center.offset(dx, dy, dz);
+                    if (level.isLoaded(candidate)
+                            && level.getBlockEntity(candidate) instanceof TrackSwitchBlockEntity) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -115,6 +163,7 @@ public class RailwaySignalBlockEntity extends SignalBlockEntity {
             return;
         }
 
+        updateAutomaticCrossMode(level);
         SignalState signalState = isSectionBlockedBySableTraffic() ? SignalState.RED : getState();
 
         RailwaySignalBlock.Aspect aspect = switch (signalState) {

@@ -14,6 +14,7 @@ public final class LoconauticsConfig {
     public static ModConfigSpec.BooleanValue ENABLE_SABLE_TRAINS;
     public static ModConfigSpec.BooleanValue ENABLE_CREATE_TRAINS;
     public static ModConfigSpec.BooleanValue FOUR_ASPECT_SIGNALS;
+    public static ModConfigSpec.BooleanValue AUTO_CROSS_SIGNALS;
     public static ModConfigSpec.DoubleValue BEARING_AXLE_MAX_SPEED;
     public static ModConfigSpec.DoubleValue TRAIN_MAX_SPEED;
     public static ModConfigSpec.BooleanValue GEARING_ENABLED;
@@ -149,6 +150,12 @@ public final class LoconauticsConfig {
                         "Off, the signals show only the three Create aspects.")
                 .translation(TRANSLATION_PREFIX + "foundation.fourAspectSignals")
                 .define("fourAspectSignals", true);
+
+        AUTO_CROSS_SIGNALS = BUILDER
+                .comment("Automatically changes Loconautics railway signals next to track switches to Cross Signal mode.",
+                        "For branch-aware operation, place exit signals on each branch to define separate block sections.")
+                .translation(TRANSLATION_PREFIX + "foundation.autoCrossSignals")
+                .define("autoCrossSignals", true);
 
         BUILDER.pop();
 

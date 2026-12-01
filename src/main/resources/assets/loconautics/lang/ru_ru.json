@@ -493,6 +493,8 @@
   "loconautics.configuration.train.gearing.capAtCreateTopSpeed.tooltip": "Не позволяет превысить предельную скорость поездов Create. Повышенная передача лишь помогает достичь её при меньших оборотах.",
   "loconautics.configuration.foundation.enableCreateTrains": "Включить поезда Create",
   "loconautics.configuration.foundation.enableSableTrains": "Включить поезда Sable",
+  "loconautics.configuration.foundation.autoCrossSignals": "Автоматический режим перекрёстного сигнала",
+  "loconautics.configuration.foundation.autoCrossSignals.tooltip": "Автоматически переключает светофоры Loconautics рядом со стрелками в режим Cross Signal. Устанавливайте выходные сигналы на ветках, чтобы разделить блок-участки.",
   "loconautics.configuration.foundation.fourAspectSignals": "Четырёхзначная автоблокировка",
   "loconautics.configuration.train.trainMaxSpeed": "Максимальная скорость поезда (м/с)",
   "loconautics.configuration.train.trainMaxSpeed.tooltip": "Общий предел скорости для всех поездов, даже на повышенной передаче. -1 — только физический предел в 200 м/с.",

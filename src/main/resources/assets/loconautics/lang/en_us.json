@@ -489,6 +489,8 @@
   "loconautics.configuration.train.gearing.capAtCreateTopSpeed.tooltip": "Keeps every gear under Create's train top speed. Gears then only reach it at a lower RPM.",
   "loconautics.configuration.foundation.enableCreateTrains": "Enable Create Trains",
   "loconautics.configuration.foundation.enableSableTrains": "Enable Sable Trains",
+  "loconautics.configuration.foundation.autoCrossSignals": "Automatic Cross Signals",
+  "loconautics.configuration.foundation.autoCrossSignals.tooltip": "Automatically changes Loconautics signals near switches to Cross Signal mode. Place exit signals on branches to split block sections.",
   "loconautics.configuration.foundation.fourAspectSignals": "Four-aspect Signals",
   "loconautics.configuration.train.trainMaxSpeed": "Train Max Speed (m/s)",
   "loconautics.configuration.train.trainMaxSpeed.tooltip": "Hard ceiling on any train's speed, overdrive included. -1 = only the physics safety ceiling of 200.",
