@@ -77,6 +77,8 @@ public class FullscreenMapScreen extends Screen {
     private boolean showDispatcherSections = true;
     private boolean showDispatcherRoutes = true;
     private UUID followedTrain;
+    /** Train selected for the details panel; selection is independent from camera-follow. */
+    private UUID selectedTrain;
 
     private boolean panning, panMoved;
     private int panButton = -1;
@@ -249,6 +251,7 @@ public class FullscreenMapScreen extends Screen {
         renderNetworkEdges(graphics, sx, sz, vX, vZ);
         renderDispatcherMarkers(graphics, sx, sz, vX, vZ);
         renderMapControls(graphics);
+        renderSelectedTrainPanel(graphics);
         renderPlayerMarker(graphics, sx, sz, vX, vZ);
 
         if (boxing) {
@@ -323,14 +326,17 @@ public class FullscreenMapScreen extends Screen {
 
         if (showDispatcherTrains) for (DispatcherTrainEntry train : dispatcherTrains) {
             if (!dimension.equals(train.dimension())) continue;
+            // Train markers use a distinctive blue-violet diamond with a bright
+            // border, avoiding confusion with the green signal/route indicators.
             int color = switch (train.state()) {
                 case DispatcherTrainEntry.DERAILED -> 0xFFFF4545;
                 case DispatcherTrainEntry.WAITING -> 0xFFFFC15E;
-                case DispatcherTrainEntry.DISPATCH_HELD -> 0xFF69C7E4;
-                case DispatcherTrainEntry.MOVING -> 0xFF75D59B;
+                case DispatcherTrainEntry.DISPATCH_HELD -> 0xFF4DC7FF;
+                case DispatcherTrainEntry.MOVING -> 0xFF8C72FF;
                 default -> 0xFFEAF2F6;
             };
-            drawDispatcherMarker(graphics, train.x(), train.z(), sx, sz, vX, vZ, color, 5);
+            drawTrainMarker(graphics, train, sx, sz, vX, vZ, color,
+                    train.id().equals(selectedTrain));
         }
 
         graphics.disableScissor();
@@ -384,10 +390,92 @@ public class FullscreenMapScreen extends Screen {
             if (distSq < closestSq) { closestSq = distSq; closest = train; }
         }
         if (closest == null) return false;
+        selectedTrain = closest.id();
         if (closest.id().equals(followedTrain)) followedTrain = null;
         else followedTrain = closest.id();
         if (followedTrain != null) camera.setTargetCenter(closest.x() / 16.0, closest.z() / 16.0);
         return true;
+    }
+
+    private void renderSelectedTrainPanel(GuiGraphics graphics) {
+        DispatcherTrainEntry train = findSelectedTrain();
+        if (train == null || dispatcherTerminalPos == null) return;
+
+        int panelWidth = Math.min(196, Math.max(150, mapWidth - 24));
+        int x = mapX + mapWidth - panelWidth - 12;
+        int y = mapY + 56;
+        int panelHeight = 112;
+        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xE5101822);
+        graphics.renderOutline(x, y, panelWidth, panelHeight, 0xFF7568E8);
+        graphics.fill(x + 1, y + 1, x + panelWidth - 1, y + 4, 0xFF8C72FF);
+
+        String name = train.name() == null || train.name().isBlank() ? "Train" : train.name();
+        String type = train.type() == null || train.type().isBlank() ? "Unknown type" : train.type();
+        graphics.drawString(font, trimText(name, panelWidth - 14), x + 7, y + 9, 0xFFF4F6FF, false);
+        graphics.drawString(font, trimText(type, panelWidth - 14), x + 7, y + 22, 0xFFB7C2D3, false);
+        graphics.drawString(font, "State: " + trainStateName(train.state()), x + 7, y + 38, stateColor(train.state()), false);
+        graphics.drawString(font, String.format(java.util.Locale.ROOT, "Speed: %.1f", train.speed()), x + 7, y + 51, 0xFFEAF2F6, false);
+        graphics.drawString(font, "Sections: " + train.occupiedSections() + " occupied / " + train.reservedSections() + " reserved", x + 7, y + 64, 0xFFD0D7DE, false);
+        graphics.drawString(font, "Pos: " + train.x() + ", " + train.y() + ", " + train.z(), x + 7, y + 77, 0xFFD0D7DE, false);
+        graphics.drawString(font, followedTrain != null && followedTrain.equals(train.id()) ? "Camera: Following" : "Camera: Free", x + 7, y + 90, 0xFFB9A8FF, false);
+    }
+
+
+    private DispatcherTrainEntry findSelectedTrain() {
+        if (selectedTrain == null) return null;
+        for (DispatcherTrainEntry train : dispatcherTrains) if (selectedTrain.equals(train.id())) return train;
+        selectedTrain = null;
+        return null;
+    }
+
+
+    private static String trainStateName(int state) {
+        return switch (state) {
+            case DispatcherTrainEntry.MOVING -> "Moving";
+            case DispatcherTrainEntry.WAITING -> "Waiting";
+            case DispatcherTrainEntry.DERAILED -> "Derailed";
+            case DispatcherTrainEntry.DISPATCH_HELD -> "Dispatch held";
+            default -> "Stopped";
+        };
+    }
+
+
+    private static int stateColor(int state) {
+        return switch (state) {
+            case DispatcherTrainEntry.DERAILED -> 0xFFFF6969;
+            case DispatcherTrainEntry.WAITING -> 0xFFFFC15E;
+            case DispatcherTrainEntry.DISPATCH_HELD -> 0xFF4DC7FF;
+            case DispatcherTrainEntry.MOVING -> 0xFF8C72FF;
+            default -> 0xFFEAF2F6;
+        };
+    }
+
+
+    private String trimText(String value, int maxWidth) {
+        if (font.width(value) <= maxWidth) return value;
+        String ellipsis = "...";
+        int end = value.length();
+        while (end > 1 && font.width(value.substring(0, end) + ellipsis) > maxWidth) end--;
+        return value.substring(0, end) + ellipsis;
+    }
+
+
+    private void drawTrainMarker(GuiGraphics graphics, DispatcherTrainEntry train,
+                                double sx, double sz, double vX, double vZ, int color, boolean selected) {
+        double px = mapX + (train.x() / 16.0 - sx) / vX * mapWidth;
+        double py = mapY + (train.z() / 16.0 - sz) / vZ * mapHeight;
+        if (px < mapX || px >= mapX + mapWidth || py < mapY || py >= mapY + mapHeight) return;
+        int x = (int) Math.round(px), y = (int) Math.round(py);
+        int radius = selected ? 7 : 5;
+        // Black backing, diamond silhouette, and a contrasting center create a
+        // marker shape that is visually distinct from square signal markers.
+        graphics.fill(x - radius - 2, y - radius - 2, x + radius + 3, y + radius + 3, 0xFF10151B);
+        for (int dy = -radius; dy <= radius; dy++) {
+            int span = radius - Math.abs(dy);
+            graphics.fill(x - span, y + dy, x + span + 1, y + dy + 1, color);
+        }
+        graphics.fill(x - 2, y - 2, x + 3, y + 3, selected ? 0xFFFFFFFF : 0xFF252A38);
+        if (selected) graphics.renderOutline(x - radius - 2, y - radius - 2, radius * 2 + 5, radius * 2 + 5, 0xFFBDAEFF);
     }
 
 
@@ -395,7 +483,7 @@ public class FullscreenMapScreen extends Screen {
         if (dispatcherTerminalPos == null) return false;
         int y = mapY + 32;
         if (mouseY < y - 2 || mouseY >= y + 17) return false;
-        if (mouseX >= mapX + 8 && mouseX < mapX + 84) { showDispatcherTrains = !showDispatcherTrains; if (!showDispatcherTrains) followedTrain = null; return true; }
+        if (mouseX >= mapX + 8 && mouseX < mapX + 84) { showDispatcherTrains = !showDispatcherTrains; if (!showDispatcherTrains) { followedTrain = null; selectedTrain = null; } return true; }
         if (mouseX >= mapX + 88 && mouseX < mapX + 164) { showDispatcherSections = !showDispatcherSections; return true; }
         if (mouseX >= mapX + 168 && mouseX < mapX + 254) { showDispatcherRoutes = !showDispatcherRoutes; return true; }
         return false;
