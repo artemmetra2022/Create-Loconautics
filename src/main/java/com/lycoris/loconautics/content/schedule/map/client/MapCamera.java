@@ -74,6 +74,14 @@ public class MapCamera {
         }
     }
 
+    /** Smoothly recenter the camera without snapping while following a moving train. */
+    public void setTargetCenter(double x, double z) {
+        this.targetCamX = x;
+        this.targetCamZ = z;
+        clampCamera();
+    }
+
+
     public void setImmediate(double x, double z) {
         this.camX = x;
         this.camZ = z;
