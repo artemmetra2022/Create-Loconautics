@@ -23,10 +23,12 @@ import de.mrjulsen.wires.debug.WireDebugRenderer;
 import de.mrjulsen.wires.graph.WireGraphClient;
 import de.mrjulsen.wires.graph.WireGraphManager;
 import de.mrjulsen.wires.graph.NewWireCollision.WireBlockCollision;
+import com.lycoris.loconautics.trainphysics.fx.ParticleWorldLock;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
@@ -86,6 +88,9 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
     private boolean expanded = false;
     private boolean wireContact = false;
     private boolean stateChanged = false;
+    // Client-only visual effect throttle. Sparks are emitted only while the collector
+    // is raised and the wire collision check reports actual contact.
+    private int contactSparkTicks = 0;
 
     // properties
     private boolean expandable = false;
@@ -236,6 +241,9 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
                 updateExpandedState(isExpandable(), isExpandable() ? DELTA_HEIGHT : 0, false);
             }
         }
+        if (level != null && level.isClientSide) {
+            tickContactSparks();
+        }
         commonTick();
     }
 
@@ -273,7 +281,11 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
     }
 
     public void contraptionTick() {
-        // As contraption
+        // As a moving Create contraption, movement behaviour updates the wire-contact
+        // geometry client-side; emit the sparks from that same client tick.
+        if (level != null && level.isClientSide) {
+            tickContactSparks();
+        }
         commonTick();
     }
 
@@ -298,12 +310,86 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         this.catenaryWireHeight = calculateWireContact(level, currPos, upVec, rightVec);
         this.setExpanded(this.expandable && this.catenaryWireHeight >= 0);
         this.catenaryWireHeight = this.catenaryWireHeight < 0 ? 0 : this.catenaryWireHeight;
-        this.wireContact = false; // Create contraption contact is client-rendered; Sable server contact is authoritative.
+        this.wireContact = this.expandable && this.catenaryWireHeight >= 0; // Client collision result drives contraption sparks.
         if (this.expanded) {            
             animationTransition.chase(this.catenaryWireHeight, 1, Chaser.LINEAR);
         }
     }
     
+    /** Emits a restrained electrical arc at the pantograph/wire contact point. */
+    private void tickContactSparks() {
+        if (!expanded || !wireContact || level == null || !level.isClientSide) {
+            contactSparkTicks = 0;
+            return;
+        }
+        if (++contactSparkTicks < 2) {
+            return;
+        }
+        contactSparkTicks = 0;
+        Vec3 contact = getSparkContactPosition();
+        if (contact == null) {
+            return;
+        }
+
+        // Small, short-lived electric particles form a flickering arc rather than
+        // a constant stream of large particles. The effect is client-only.
+        double arcAxisX = level.random.nextBoolean() ? 1.0D : -1.0D;
+        double arcAxisZ = level.random.nextDouble() - 0.5D;
+        double arcAxisLength = Math.sqrt(arcAxisX * arcAxisX + arcAxisZ * arcAxisZ);
+        arcAxisX /= arcAxisLength;
+        arcAxisZ /= arcAxisLength;
+        for (int i = 0; i < 6; i++) {
+            double t = i / 5.0D;
+            double arcAlong = (t - 0.5D) * 0.16D;
+            double arcLift = Math.sin(t * Math.PI) * 0.075D;
+            double jitter = (level.random.nextDouble() - 0.5D) * 0.025D;
+            double offsetX = arcAxisX * arcAlong + (level.random.nextDouble() - 0.5D) * 0.018D;
+            double offsetY = arcLift + jitter;
+            double offsetZ = arcAxisZ * arcAlong + (level.random.nextDouble() - 0.5D) * 0.018D;
+            double velocityX = arcAxisX * (level.random.nextDouble() - 0.5D) * 0.08D;
+            double velocityY = 0.015D + level.random.nextDouble() * 0.055D;
+            double velocityZ = arcAxisZ * (level.random.nextDouble() - 0.5D) * 0.08D;
+            ParticleWorldLock.addParticle(level, ParticleTypes.ELECTRIC_SPARK,
+                    contact.x + offsetX, contact.y + offsetY, contact.z + offsetZ,
+                    velocityX, velocityY, velocityZ);
+        }
+        // A couple of bright pinpoints make the contact flash read more clearly.
+        if (level.random.nextInt(3) == 0) {
+            ParticleWorldLock.addParticle(level, ParticleTypes.END_ROD,
+                    contact.x, contact.y, contact.z,
+                    (level.random.nextDouble() - 0.5D) * 0.025D,
+                    0.015D + level.random.nextDouble() * 0.025D,
+                    (level.random.nextDouble() - 0.5D) * 0.025D);
+        }
+    }
+
+
+    /** World-space position at the collector head; supports moving Create contraptions and Sable sublevels. */
+    private Vec3 getSparkContactPosition() {
+        if (currentPos != null) {
+            Vector3d up = rotationFunc.apply(new Vector3d(BASE_UP_VECTOR)).normalize();
+            Vector3d forward = rotationFunc.apply(new Vector3d(BASE_FORWARD_VECTOR));
+            Vector3d point = new Vector3d(currentPos).add(forward).add(up.mul(catenaryWireHeight));
+            return new Vec3(point.x, point.y, point.z);
+        }
+
+        Vec3 localAnchor = Vec3.atCenterOf(worldPosition).add(0, MIN_HEIGHT - 0.5D, 0);
+        Vec3 worldAnchor = Sable.HELPER.projectOutOfSubLevel(level, localAnchor);
+        if (worldAnchor == null) {
+            return null;
+        }
+        Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+        if (facing.getAxis() == Axis.X) {
+            facing = facing.getOpposite();
+        }
+        double yRot = facing.toYRot();
+        Vec3 up = VecHelper.rotate(new Vec3(BASE_UP_VECTOR.x, BASE_UP_VECTOR.y, BASE_UP_VECTOR.z), yRot, Axis.Y).normalize();
+        Vec3 forward = VecHelper.rotate(new Vec3(BASE_FORWARD_VECTOR.x, BASE_FORWARD_VECTOR.y, BASE_FORWARD_VECTOR.z), yRot, Axis.Y);
+        Vec3 contactOrigin = worldAnchor.add(forward);
+        return contactOrigin.add(up.scale(catenaryWireHeight));
+    }
+
+
     public void applyMolangVariables() {
         MathParser.setVariable("query.height_percentage", () -> {
             double p = 1D / DELTA_HEIGHT * animationTransition.getValue(AnimationTickHolder.getPartialTicks(level));
