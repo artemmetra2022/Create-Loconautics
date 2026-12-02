@@ -157,6 +157,7 @@ public record SableTrainSyncPacket(UUID subLevelId, UUID trainId, boolean presen
     }
 
     public static void syncAllTo(ServerPlayer player) {
+        com.lycoris.loconautics.content.trainlighting.TrainLightingServerState.syncAllTo(player);
         for (SableTrain train : SableTrainRegistry.all()) {
             if (train.car().subLevelId() != null) {
                 PacketDistributor.sendToPlayer(player, add(train));

@@ -117,6 +117,8 @@ public final class SableTrainClientRegistry {
 
     public static void remove(UUID subLevelId) {
         TRAINS.remove(subLevelId);
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientState.remove(subLevelId);
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientRenderer.remove(subLevelId);
         LEANS.remove(subLevelId);
         com.lycoris.loconautics.client.ConductorHats.removeSubLevel(subLevelId);
     }
@@ -157,6 +159,8 @@ public final class SableTrainClientRegistry {
     }
 
     public static void clear() {
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientState.clear();
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientRenderer.clear();
         TRAINS.clear();
         LEANS.clear();
         PARKED_STATIONS.clear();

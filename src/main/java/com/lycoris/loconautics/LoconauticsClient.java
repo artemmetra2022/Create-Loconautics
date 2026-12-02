@@ -535,6 +535,7 @@ public final class LoconauticsClient {
                     net.minecraft.client.Minecraft.getInstance().level);
         }
         com.lycoris.loconautics.trainphysics.portal.PortalCutsClient.tickReport();
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientRenderer.tick();
         AnalogControllerClientHandler.tick();
         AnalogControllerHUD.tick();
         com.lycoris.loconautics.content.safety.SafetyAlertHUD.tick();
@@ -585,9 +586,12 @@ public final class LoconauticsClient {
         event.register(com.lycoris.loconautics.content.grab.GrabClientHandler.ROTATE_MODE);
         event.register(com.lycoris.loconautics.content.variantpicker.ScrollPickerHandler.OPEN_KEY);
         event.register(com.lycoris.loconautics.content.casingpicker.CasingPickerClient.OPEN_KEY);
+        event.register(com.lycoris.loconautics.content.trainlighting.TrainLightingClientHandler.CYCLE_HEADLIGHT);
+        event.register(com.lycoris.loconautics.content.trainlighting.TrainLightingClientHandler.CYCLE_BUFFERS);
     }
 
     private void onKeyInput(InputEvent.Key event) {
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientHandler.onKeyInput(event);
         if (com.lycoris.loconautics.content.variantpicker.ScrollPickerHandler.OPEN_KEY
                 .matches(event.getKey(), event.getScanCode()) && event.getAction() == 1
                 && Minecraft.getInstance().screen == null) {
@@ -663,6 +667,8 @@ public final class LoconauticsClient {
     private void onClientLevelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
         if (event.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel level) {
             com.lycoris.loconautics.trainphysics.portal.PortalCutsClient.onLevelUnload(level);
+            com.lycoris.loconautics.content.trainlighting.TrainLightingClientRenderer.clear();
+            com.lycoris.loconautics.content.trainlighting.TrainLightingClientState.clear();
             com.lycoris.loconautics.trainphysics.visual.BogeyWheelAnimator.clearBogeyCache();
             com.lycoris.loconautics.foundation.particle.LateParticles.clear();
             com.lycoris.loconautics.content.analogcontroller.AnalogControllerClientHandler.clear();
@@ -677,6 +683,8 @@ public final class LoconauticsClient {
         com.lycoris.loconautics.common.strand.ClientStrands.clearAll();
         com.lycoris.loconautics.trainphysics.visual.BogeyWheelAnimator.clearBogeyCache();
         SableTrainClientRegistry.clear();
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientRenderer.clear();
+        com.lycoris.loconautics.content.trainlighting.TrainLightingClientState.clear();
         com.lycoris.loconautics.compat.crn.CrnCartDisplays.clear();
         com.lycoris.loconautics.trainphysics.actors.TrainActorControls.clearClient();
         SableTrainSounds.stopAll();

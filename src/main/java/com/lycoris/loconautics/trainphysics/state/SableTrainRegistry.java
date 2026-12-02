@@ -32,8 +32,13 @@ public final class SableTrainRegistry {
         if (train == null || TRAINS.get(train.id()) != train) {
             return;
         }
-        unindex(train.id());
+        UUID oldSubLevel = TRAIN_SUBLEVELS.get(train.id());
         SableTrain.Car car = train.car();
+        UUID newSubLevel = car == null ? null : car.subLevelId();
+        if (oldSubLevel != null && !oldSubLevel.equals(newSubLevel)) {
+            com.lycoris.loconautics.content.trainlighting.TrainLightingServerState.remove(oldSubLevel);
+        }
+        unindex(train.id());
         if (car == null || car.subLevelId() == null) {
             return;
         }
@@ -50,6 +55,10 @@ public final class SableTrainRegistry {
 
     public static SableTrain remove(UUID id) {
         SableTrain removed = TRAINS.remove(id);
+        UUID oldSubLevel = TRAIN_SUBLEVELS.get(id);
+        if (oldSubLevel != null) {
+            com.lycoris.loconautics.content.trainlighting.TrainLightingServerState.remove(oldSubLevel);
+        }
         unindex(id);
         if (removed != null) {
             rebuildSnapshot();
@@ -58,6 +67,7 @@ public final class SableTrainRegistry {
     }
 
     public static void clear() {
+        com.lycoris.loconautics.content.trainlighting.TrainLightingServerState.clear();
         TRAINS.clear();
         SUBLEVEL_TRAINS.clear();
         TRAIN_SUBLEVELS.clear();

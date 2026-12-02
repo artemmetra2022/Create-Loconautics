@@ -2221,5 +2221,8 @@
   "block.loconautics.track_circuit_detector.tooltip.behaviour1": "Проверяет загруженные поезда Create и Loconautics; не загружает чанки и обновляет выход с небольшим интервалом.",
   "gui.loconautics.dispatcher.network_map": "Карта",
   "gui.loconautics.dispatcher.map_legend": "Поезда · участки · стрелки",
-  "loconautics.ponder.dispatcher.text_6": "Кнопка «Карта» открывает интерактивную карту сети Create с отметками поездов, занятых участков и стрелочных постов. Данные обновляются автоматически."
+  "loconautics.ponder.dispatcher.text_6": "Кнопка «Карта» открывает интерактивную карту сети Create с отметками поездов, занятых участков и стрелочных постов. Данные обновляются автоматически.",
+  "key.loconautics.train_lighting_headlight": "Переключить прожектор",
+  "key.loconautics.train_lighting_buffers": "Переключить буферные огни",
+  "message.loconautics.train_lighting.not_on_train": "Вы должны находиться в составе, чтобы управлять освещением."
 }

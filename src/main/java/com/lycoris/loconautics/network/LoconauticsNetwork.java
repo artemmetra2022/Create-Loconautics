@@ -156,6 +156,12 @@ public final class LoconauticsNetwork {
                 StationSetTrainColorPacket::handle);
         r.playToClient(SableTrainSyncPacket.TYPE, SableTrainSyncPacket.STREAM_CODEC,
                 SableTrainSyncPacket::handle);
+        r.playToServer(com.lycoris.loconautics.network.packets.train.TrainLightingRequestPacket.TYPE,
+                com.lycoris.loconautics.network.packets.train.TrainLightingRequestPacket.STREAM_CODEC,
+                com.lycoris.loconautics.network.packets.train.TrainLightingRequestPacket::handle);
+        r.playToClient(com.lycoris.loconautics.network.packets.train.TrainLightingSyncPacket.TYPE,
+                com.lycoris.loconautics.network.packets.train.TrainLightingSyncPacket.STREAM_CODEC,
+                com.lycoris.loconautics.network.packets.train.TrainLightingSyncPacket::handle);
         r.playToClient(com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket.TYPE,
                 com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket.STREAM_CODEC,
                 com.lycoris.loconautics.network.packets.train.SuspensionLeanPacket::handle);

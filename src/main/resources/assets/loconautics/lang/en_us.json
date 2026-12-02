@@ -2221,5 +2221,8 @@
   "block.loconautics.track_circuit_detector.tooltip.behaviour1": "Checks loaded Create and Loconautics trains without loading chunks; its output updates at a short interval.",
   "gui.loconautics.dispatcher.network_map": "Map",
   "gui.loconautics.dispatcher.map_legend": "Trains · sections · switches",
-  "loconautics.ponder.dispatcher.text_6": "The Map button opens the interactive Create network map with markers for trains, occupied sections and switch stands. Markers refresh automatically."
+  "loconautics.ponder.dispatcher.text_6": "The Map button opens the interactive Create network map with markers for trains, occupied sections and switch stands. Markers refresh automatically.",
+  "key.loconautics.train_lighting_headlight": "Cycle locomotive headlight",
+  "key.loconautics.train_lighting_buffers": "Cycle buffer lights",
+  "message.loconautics.train_lighting.not_on_train": "You must be aboard a train to control its lights."
 }
