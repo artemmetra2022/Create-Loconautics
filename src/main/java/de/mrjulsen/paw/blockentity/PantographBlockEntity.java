@@ -91,6 +91,8 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
     // Client-only visual effect throttle. Sparks are emitted only while the collector
     // is raised and the wire collision check reports actual contact.
     private int contactSparkTicks = 0;
+    private int sparkTransitionTicks = 0;
+    private boolean sparkTransitionContact = false;
 
     // properties
     private boolean expandable = false;
@@ -118,6 +120,13 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
     }
 
     public void setExpandable(boolean b) {
+        if (level != null && level.isClientSide && this.expandable != b) {
+            // A short effect window is opened only by an explicit raise/lower command.
+            // Changes in wire height while the train moves do not trigger sparks.
+            sparkTransitionTicks = 15;
+            sparkTransitionContact = this.wireContact;
+            contactSparkTicks = 0;
+        }
         this.expandable = b;
     }
 
@@ -316,53 +325,43 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         }
     }
     
-    /** Emits a restrained electrical arc at the pantograph/wire contact point. */
+    /** Emits a small arc only during the explicit raising/lowering animation window. */
     private void tickContactSparks() {
-        if (!expanded || !wireContact || level == null || !level.isClientSide) {
+        if (level == null || !level.isClientSide || sparkTransitionTicks <= 0) {
             contactSparkTicks = 0;
             return;
         }
-        if (++contactSparkTicks < 2) {
+
+        // Latch contact at the start of lowering; during raising, contact may
+        // become true a few ticks after the command reaches the client.
+        sparkTransitionContact |= wireContact;
+        sparkTransitionTicks--;
+        if (!sparkTransitionContact) {
+            return;
+        }
+        if (++contactSparkTicks < 3) {
             return;
         }
         contactSparkTicks = 0;
+
         Vec3 contact = getSparkContactPosition();
         if (contact == null) {
             return;
         }
 
-        // Small, short-lived electric particles form a flickering arc rather than
-        // a constant stream of large particles. The effect is client-only.
-        double arcAxisX = level.random.nextBoolean() ? 1.0D : -1.0D;
-        double arcAxisZ = level.random.nextDouble() - 0.5D;
-        double arcAxisLength = Math.sqrt(arcAxisX * arcAxisX + arcAxisZ * arcAxisZ);
-        arcAxisX /= arcAxisLength;
-        arcAxisZ /= arcAxisLength;
-        for (int i = 0; i < 6; i++) {
-            double t = i / 5.0D;
-            double arcAlong = (t - 0.5D) * 0.16D;
-            double arcLift = Math.sin(t * Math.PI) * 0.075D;
-            double jitter = (level.random.nextDouble() - 0.5D) * 0.025D;
-            double offsetX = arcAxisX * arcAlong + (level.random.nextDouble() - 0.5D) * 0.018D;
-            double offsetY = arcLift + jitter;
-            double offsetZ = arcAxisZ * arcAlong + (level.random.nextDouble() - 0.5D) * 0.018D;
-            double velocityX = arcAxisX * (level.random.nextDouble() - 0.5D) * 0.08D;
-            double velocityY = 0.015D + level.random.nextDouble() * 0.055D;
-            double velocityZ = arcAxisZ * (level.random.nextDouble() - 0.5D) * 0.08D;
+        // Three lightweight particles per burst, emitted every third tick.
+        for (int i = 0; i < 3; i++) {
+            double offsetX = (level.random.nextDouble() - 0.5D) * 0.045D;
+            double offsetY = level.random.nextDouble() * 0.045D;
+            double offsetZ = (level.random.nextDouble() - 0.5D) * 0.045D;
+            double velocityX = (level.random.nextDouble() - 0.5D) * 0.045D;
+            double velocityY = 0.015D + level.random.nextDouble() * 0.035D;
+            double velocityZ = (level.random.nextDouble() - 0.5D) * 0.045D;
             ParticleWorldLock.addParticle(level, ParticleTypes.ELECTRIC_SPARK,
                     contact.x + offsetX, contact.y + offsetY, contact.z + offsetZ,
                     velocityX, velocityY, velocityZ);
         }
-        // A couple of bright pinpoints make the contact flash read more clearly.
-        if (level.random.nextInt(3) == 0) {
-            ParticleWorldLock.addParticle(level, ParticleTypes.END_ROD,
-                    contact.x, contact.y, contact.z,
-                    (level.random.nextDouble() - 0.5D) * 0.025D,
-                    0.015D + level.random.nextDouble() * 0.025D,
-                    (level.random.nextDouble() - 0.5D) * 0.025D);
-        }
     }
-
 
     /** World-space position at the collector head; supports moving Create contraptions and Sable sublevels. */
     private Vec3 getSparkContactPosition() {
