@@ -161,9 +161,9 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
                 level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
             }
         }
-        if (expanded) {
-            animationTransition.chase(this.catenaryWireHeight, 1, Chaser.LINEAR);
-        }
+        // Always update the target: if the wire leaves the reachable area, the
+        // collector must retract instead of freezing at its previous height.
+        animationTransition.chase(expanded ? this.catenaryWireHeight : 0, 0.2, Chaser.LINEAR);
     }
 
     @Override
@@ -192,9 +192,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         wireContact = tag.getBoolean(NBT_WIRE_CONTACT);
         catenaryWireHeight = tag.contains(NBT_CONTACT_HEIGHT)
                 ? tag.getDouble(NBT_CONTACT_HEIGHT) : (expanded ? DELTA_HEIGHT : 0);
-        if (expanded) {
-            animationTransition.chase(catenaryWireHeight, 1, Chaser.LINEAR);
-        }
+        animationTransition.chase(expanded ? catenaryWireHeight : 0, 0.2, Chaser.LINEAR);
     }
 
     @Override
@@ -250,7 +248,9 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
                 updateExpandedState(isExpandable(), isExpandable() ? DELTA_HEIGHT : 0, false);
             }
         }
-        if (level != null && level.isClientSide) {
+        // Stationary/Sable pantographs are ticked here. Moving contraptions emit
+        // their transition effect from contraptionTick() exactly once per movement tick.
+        if (level != null && level.isClientSide && currentPos == null) {
             tickContactSparks();
         }
         commonTick();
@@ -316,13 +316,18 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         final Vector3d forwardVec = this.rotationFunc == null ? BASE_FORWARD_VECTOR : this.rotationFunc.apply(BASE_FORWARD_VECTOR);
         currPos.add(forwardVec);
         
-        this.catenaryWireHeight = calculateWireContact(level, currPos, upVec, rightVec);
-        this.setExpanded(this.expandable && this.catenaryWireHeight >= 0);
-        this.catenaryWireHeight = this.catenaryWireHeight < 0 ? 0 : this.catenaryWireHeight;
-        this.wireContact = this.expandable && this.catenaryWireHeight >= 0; // Client collision result drives contraption sparks.
-        if (this.expanded) {            
-            animationTransition.chase(this.catenaryWireHeight, 1, Chaser.LINEAR);
-        }
+        // Keep the raw collision result until after the contact flag is calculated.
+        // Clamping -1 to 0 first would make every raised pantograph look connected,
+        // producing sparks continuously while the train is moving.
+        double detectedHeight = calculateWireContact(level, currPos, upVec, rightVec);
+        boolean hasWireContact = detectedHeight >= 0;
+        this.wireContact = this.expandable && hasWireContact;
+        this.setExpanded(this.wireContact);
+        this.catenaryWireHeight = hasWireContact ? Math.min(detectedHeight, DELTA_HEIGHT) : 0;
+
+        // Retarget every movement tick so the head follows rising/falling wire spans
+        // and retracts smoothly if the wire temporarily leaves the detection volume.
+        animationTransition.chase(this.expanded ? this.catenaryWireHeight : 0, 0.2, Chaser.LINEAR);
     }
     
     /** Emits a small arc only during the explicit raising/lowering animation window. */
@@ -431,10 +436,14 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
                     upVec
                 );
                 if (d != null) {
-                    double rY = d.y - worldPosition.y;
-                    Vector3d scaledUp = new Vector3d(upVec).normalize().mul(rY);
-                    double f = new Vector3d(scaledUp.x(), 0, scaledUp.z()).length();
-                    rY = Math.sqrt(Math.pow(f, 2) + Math.pow(rY, 2));
+                    // Measure distance along the pantograph's transformed up axis.
+                    // Using only world-Y made the displayed height incorrect whenever
+                    // the contraption was rotated and could appear locked to one height.
+                    double rY = new Vector3d(d).sub(worldPosition)
+                            .dot(new Vector3d(upVec).normalize());
+                    if (rY < 0) {
+                        continue;
+                    }
                     if (rY < result) {
                         result = rY;
                         if (WireDebugRenderer.enabled()) {
