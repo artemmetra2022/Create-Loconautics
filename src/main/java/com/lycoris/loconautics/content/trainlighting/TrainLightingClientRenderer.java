@@ -122,10 +122,13 @@ public final class TrainLightingClientRenderer {
             minX = Math.min(minX, pos.getX()); maxX = Math.max(maxX, pos.getX());
             minY = Math.min(minY, pos.getY()); maxY = Math.max(maxY, pos.getY());
             minZ = Math.min(minZ, pos.getZ()); maxZ = Math.max(maxZ, pos.getZ());
-            if (be instanceof TrainLightBlockEntity
-                    && be.getBlockState().is(TrainLightingBlocks.HEADLIGHT.get())) {
-                headlightPos = pos.immutable();
-                headlightManualLit = be.getBlockState().getValue(TrainLightBlock.LIT);
+            if (be instanceof TrainLightBlockEntity light) {
+                for (int socket = 0; socket < TrainLightBlockEntity.SOCKETS; socket++) {
+                    if (light.lamp(socket) != TrainLightBlockEntity.Lamp.HEADLIGHT) continue;
+                    headlightPos = pos.immutable();
+                    headlightManualLit = light.isLit(socket);
+                    break;
+                }
             }
         }
         if (minX == Integer.MAX_VALUE) {

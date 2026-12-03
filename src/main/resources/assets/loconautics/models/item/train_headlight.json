@@ -1,3 +1,75 @@
 {
-  "parent": "loconautics:block/train_headlight_off"
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "loconautics:block/train_headlight_front",
+    "front": "loconautics:block/train_headlight_front",
+    "side": "loconautics:block/train_light_side",
+    "plate": "loconautics:block/train_light_mount"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "loconautics:block/train_light_mount"
+        },
+        "south": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "east": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "west": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "up": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "down": {
+          "texture": "loconautics:block/train_light_side"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        8.0,
+        8.0
+      ],
+      "to": [
+        8.0,
+        15.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "loconautics:block/train_headlight_front"
+        },
+        "south": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "east": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "west": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "up": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "down": {
+          "texture": "loconautics:block/train_light_side"
+        }
+      }
+    }
+  ]
 }

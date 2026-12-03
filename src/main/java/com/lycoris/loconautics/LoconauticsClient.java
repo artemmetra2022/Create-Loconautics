@@ -484,6 +484,10 @@ public final class LoconauticsClient {
                 com.lycoris.loconautics.content.boiler.BoilerBlocks.FIREBOX_BE.get(),
                 com.lycoris.loconautics.content.boiler.firebox.FireboxRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.lycoris.loconautics.content.trainlighting.TrainLightingBlocks.TRAIN_LIGHT_BE.get(),
+                com.lycoris.loconautics.content.trainlighting.TrainLightRenderer::new
+        );
         event.registerEntityRenderer(
                 com.lycoris.loconautics.content.hose.spray.entity.HoseSprayEntities.HOSE_SPRAY.get(),
                 com.lycoris.loconautics.content.hose.spray.entity.HoseSprayEntityRenderer::new

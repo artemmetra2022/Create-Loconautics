@@ -252,5 +252,22 @@ public class LoconauticsPartialModels {
                 com.lycoris.loconautics.content.conductorshat.ConductorsHats.colorFor(seed));
     }
 
+    // Train lighting plate: one small lamp per socket, drawn by TrainLightRenderer.
+
+    public static final PartialModel LAMP_HEADLIGHT_OFF =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_headlight_off"));
+    public static final PartialModel LAMP_HEADLIGHT_ON =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_headlight_on"));
+    public static final PartialModel LAMP_WHITE_OFF =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_white_off"));
+    public static final PartialModel LAMP_WHITE_ON =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_white_on"));
+    public static final PartialModel LAMP_RED_OFF =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_red_off"));
+    public static final PartialModel LAMP_RED_ON =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_red_on"));
+    public static final PartialModel LAMP_BEAM =
+            PartialModel.of(LoconauticsConstants.id("block/train_light/lamp_beam"));
+
     public static void init() {}
 }

@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "loconautics:block/train_headlight_beam",
+    "beam": "loconautics:block/train_headlight_beam"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        4.5,
+        5
+      ],
+      "to": [
+        11.5,
+        11.5,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        3.0,
+        2
+      ],
+      "to": [
+        13.0,
+        13.0,
+        5
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "loconautics:block/train_headlight_beam",
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

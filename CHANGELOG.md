@@ -15,7 +15,8 @@
 ### Changed
 - Air brake service positions 7 and 8 brake slightly harder (about 3.0 -> 3.2 bar and 4.2 -> 4.4 bar brake cylinder pressure). Positions 2-6 and 9 are unchanged.
 - Locomotive Headlight and Marker Light redrawn: a banded glass lens inside a turned metal bezel, a brushed steel housing and a bolted mounting rail, and cold pale glass with a specular glint when the lamp is off. Previously the lens was a soft blob on a flat grey plate.
-- The marker light now uses a smaller housing than the headlight (8x8 instead of 12x10) so a buffer light reads as a buffer light next to the main headlight. Its collision and outline shape follow the smaller box.
+- The Headlight and the Marker Light are now one block, the Locomotive Light Plate: a small mounting plate with four sockets in a 2x2 grid. Click a corner with a lamp to fit it there, so up to four lamps share a block and a headlight can sit next to a buffer light. Shift-right-click a fitted socket to cycle headlight -> white marker -> red marker; right-click with an empty hand to switch that one lamp on or off.
+- The train lighting controls now only drive the lit state of the lamps; the colour of each buffer light is whatever the player fitted, instead of being picked automatically from the car's position in the consist.
 
 ## Ver 0.1.22BETA
 

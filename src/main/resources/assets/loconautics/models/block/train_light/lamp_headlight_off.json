@@ -8,33 +8,33 @@
   "elements": [
     {
       "from": [
-        2,
-        3,
-        11
+        4.5,
+        4.5,
+        8.0
       ],
       "to": [
-        14,
-        13,
-        16
+        11.5,
+        11.5,
+        13.0
       ],
       "faces": {
         "north": {
-          "texture": "#front"
+          "texture": "loconautics:block/train_headlight_off"
         },
         "south": {
-          "texture": "#side"
+          "texture": "loconautics:block/train_light_side"
         },
         "east": {
-          "texture": "#side"
+          "texture": "loconautics:block/train_light_side"
         },
         "west": {
-          "texture": "#side"
+          "texture": "loconautics:block/train_light_side"
         },
         "up": {
-          "texture": "#side"
+          "texture": "loconautics:block/train_light_side"
         },
         "down": {
-          "texture": "#side"
+          "texture": "loconautics:block/train_light_side"
         }
       }
     }

@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "loconautics:block/train_headlight_front",
+    "front": "loconautics:block/train_headlight_front",
+    "side": "loconautics:block/train_light_side"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        4.5,
+        8.0
+      ],
+      "to": [
+        11.5,
+        11.5,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "loconautics:block/train_headlight_front"
+        },
+        "south": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "east": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "west": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "up": {
+          "texture": "loconautics:block/train_light_side"
+        },
+        "down": {
+          "texture": "loconautics:block/train_light_side"
+        }
+      }
+    }
+  ]
+}
