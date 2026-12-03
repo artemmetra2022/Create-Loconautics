@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -82,12 +81,17 @@ public final class TrainLightBlock extends HorizontalDirectionalBlock implements
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         // A compact lamp housing that sits proud of the locomotive's outer skin.
-        VoxelShape north = Block.box(2, 3, 11, 14, 13, 16);
+        // The marker light uses a smaller box than the headlight so the two blocks
+        // are told apart at a glance; the outline has to follow the model.
+        double low = marker ? 4 : 2;
+        double high = marker ? 12 : 14;
+        double bottom = marker ? 4 : 3;
+        double top = marker ? 12 : 13;
         return switch (state.getValue(FACING)) {
-            case SOUTH -> Shapes.box(2/16.0, 3/16.0, 0, 14/16.0, 13/16.0, 5/16.0);
-            case EAST -> Shapes.box(0, 3/16.0, 2/16.0, 5/16.0, 13/16.0, 14/16.0);
-            case WEST -> Shapes.box(11/16.0, 3/16.0, 2/16.0, 1, 13/16.0, 14/16.0);
-            default -> north;
+            case SOUTH -> Block.box(low, bottom, 0, high, top, 5);
+            case EAST -> Block.box(0, bottom, low, 5, top, high);
+            case WEST -> Block.box(11, bottom, low, 16, top, high);
+            default -> Block.box(low, bottom, 11, high, top, 16);
         };
     }
 

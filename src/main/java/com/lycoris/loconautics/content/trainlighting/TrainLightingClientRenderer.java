@@ -17,17 +17,26 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Client-only dynamic lights. Sources are reused; no block updates or per-frame allocations. */
+/**
+ * Client-only dynamic light for the locomotive headlight.
+ *
+ * The marker lights are deliberately not represented here. They are ordinary lit
+ * blocks and already contribute their own block light; the extra point lights that
+ * used to sit at the ends of the consist were positioned from the train bounds
+ * rather than from the lamps themselves, so they floated in mid air and read as a
+ * white blob in front of the train and a red one behind it.
+ *
+ * The source is reused per train; no block updates and no per-frame allocations.
+ */
 public final class TrainLightingClientRenderer {
+    private static final int HEADLIGHT_COLOR = 0xFFF2D6;
+    private static final float HEADLIGHT_DIM_RADIUS = 9.0f;
+    private static final float HEADLIGHT_FULL_RADIUS = 18.0f;
+
     private record Bounds(long scannedAt, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
                           BlockPos headlightPos, boolean headlightManualLit) {}
-    private static final class Sources {
-        final PointLightData head = create(0xFFF2D6, 18.0f);
-        final PointLightData front = create(0xFFFFFF, 4.0f);
-        final PointLightData rear = create(0xFF2020, 4.0f);
-    }
 
-    private static final Map<UUID, Sources> SOURCES = new HashMap<>();
+    private static final Map<UUID, PointLightData> SOURCES = new HashMap<>();
     private static final Map<UUID, Bounds> BOUNDS = new HashMap<>();
 
     private TrainLightingClientRenderer() {}
@@ -58,10 +67,11 @@ public final class TrainLightingClientRenderer {
         for (UUID id : SableTrainClientRegistry.ids()) {
             if (!(container.getSubLevel(id) instanceof ClientSubLevel sub) || sub.isRemoved()) continue;
             live.add(id);
-            Sources sources = SOURCES.computeIfAbsent(id, ignored -> new Sources());
+            PointLightData head = SOURCES.computeIfAbsent(id,
+                    ignored -> create(HEADLIGHT_COLOR, HEADLIGHT_FULL_RADIUS));
             Bounds bounds = boundsFor(id, sub);
             if (bounds == null) {
-                setBrightness(sources, 0, 0, 0);
+                head.setBrightness(0.0f);
                 continue;
             }
 
@@ -79,49 +89,21 @@ public final class TrainLightingClientRenderer {
                     alongX ? (reverse ? negativeEnd : positiveEnd) : middleX,
                     bounds.minY() + 0.85,
                     alongX ? middleZ : (reverse ? negativeEnd : positiveEnd)));
-            Vector3d rearPos = pose.transformPosition(new Vector3d(
-                    alongX ? (reverse ? positiveEnd : negativeEnd) : middleX,
-                    bounds.minY() + 0.85,
-                    alongX ? middleZ : (reverse ? positiveEnd : negativeEnd)));
 
             TrainLightingClientState.State state = TrainLightingClientState.get(id);
             float headBrightness = state.headlightMode() == 1 ? 0.45f : state.headlightMode() == 2 ? 1.0f : 0.0f;
-            float headRadius = state.headlightMode() == 1 ? 9.0f : 18.0f;
-            sources.head.setRadius(headRadius);
+            head.setRadius(state.headlightMode() == 1 ? HEADLIGHT_DIM_RADIUS : HEADLIGHT_FULL_RADIUS);
             Vector3d headlightPos = bounds.headlightPos() == null ? frontPos
                     : pose.transformPosition(new Vector3d(bounds.headlightPos().getX() + 0.5,
                     bounds.headlightPos().getY() + 0.5, bounds.headlightPos().getZ() + 0.5));
             if (bounds.headlightManualLit()) headBrightness = 1.0f;
-            move(sources.head, headlightPos);
-            move(sources.front, frontPos);
-            move(sources.rear, rearPos);
-
-            float frontMarker = 0.0f;
-            float rearMarker = 0.0f;
-            switch (state.bufferMode()) {
-                case 0 -> { frontMarker = 0.75f; rearMarker = 0.75f; }
-                case 1 -> { }
-                case 2 -> {
-                    sources.front.setColor(0xFFFFFF);
-                    sources.rear.setColor(0xFFFFFF);
-                    frontMarker = rearMarker = 0.75f;
-                }
-                case 3 -> {
-                    sources.front.setColor(0xFF2020);
-                    sources.rear.setColor(0xFF2020);
-                    frontMarker = rearMarker = 0.75f;
-                }
-            }
-            if (state.bufferMode() == 0) {
-                sources.front.setColor(0xFFFFFF);
-                sources.rear.setColor(0xFF2020);
-            }
-            setBrightness(sources, headBrightness, frontMarker, rearMarker);
+            head.getPositionMutable().set(headlightPos);
+            head.setBrightness(headBrightness);
         }
 
         // Disable sources for sub-levels that were unloaded or disassembled.
-        SOURCES.forEach((id, sources) -> {
-            if (!live.contains(id)) setBrightness(sources, 0, 0, 0);
+        SOURCES.forEach((id, light) -> {
+            if (!live.contains(id)) light.setBrightness(0.0f);
         });
     }
 
@@ -156,20 +138,10 @@ public final class TrainLightingClientRenderer {
         return fresh;
     }
 
-    private static void move(PointLightData light, Vector3d position) {
-        light.getPositionMutable().set(position);
-    }
-
-    private static void setBrightness(Sources sources, float head, float front, float rear) {
-        sources.head.setBrightness(head);
-        sources.front.setBrightness(front);
-        sources.rear.setBrightness(rear);
-    }
-
     public static void remove(UUID id) {
         BOUNDS.remove(id);
-        Sources sources = SOURCES.get(id);
-        if (sources != null) setBrightness(sources, 0, 0, 0);
+        PointLightData light = SOURCES.get(id);
+        if (light != null) light.setBrightness(0.0f);
     }
 
     public static void clear() {
@@ -180,6 +152,6 @@ public final class TrainLightingClientRenderer {
     }
 
     private static void disableAll() {
-        SOURCES.values().forEach(sources -> setBrightness(sources, 0, 0, 0));
+        SOURCES.values().forEach(light -> light.setBrightness(0.0f));
     }
 }
