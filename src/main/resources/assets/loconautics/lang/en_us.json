@@ -2224,5 +2224,10 @@
   "loconautics.ponder.dispatcher.text_6": "The Map button opens the interactive Create network map with markers for trains, occupied sections and switch stands. Markers refresh automatically.",
   "key.loconautics.train_lighting_headlight": "Cycle locomotive headlight",
   "key.loconautics.train_lighting_buffers": "Cycle buffer lights",
-  "message.loconautics.train_lighting.not_on_train": "You must be aboard a train to control its lights."
+  "message.loconautics.train_lighting.not_on_train": "You must be aboard a train to control its lights.",
+  "block.loconautics.train_headlight": "Locomotive Headlight",
+  "block.loconautics.train_marker_light": "Locomotive Marker Light",
+  "block.loconautics.train_light_mount": "Vertical Light Mount",
+  "tooltip.loconautics.train_light_controls": "Right-click: toggle light",
+  "tooltip.loconautics.train_marker_colour": "Shift + right-click: switch white/red"
 }

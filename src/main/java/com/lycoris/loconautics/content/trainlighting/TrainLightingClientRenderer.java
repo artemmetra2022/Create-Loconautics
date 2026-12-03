@@ -19,7 +19,8 @@ import java.util.UUID;
 
 /** Client-only dynamic lights. Sources are reused; no block updates or per-frame allocations. */
 public final class TrainLightingClientRenderer {
-    private record Bounds(long scannedAt, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
+    private record Bounds(long scannedAt, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
+                          BlockPos headlightPos, boolean headlightManualLit) {}
     private static final class Sources {
         final PointLightData head = create(0xFFF2D6, 18.0f);
         final PointLightData front = create(0xFFFFFF, 4.0f);
@@ -87,7 +88,11 @@ public final class TrainLightingClientRenderer {
             float headBrightness = state.headlightMode() == 1 ? 0.45f : state.headlightMode() == 2 ? 1.0f : 0.0f;
             float headRadius = state.headlightMode() == 1 ? 9.0f : 18.0f;
             sources.head.setRadius(headRadius);
-            move(sources.head, frontPos);
+            Vector3d headlightPos = bounds.headlightPos() == null ? frontPos
+                    : pose.transformPosition(new Vector3d(bounds.headlightPos().getX() + 0.5,
+                    bounds.headlightPos().getY() + 0.5, bounds.headlightPos().getZ() + 0.5));
+            if (bounds.headlightManualLit()) headBrightness = 1.0f;
+            move(sources.head, headlightPos);
             move(sources.front, frontPos);
             move(sources.rear, rearPos);
 
@@ -127,18 +132,26 @@ public final class TrainLightingClientRenderer {
 
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        BlockPos headlightPos = null;
+        boolean headlightManualLit = false;
         for (BlockEntity be : SubLevelBlocks.blockEntities(sub)) {
             if (be == null || be.isRemoved()) continue;
             BlockPos pos = be.getBlockPos();
             minX = Math.min(minX, pos.getX()); maxX = Math.max(maxX, pos.getX());
             minY = Math.min(minY, pos.getY()); maxY = Math.max(maxY, pos.getY());
             minZ = Math.min(minZ, pos.getZ()); maxZ = Math.max(maxZ, pos.getZ());
+            if (be instanceof TrainLightBlockEntity
+                    && be.getBlockState().is(TrainLightingBlocks.HEADLIGHT.get())) {
+                headlightPos = pos.immutable();
+                headlightManualLit = be.getBlockState().getValue(TrainLightBlock.LIT);
+            }
         }
         if (minX == Integer.MAX_VALUE) {
             BOUNDS.remove(id);
             return null;
         }
-        Bounds fresh = new Bounds(now, minX, minY, minZ, maxX, maxY, maxZ);
+        Bounds fresh = new Bounds(now, minX, minY, minZ, maxX, maxY, maxZ,
+                headlightPos, headlightManualLit);
         BOUNDS.put(id, fresh);
         return fresh;
     }

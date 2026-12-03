@@ -2224,5 +2224,10 @@
   "loconautics.ponder.dispatcher.text_6": "Кнопка «Карта» открывает интерактивную карту сети Create с отметками поездов, занятых участков и стрелочных постов. Данные обновляются автоматически.",
   "key.loconautics.train_lighting_headlight": "Переключить прожектор",
   "key.loconautics.train_lighting_buffers": "Переключить буферные огни",
-  "message.loconautics.train_lighting.not_on_train": "Вы должны находиться в составе, чтобы управлять освещением."
+  "message.loconautics.train_lighting.not_on_train": "Вы должны находиться в составе, чтобы управлять освещением.",
+  "block.loconautics.train_headlight": "Локомотивный прожектор",
+  "block.loconautics.train_marker_light": "Буферный огонь локомотива",
+  "block.loconautics.train_light_mount": "Вертикальное основание светильников",
+  "tooltip.loconautics.train_light_controls": "ПКМ: включить или выключить свет",
+  "tooltip.loconautics.train_marker_colour": "Shift + ПКМ: переключить белый/красный цвет"
 }

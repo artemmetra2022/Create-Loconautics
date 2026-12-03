@@ -30,6 +30,7 @@ public final class Loconautics {
         // on the same NeoForge event bus/container; this does not create a second mod ID.
         de.mrjulsen.paw.neoforge.PantographsAndWiresNeoForge.initialize(modContainer, modEventBus);
         com.lycoris.loconautics.content.camera.CameraBlocks.init();
+        com.lycoris.loconautics.content.trainlighting.TrainLightingBlocks.init();
         com.lycoris.loconautics.common.experimental.ExperimentalCondition.register(modEventBus);
         BoilerBlocks.register(modEventBus);
         com.lycoris.loconautics.content.boiler.bogey.BoilerBogeyStyles.init();

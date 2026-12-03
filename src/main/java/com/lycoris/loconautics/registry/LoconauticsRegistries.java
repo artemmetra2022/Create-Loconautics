@@ -955,6 +955,9 @@ public final class LoconauticsRegistries {
                                                 ? net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
                                                 : net.minecraft.world.item.CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 
+                        output.accept(com.lycoris.loconautics.content.trainlighting.TrainLightingBlocks.HEADLIGHT_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.trainlighting.TrainLightingBlocks.MARKER_LIGHT_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.trainlighting.TrainLightingBlocks.MOUNT_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.camera.CameraBlocks.CAMERA_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.camera.CameraBlocks.CAMERA_MONITOR_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.boiler.BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get());
