@@ -28,7 +28,8 @@ public final class TickMeter {
     private static final long RESTART_GAP_NANOS = 2_000_000_000L;
     private static final int LOG_COOLDOWN_TICKS = 10;
     private static final long SAMPLE_AFTER_NANOS = 40_000_000L;
-    private static final long SAMPLE_EVERY_MS = 5L;
+    private static final long SAMPLE_EVERY_MS = 20L;
+    private static final int MAX_SAMPLES_PER_TICK = 3;
     private static final int SAMPLE_FRAMES = 7;
     private static final int TOP_STACKS = 3;
     private static final long[] GAPS = new long[WINDOW];
@@ -141,6 +142,8 @@ public final class TickMeter {
 
     // only samples once a tick has run past 40 ms, so a normal tick costs nothing
     private static void sample() {
+        long sampledTickStart = -1L;
+        int sampledThisTick = 0;
         while (true) {
             try {
                 Thread.sleep(SAMPLE_EVERY_MS);
@@ -148,9 +151,20 @@ public final class TickMeter {
                 return;
             }
             Thread target = serverThread;
-            if (target == null || System.nanoTime() - lastStartNanos < SAMPLE_AFTER_NANOS) {
+            long start = lastStartNanos;
+            if (target == null || System.nanoTime() - start < SAMPLE_AFTER_NANOS) {
                 continue;
             }
+            // Thread.getStackTrace parks the target at a safepoint, so an unbounded sampler turns
+            // a slow tick into a slower one. Cap the samples taken from any single tick.
+            if (sampledTickStart != start) {
+                sampledTickStart = start;
+                sampledThisTick = 0;
+            }
+            if (sampledThisTick >= MAX_SAMPLES_PER_TICK) {
+                continue;
+            }
+            sampledThisTick++;
             StackTraceElement[] frames = target.getStackTrace();
             if (frames.length == 0) {
                 continue;

@@ -100,20 +100,21 @@ public final class SubLevelBlocks {
         if (sub == null || sub.isRemoved()) {
             return List.of();
         }
+        long tick = sub.getLevel().getGameTime();
+        Cached cached = CACHE.get(sub);
+        // Same tick means the same set of loaded chunks, so the block entity count cannot have
+        // changed. Returning here keeps a cache hit from walking every plot chunk: the count used
+        // to be computed before this check, which made the call O(chunks) even when it hit.
+        if (cached != null && cached.checkedTick() == tick) {
+            return cached.entities();
+        }
         int count = 0;
         for (PlotChunkHolder holder : sub.getPlot().getLoadedChunks()) {
             count += holder.getChunk().getBlockEntities().size();
         }
-        long tick = sub.getLevel().getGameTime();
-        Cached cached = CACHE.get(sub);
-        if (cached != null && cached.count() == count) {
-            if (cached.checkedTick() == tick) {
-                return cached.entities();
-            }
-            if (noneRemoved(cached.entities())) {
-                CACHE.put(sub, new Cached(count, tick, cached.entities()));
-                return cached.entities();
-            }
+        if (cached != null && cached.count() == count && noneRemoved(cached.entities())) {
+            CACHE.put(sub, new Cached(count, tick, cached.entities()));
+            return cached.entities();
         }
         List<BlockEntity> out = new ArrayList<>(count);
         for (PlotChunkHolder holder : sub.getPlot().getLoadedChunks()) {
