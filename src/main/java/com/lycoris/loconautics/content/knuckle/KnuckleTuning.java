@@ -32,11 +32,20 @@ public final class KnuckleTuning {
     public static final double BUFF_MAX_BIAS = 1.8;
 
     // Specific-force ratings are independent of wagon mass.
-    public static double draftRatingAccel = 45.0;
-    public static double buffRatingAccel = 52.0;
-    public static double failureLoadRatio = 2.2;
+    // These are the working loads the coupler is designed for; anything above them starts eating
+    // into its fatigue life. The instant-break ratio is a safety net on top of that, and at the
+    // default rating it sits above the force ceiling (MAX_ACCEL), so normal use wears the coupler
+    // out rather than snapping it.
+    public static final double DEFAULT_DRAFT_RATING = 65.0;
+    public static final double DEFAULT_BUFF_RATING = 75.0;
+    public static final double DEFAULT_FAILURE_RATIO = 2.2;
+    public static final double DEFAULT_FATIGUE_LIFE_SECONDS = 1200.0;
+
+    public static double draftRatingAccel = DEFAULT_DRAFT_RATING;
+    public static double buffRatingAccel = DEFAULT_BUFF_RATING;
+    public static double failureLoadRatio = DEFAULT_FAILURE_RATIO;
     public static final double FATIGUE_START_RATIO = 0.80;
-    public static final double FATIGUE_LIFE_SECONDS = 600.0;
+    public static double fatigueLifeSeconds = DEFAULT_FATIGUE_LIFE_SECONDS;
 
     public static final int ENGAGE_TICKS = 8;
     public static final int ROTATE_LOCK_TICKS = 40;
@@ -96,6 +105,7 @@ public final class KnuckleTuning {
                 .then(value("draftload", 5.0, 200.0, () -> draftRatingAccel, v -> draftRatingAccel = v))
                 .then(value("buffload", 5.0, 200.0, () -> buffRatingAccel, v -> buffRatingAccel = v))
                 .then(value("failratio", 1.1, 4.0, () -> failureLoadRatio, v -> failureLoadRatio = v))
+                .then(value("fatigue", 30.0, 10000.0, () -> fatigueLifeSeconds, v -> fatigueLifeSeconds = v))
                 .then(Commands.literal("trace")
                         .executes(ctx -> {
                             trace = !trace;
@@ -109,9 +119,10 @@ public final class KnuckleTuning {
                             positionLerp = DEFAULT_POSITION_LERP;
                             springStiffness = DEFAULT_SPRING_STIFFNESS;
                             maxBiasSpeed = DEFAULT_MAX_BIAS_SPEED;
-                            draftRatingAccel = 45.0;
-                            buffRatingAccel = 52.0;
-                            failureLoadRatio = 2.2;
+                            draftRatingAccel = DEFAULT_DRAFT_RATING;
+                            buffRatingAccel = DEFAULT_BUFF_RATING;
+                            failureLoadRatio = DEFAULT_FAILURE_RATIO;
+                            fatigueLifeSeconds = DEFAULT_FATIGUE_LIFE_SECONDS;
                             return report(ctx.getSource(), "knuckle tuning reset");
                         })));
     }

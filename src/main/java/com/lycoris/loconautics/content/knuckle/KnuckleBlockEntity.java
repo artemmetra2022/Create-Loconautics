@@ -428,7 +428,7 @@ public class KnuckleBlockEntity extends SmartBlockEntity implements PartialSafeN
             double over = (ratio - KnuckleTuning.FATIGUE_START_RATIO)
                     / (1.0 - KnuckleTuning.FATIGUE_START_RATIO);
             couplerFatigue = Math.min(1.0, couplerFatigue
-                    + over * over * dt / KnuckleTuning.FATIGUE_LIFE_SECONDS);
+                    + over * over * dt / Math.max(1.0, KnuckleTuning.fatigueLifeSeconds));
         }
 
         long now = level.getGameTime();

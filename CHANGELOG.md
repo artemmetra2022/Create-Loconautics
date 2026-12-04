@@ -17,6 +17,8 @@
 - Locomotive Headlight and Marker Light redrawn: a banded glass lens inside a turned metal bezel, a brushed steel housing and a bolted mounting rail, and cold pale glass with a specular glint when the lamp is off. Previously the lens was a soft blob on a flat grey plate.
 - The Headlight and the Marker Light are now one block, the Locomotive Light Plate: a small mounting plate with four sockets in a 2x2 grid. Click a corner with a lamp to fit it there, so up to four lamps share a block and a headlight can sit next to a buffer light. Shift-right-click a fitted socket to cycle headlight -> white marker -> red marker; right-click with an empty hand to switch that one lamp on or off.
 - The train lighting controls now only drive the lit state of the lamps; the colour of each buffer light is whatever the player fitted, instead of being picked automatically from the car's position in the consist.
+- Knuckle coupler strength raised: the draft rating goes from 45 to 65, the buff rating from 52 to 75, and the fatigue life from 600 s to 1200 s. A coupler now survives roughly twice the sustained pull before it gives up. Note that the instant-break ratio (2.2) sits above the force ceiling the joint can actually reach, so a coupler wears out rather than snapping; the ratings are the number that matters. All three are tunable in game with `/loconautics knuckle draftload|buffload|fatigue`.
+- `/loconautics knuckle reset` now restores the shipped defaults. It used to restore a second hard-coded copy of the old numbers, which would have silently undone the new ratings.
 
 ## Ver 0.1.22BETA
 
