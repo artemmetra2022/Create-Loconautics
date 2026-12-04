@@ -68,16 +68,14 @@ All of these are required.
 | Architectury API | 13.0.8 or newer |
 | DragonLib | 1.21.1-beta-3.0.28 or newer |
 | GeckoLib | 4.8.4 or newer |
-| Veil | 4.3.2 or newer |
 
 MCLib 20 ships inside the jar.
-
-Veil is listed as optional in the mod metadata, but the locomotive headlight uses its dynamic point light without a guard, so install it in practice.
 
 ## Optional integrations
 
 Read only when present, never required:
 
+- **Veil** — dynamic point light for the locomotive headlight. Without it the lamps still light up and still emit block light, they just do not cast a moving glow.
 - **Create: Aeronautics, Create: Propulsion, Create: Diesel Generators** — extra gauges on the locomotive panel.
 - **Copycats+** — copycat materials in train blueprints.
 - **Create Big Cannons, Railways, Burnt, CC: Tweaked** — compatibility layers; CC: Tweaked adds a train peripheral.

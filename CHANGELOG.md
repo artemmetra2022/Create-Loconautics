@@ -19,6 +19,7 @@
 - The train lighting controls now only drive the lit state of the lamps; the colour of each buffer light is whatever the player fitted, instead of being picked automatically from the car's position in the consist.
 - Knuckle coupler strength raised: the draft rating goes from 45 to 65, the buff rating from 52 to 75, and the fatigue life from 600 s to 1200 s. A coupler now survives roughly twice the sustained pull before it gives up. Note that the instant-break ratio (2.2) sits above the force ceiling the joint can actually reach, so a coupler wears out rather than snapping; the ratings are the number that matters. All three are tunable in game with `/loconautics knuckle draftload|buffload|fatigue`.
 - `/loconautics knuckle reset` now restores the shipped defaults. It used to restore a second hard-coded copy of the old numbers, which would have silently undone the new ratings.
+- Veil is genuinely optional again. The headlight dynamic light referenced `VeilRenderSystem` directly while the mod metadata marks Veil as optional, so a client without Veil would have failed to load with a `NoClassDefFoundError`. The Veil code now lives in its own class that is only constructed when Veil is detected, and a broken or incompatible Veil falls back to no dynamic light instead of taking the client down.
 
 ## Ver 0.1.22BETA
 

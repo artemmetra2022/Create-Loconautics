@@ -1,18 +1,19 @@
 package com.lycoris.loconautics.content.trainlighting;
 
+import com.lycoris.loconautics.LoconauticsConstants;
 import com.lycoris.loconautics.common.sable.SubLevelBlocks;
 import com.lycoris.loconautics.trainphysics.state.SableTrainClientRegistry;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import foundry.veil.api.client.render.VeilRenderSystem;
-import foundry.veil.api.client.render.light.data.PointLightData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.fml.ModList;
 import org.joml.Vector3d;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,29 +27,35 @@ import java.util.UUID;
  * rather than from the lamps themselves, so they floated in mid air and read as a
  * white blob in front of the train and a red one behind it.
  *
- * The source is reused per train; no block updates and no per-frame allocations.
+ * The actual light lives behind Veil, which is optional, so all of it sits behind
+ * {@link HeadlightSink}. Nothing in this class names a Veil type, which keeps the
+ * client loadable without Veil installed.
  */
 public final class TrainLightingClientRenderer {
-    private static final int HEADLIGHT_COLOR = 0xFFF2D6;
     private static final float HEADLIGHT_DIM_RADIUS = 9.0f;
     private static final float HEADLIGHT_FULL_RADIUS = 18.0f;
 
     private record Bounds(long scannedAt, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
                           BlockPos headlightPos, boolean headlightManualLit) {}
 
-    private static final Map<UUID, PointLightData> SOURCES = new HashMap<>();
+    private static final HeadlightSink SINK = createSink();
+    private static final Set<UUID> KNOWN = new HashSet<>();
     private static final Map<UUID, Bounds> BOUNDS = new HashMap<>();
 
     private TrainLightingClientRenderer() {}
 
-    private static PointLightData create(int color, float radius) {
-        PointLightData data = new PointLightData();
-        data.setColor(color);
-        data.setRadius(radius);
-        data.setBrightness(0.0f);
-        data.setOcclusionEnabled(true);
-        VeilRenderSystem.renderer().getLightRenderer().addLight(data);
-        return data;
+    private static HeadlightSink createSink() {
+        try {
+            if (ModList.get().isLoaded("veil")) {
+                return new VeilHeadlightSink();
+            }
+        } catch (Throwable failure) {
+            // A Veil that is present but incompatible must not take the client down over a
+            // decorative glow, so fall back to no dynamic light at all.
+            LoconauticsConstants.LOGGER.warn(
+                    "[trainlighting] Veil dynamic lights unavailable, headlight glow disabled", failure);
+        }
+        return HeadlightSink.NONE;
     }
 
     public static void tick() {
@@ -67,11 +74,9 @@ public final class TrainLightingClientRenderer {
         for (UUID id : SableTrainClientRegistry.ids()) {
             if (!(container.getSubLevel(id) instanceof ClientSubLevel sub) || sub.isRemoved()) continue;
             live.add(id);
-            PointLightData head = SOURCES.computeIfAbsent(id,
-                    ignored -> create(HEADLIGHT_COLOR, HEADLIGHT_FULL_RADIUS));
             Bounds bounds = boundsFor(id, sub);
             if (bounds == null) {
-                head.setBrightness(0.0f);
+                SINK.disable(id);
                 continue;
             }
 
@@ -92,19 +97,23 @@ public final class TrainLightingClientRenderer {
 
             TrainLightingClientState.State state = TrainLightingClientState.get(id);
             float headBrightness = state.headlightMode() == 1 ? 0.45f : state.headlightMode() == 2 ? 1.0f : 0.0f;
-            head.setRadius(state.headlightMode() == 1 ? HEADLIGHT_DIM_RADIUS : HEADLIGHT_FULL_RADIUS);
+            float headRadius = state.headlightMode() == 1 ? HEADLIGHT_DIM_RADIUS : HEADLIGHT_FULL_RADIUS;
             Vector3d headlightPos = bounds.headlightPos() == null ? frontPos
                     : pose.transformPosition(new Vector3d(bounds.headlightPos().getX() + 0.5,
                     bounds.headlightPos().getY() + 0.5, bounds.headlightPos().getZ() + 0.5));
             if (bounds.headlightManualLit()) headBrightness = 1.0f;
-            head.getPositionMutable().set(headlightPos);
-            head.setBrightness(headBrightness);
+            KNOWN.add(id);
+            SINK.update(id, headlightPos, headRadius, headBrightness);
         }
 
         // Disable sources for sub-levels that were unloaded or disassembled.
-        SOURCES.forEach((id, light) -> {
-            if (!live.contains(id)) light.setBrightness(0.0f);
-        });
+        for (Iterator<UUID> it = KNOWN.iterator(); it.hasNext(); ) {
+            UUID id = it.next();
+            if (!live.contains(id)) {
+                SINK.disable(id);
+                it.remove();
+            }
+        }
     }
 
     private static Bounds boundsFor(UUID id, ClientSubLevel sub) {
@@ -143,8 +152,8 @@ public final class TrainLightingClientRenderer {
 
     public static void remove(UUID id) {
         BOUNDS.remove(id);
-        PointLightData light = SOURCES.get(id);
-        if (light != null) light.setBrightness(0.0f);
+        KNOWN.remove(id);
+        SINK.disable(id);
     }
 
     public static void clear() {
@@ -155,6 +164,7 @@ public final class TrainLightingClientRenderer {
     }
 
     private static void disableAll() {
-        SOURCES.values().forEach(light -> light.setBrightness(0.0f));
+        SINK.disableAll();
+        KNOWN.clear();
     }
 }
