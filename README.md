@@ -8,29 +8,96 @@
   <a href="https://ko-fi.com/createloconautics"><img src="https://img.shields.io/static/v1?label=Kofi&message=Support&color=FF5E5B&logo=kofi&logoColor=white" alt="Ko-fi"></a>
   <a href="https://www.curseforge.com/minecraft/mc-mods/createloconautics"><img src="https://img.shields.io/static/v1?label=CurseForge&message=Download&color=F16436&logo=curseforge&logoColor=white" alt="CurseForge"></a>
   <a href="https://modrinth.com/mod/loconautics"><img src="https://img.shields.io/static/v1?label=Modrinth&message=Download&color=1BD96A&logo=modrinth&logoColor=white" alt="Modrinth"></a>
+</p>
+
 <p align="center">
   <a href="https://discord.gg/zBqu9Utret"><img src="https://img.shields.io/static/v1?label=Discord&message=Join&color=5865F2&logo=discord&logoColor=white" alt="Discord"></a>
   <a href="https://www.youtube.com/@Loconautics"><img src="https://img.shields.io/static/v1?label=YouTube&message=Subscribe&color=FF0000&logo=youtube&logoColor=white" alt="YouTube"></a>
   <a href="https://www.instagram.com/loconauticsmod/"><img src="https://img.shields.io/static/v1?label=Instagram&message=Follow&color=E4405F&logo=instagram&logoColor=white" alt="Instagram"></a>
+</p>
 
-Create: Loconautics is a Create addon for NeoForge 1.21.1 that makes Create trains work with Sable. Instead of Create's carriage contraption entities, every train car is a Sable sub level, so a train is a real physics body. It can bump into things, derail, cross portals and carry other sub levels.
+**Status: 0.1.22BETA.** Beta software. Back up your worlds, and expect the mod to reach deep enough into Create, Sable and Simulated that a new version of any of them can break it.
 
-On top of that it adds bogeys, knuckle couplers, an analog controller, a locomotive instrument panel with gauges, rail carriages, turntables, hoses, schedules and train mail.
+Create: Loconautics replaces Create's carriage contraption entities with Sable sub levels, so every train car is a real physics body. A train can bump into things, derail, cross portals and carry other sub levels. On top of that it adds the rolling stock, cab equipment and railway infrastructure that a locomotive needs to feel like one.
 
-## Compatibility
+## What's in the mod
 
-This mod reaches deep into Create, Sable and Create Simulated with mixins. A new version of any of them can break it, and other mods that touch trains may not get along with it. It has optional support for Burnt and CC: Tweaked, and the panel gauges can read blocks from Create: Aeronautics, Create: Propulsion and Create: Diesel Generators when they are installed.
+**Rolling stock and coupling**
+Bogeys and bearing axles, knuckle couplers with separate draft and buff ratings, screw couplings, buffers, headstocks, hatches, hoses, grab handles, steel cable and turntable bearings. Couplers wear out under sustained overload instead of snapping, and the limits are tunable in game.
+
+**Braking and safety**
+Air brakes with a driver's brake valve, emergency brake, retarding track, speed signs and a safety unit that reacts to signals.
+
+**Cab and controls**
+Analog controller, locomotive instrument panel with working gauges, dashboard, speedometer, driver hints and a camera.
+
+**Signalling and dispatch**
+Railway, dwarf, shunting and tall signals, route indicators, signal distance indicators, track switches and a dispatcher console that lists trains, block sections and events.
+
+**Schedules and stations**
+Schedules, station routing, train mail and a live map.
+
+**Electrification**
+Catenary masts, overhead contact wire, pantographs and an electric traction motor. The full Create: Pantographs & Wires subsystem by MrJulsen is bundled, so do not install the standalone mod alongside this one.
+
+**Lighting**
+A locomotive light plate that carries up to four small lamps in one block. Each socket takes a headlight, a white marker or a red marker, so a headlight and a buffer light can sit side by side.
+
+**Trains as data**
+Train blueprints as datapack files (`data/<ns>/train_blueprints/*.json`), so new trains can be added without code.
+
+### Overhead electrification
+
+Place a short, standard or tall catenary mast kit on the ground; each kit builds a complete six-, seven- or eight-block mast, and you face along the track side when placing so the cantilever points back toward the railway. Run overhead contact wire segments from mast to mast, keeping every segment at the same height as the mast head. A pantograph on a carriage roof checks the real wire position, raises to one of three extension stages and outputs a full redstone signal while touching the contact wire.
+
+The electric traction motor is a Create kinetic source for a carriage. Put it on the carriage sub level and connect its output shaft to the drivetrain, then feed it the pantograph's redstone signal: 0 stops the motor, 1-15 scales it up to 256 RPM.
+
+This is a kinetic prototype, not a simulated electrical grid. Contact detection, the redstone output and the motor are in place; a power distribution model and realistic traction control are not.
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge 21.1 or newer
-- Create 6.0
-- Sable 2.0
-- Create Simulated 1.3
+All of these are required.
 
-## Developers
+| Mod | Version |
+| --- | --- |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1 or newer |
+| Create | 6.0 or newer |
+| Sable | 2.0.5 or newer |
+| Create Simulated | 1.3 or newer |
+| Architectury API | 13.0.8 or newer |
+| DragonLib | 1.21.1-beta-3.0.28 or newer |
+| GeckoLib | 4.8.4 or newer |
+| Veil | 4.3.2 or newer |
 
-Sable and Simulated are the only hard dependencies. Their jars are not in this repo: drop the Sable jar and either the Simulated jar or the Create Aeronautics bundle (which carries Simulated) in `run/mods`, then run `./gradlew runClient`. Railways, Burnt, CC: Tweaked, Create: Aeronautics, Create: Propulsion and Create: Diesel Generators are optional and only read by name, so none of them is needed to build. Gradle unpacks the bundled libraries it needs for compiling from the Sable jar by itself.
+MCLib 20 ships inside the jar.
+
+Veil is listed as optional in the mod metadata, but the locomotive headlight uses its dynamic point light without a guard, so install it in practice.
+
+## Optional integrations
+
+Read only when present, never required:
+
+- **Create: Aeronautics, Create: Propulsion, Create: Diesel Generators** — extra gauges on the locomotive panel.
+- **Copycats+** — copycat materials in train blueprints.
+- **Create Big Cannons, Railways, Burnt, CC: Tweaked** — compatibility layers; CC: Tweaked adds a train peripheral.
+
+## Compatibility
+
+This mod reaches deep into Create, Sable and Create Simulated with mixins. A new version of any of them can break it, and other mods that touch trains may not get along with it. If something breaks after a dependency update, that is the expected failure mode, not a bug report we can fix upstream.
+
+## For developers
+
+Java 21 and the Gradle wrapper. The Sable and Simulated jars are not in this repo:
+
+1. Drop the Sable jar, and either the Simulated jar or the Create Aeronautics bundle, into `run/mods`.
+2. Run `./gradlew runClient`.
+
+Everything else resolves from Maven. Gradle unpacks the libraries it needs for compiling out of the Sable jar by itself.
+
+`./gradlew build` produces the jar in `build/libs`. Pushing to the working branch does not build on its own; the indev workflow is started by hand and publishes a prerelease tagged with the commit hash.
+
+Some assets are generated from scripts rather than drawn by hand, including the train lighting textures and models. Those scripts live in `tools/` and are ignored by git, so treat the committed PNGs and JSONs as the source of truth.
 
 ## Translations
 
@@ -49,39 +116,20 @@ You can translate directly in the app on [GitLocalize](https://gitlocalize.com/r
 
 Partial translations are fine. Any text that is missing will be shown in English.
 
+## Licensing
+
+Three licences apply, and `LICENSE` spells them out:
+
+- The original Loconautics code is **MIT**.
+- The original Loconautics art, including the icon above, is **all rights reserved**.
+- The bundled Create: Pantographs & Wires subsystem is **GPL-3.0-only**, by MrJulsen, upstream version 0.2.3-C6. Its text is in `LICENSE-GPL-3.0-Pantographs-and-Wires`. It keeps the `pantographsandwires` namespace on purpose, so existing PAW identifiers and saved wire networks stay valid.
+
 ## Thanks
 
 - Lyc and MDLOP, development
 - Basilforrealss, TugKanDeMan and Hatchet, art
-- ZyxBe, MaxweLi, Bwah, Popochka, GoldenPants, Čipollø and Miat, testing.
-- The Create team, for the trains this is built around.
-- RyanHCode and the Sable team, for the physics.
-- Dimforge, for Rapier.
-
-## License
-
-The code is MIT. The art, including the icon above, is all rights reserved. Both are spelled out in `LICENSE`.
-
-## Overhead electrification (experimental)
-
-- Place a short, standard or tall catenary mast kit on the ground. Each kit builds a complete six-, seven- or eight-block mast; face along the track-side when placing so the cantilever points back toward the railway.
-- Run overhead contact wire segments from mast to mast. The wire follows the horizontal direction you are facing when placing it; keep every segment at the same height as the mast head.
-- Place a pantograph on the roof of a carriage. On a Sable train it checks the world-space wire position, raises to one of three extension stages and outputs a full redstone signal while touching the contact wire.
-- The pantograph contact currently provides contact detection and a redstone output for automation. A dedicated electric traction motor and full electrical power-distribution model are not part of this first catenary implementation yet.
-
-
-## Electric traction motor (experimental)
-
-The electric traction motor is a Create kinetic source for a train carriage. Place it on the carriage sublevel and connect its output shaft to the existing drivetrain (for example, a Bearing Axle). The motor reads the redstone level on its own block: 0 stops it, and 1–15 scales its speed up to 256 RPM. The pantograph provides a redstone contact signal while touching the overhead wire; route that signal to the motor with redstone wiring. A separate throttle signal/control circuit is still required for realistic traction control. This is a kinetic prototype, not a simulated high-voltage electrical grid.
-
-## Advanced overhead electrification (Pantographs & Wires integration)
-
-This Loconautics build includes the GPL-3.0 Create: Pantographs & Wires subsystem by MrJulsen (upstream version 0.2.3-C6), integrated into the single Loconautics mod. Its resource and registry namespace is intentionally kept as `pantographsandwires` so existing PAW-style identifiers and saved wire networks remain stable.
-
-The imported subsystem adds configurable mast families, cantilevers and brackets, insulators, tensioning equipment, contact catenary with a messenger wire and droppers, power/support/headspan wire types, wire placement and decoration tools, a persistent per-dimension wire graph, wire rendering/collision, debugging and network synchronization. Its animated pantograph detects the real wire geometry and follows the contact height. On Loconautics Sable trains, the pantograph additionally projects its position and orientation from the moving sublevel into the world before checking the PAW wire graph. When the pantograph is manually raised and has wire contact, it emits a 15-strength redstone signal; this can be routed to the existing Loconautics electric traction motor.
-
-Required runtime dependencies added for this subsystem: Architectury API 13.0.8+, DragonLib 1.21.1 beta-3.0.28+, GeckoLib 4.8.4+. MCLib 20 is bundled as a Jar-in-Jar library. Create, NeoForge and Sable remain the existing Loconautics dependencies.
-
-The earlier Loconautics block-based experimental catenary and pantograph are retained for old-world/backward compatibility. The advanced PAW equipment is a separate set of entries in the `pantographsandwires` namespace and is available in its own creative tab.
-
-See `PANTOGRAPHS-AND-WIRES-ORIGIN.md` and `LICENSE-GPL-3.0-Pantographs-and-Wires` for the upstream attribution and license applying to the imported subsystem.
+- ZyxBe, MaxweLi, Bwah, Popochka, GoldenPants, Čipollø and Miat, testing
+- The Create team, for the trains this is built around
+- RyanHCode and the Sable team, for the physics
+- Dimforge, for Rapier
+- MrJulsen, for Pantographs & Wires
