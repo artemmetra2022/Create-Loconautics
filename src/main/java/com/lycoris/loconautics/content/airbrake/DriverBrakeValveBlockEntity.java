@@ -43,6 +43,18 @@ public class DriverBrakeValveBlockEntity extends SmartBlockEntity implements IHa
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
+    @Override
+    public void remove() {
+        AirPipeBus.remove(this);
+        super.remove();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        AirPipeBus.remove(this);
+        super.onChunkUnloaded();
+    }
+
     public int getNotch() {
         return notch;
     }
@@ -186,26 +198,7 @@ public class DriverBrakeValveBlockEntity extends SmartBlockEntity implements IHa
         if (level == null || requestedBar <= 0f) {
             return 0f;
         }
-        float remaining = requestedBar;
-        for (AirReservoirBlockEntity reservoir : AirReservoirScanner.findReservoirs(this)) {
-            if (remaining <= 0.0001f) {
-                break;
-            }
-            if (reservoir.getPressureBar() > currentPipe) {
-                float available = Math.min(remaining, reservoir.getPressureBar() - currentPipe);
-                remaining -= reservoir.drawAir(available);
-            }
-        }
-        for (AirCompressorBlockEntity compressor : AirReservoirScanner.findCompressors(this)) {
-            if (remaining <= 0.0001f) {
-                break;
-            }
-            if (compressor.getPressureBar() > currentPipe) {
-                float available = Math.min(remaining, compressor.getPressureBar() - currentPipe);
-                remaining -= compressor.drawAir(available);
-            }
-        }
-        return requestedBar - remaining;
+        return AirReservoirScanner.drawAir(this, requestedBar, currentPipe);
     }
 
     @Override

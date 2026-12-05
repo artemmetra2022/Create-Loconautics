@@ -83,7 +83,10 @@ public final class TrainBrakes {
         // The dispatcher uses a graduated service-brake demand. It never sets brakeHold
         // while the train is moving, so the consist decelerates through the normal brake path.
         double dispatch = com.lycoris.loconautics.content.dispatcher.DispatcherTrainControl.brakeDemand(train.id());
-        double scale = Math.max(dispatch, Math.max(handScale, Math.max(soft, air)));
+        // Sources add up: a graduated air application still contributes while a
+        // handbrake or a dispatcher demand is holding the carriage. Cap at one so
+        // the combined demand never exceeds the mechanical brake limit.
+        double scale = Math.min(1.0, Math.max(dispatch, Math.max(handScale, soft)) + air);
         // Every triple valve owns the wear and temperature state of its own brake pads.
         // Use the pressure actually built in that valve's cylinder, not the train-wide
         // brake demand: a handbrake/dispatcher command alone must not wear pneumatic pads.
@@ -93,7 +96,7 @@ public final class TrainBrakes {
         if (padScan != null) {
             for (BlockPos pos : padScan.positions()) {
                 if (sub.getLevel().getBlockEntity(pos) instanceof TripleValveBlockEntity valve) {
-                    double cylinderBrake = Mth.clamp(valve.getCylinderFraction(), 0.0, 1.0);
+                    double cylinderBrake = Mth.clamp(valve.getCylinderFraction(), 0.0, 1.32);
                     valve.tickBrakePadCondition(Math.abs(train.speed()), cylinderBrake);
                     notifyBrakePadWarning(sub, valve, valve.pollBrakePadWarning());
                     padEfficiency += valve.getBrakePadEfficiency() - 1.0;

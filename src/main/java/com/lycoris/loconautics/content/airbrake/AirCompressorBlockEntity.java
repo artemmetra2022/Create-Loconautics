@@ -85,12 +85,8 @@ public class AirCompressorBlockEntity extends KineticBlockEntity {
             sendData();
         }
         boolean hasTargets = hasReservoir && hasDistributor;
-        if (!hasTargets && internalPressure > 0.0f) {
-            internalPressure = 0.0f;
-            syncedPressure = 0.0f;
-            setChanged();
-            sendData();
-        }
+        // A temporarily missing distributor stops the pump but must not destroy the
+        // air already stored in it. Replacing a nearby block used to wipe it to zero.
         boolean needsCharge = internalPressure < AirBrakeTuning.COMPRESSOR_RESUME_BAR;
         boolean allFull = internalPressure >= AirBrakeTuning.MAX_MAIN_RESERVOIR_BAR - 0.001f;
 

@@ -28,6 +28,18 @@ public class EmergencyBrakeBlockEntity extends SmartBlockEntity implements IHave
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
+    @Override
+    public void remove() {
+        AirPipeBus.remove(this);
+        super.remove();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        AirPipeBus.remove(this);
+        super.onChunkUnloaded();
+    }
+
 
     // the pipe bus only lives on the server, so the goggles read this synced copy
     private float shownPipe;

@@ -10,7 +10,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -31,9 +34,9 @@ public final class AirPipeBus {
     }
 
     private static final Map<ServerSubLevel, PipeNode> SUB_LEVEL_NODES = new WeakHashMap<>();
+    /** One representative position per connected world cluster. */
     private static final Map<ServerLevel, Map<BlockPos, PipeNode>> WORLD_NODES = new WeakHashMap<>();
-    // Exact-position cache avoids rescanning every world pipe cluster for repeated BE lookups.
-    // Entries share the same weak ServerLevel lifetime as WORLD_NODES and preserve cluster membership.
+    /** Every world pipe position must resolve to the same node as its cluster. */
     private static final Map<ServerLevel, Map<BlockPos, PipeNode>> WORLD_NODE_LOOKUPS = new WeakHashMap<>();
 
     private AirPipeBus() {
@@ -49,25 +52,53 @@ public final class AirPipeBus {
         if (sub instanceof ServerSubLevel serverSub) {
             return SUB_LEVEL_NODES.computeIfAbsent(serverSub, k -> new PipeNode());
         }
-        Map<BlockPos, PipeNode> worldMap = WORLD_NODES.computeIfAbsent(serverLevel, k -> new HashMap<>());
-        Map<BlockPos, PipeNode> lookup = WORLD_NODE_LOOKUPS.computeIfAbsent(serverLevel, k -> new HashMap<>());
-        BlockPos pos = be.getBlockPos();
-        PipeNode cached = lookup.get(pos);
+        return worldNode(serverLevel, be.getBlockPos());
+    }
+
+    private static PipeNode worldNode(ServerLevel level, BlockPos pos) {
+        Map<BlockPos, PipeNode> lookups = WORLD_NODE_LOOKUPS.computeIfAbsent(level, k -> new HashMap<>());
+        PipeNode cached = lookups.get(pos);
         if (cached != null) {
             return cached;
         }
-        for (Map.Entry<BlockPos, PipeNode> entry : worldMap.entrySet()) {
-            if (entry.getKey().distSqr(pos) <= WORLD_CLUSTER_RADIUS_SQ) {
-                PipeNode matched = entry.getValue();
-                lookup.put(pos.immutable(), matched);
-                return matched;
+
+        Map<BlockPos, PipeNode> nodes = WORLD_NODES.computeIfAbsent(level, k -> new HashMap<>());
+        List<BlockPos> nearby = new ArrayList<>();
+        for (BlockPos representative : nodes.keySet()) {
+            if (representative.distSqr(pos) <= WORLD_CLUSTER_RADIUS_SQ) {
+                nearby.add(representative);
             }
         }
-        PipeNode created = new PipeNode();
-        BlockPos key = pos.immutable();
-        worldMap.put(key, created);
-        lookup.put(key, created);
-        return created;
+
+        PipeNode target;
+        if (nearby.isEmpty()) {
+            target = new PipeNode();
+            BlockPos key = pos.immutable();
+            nodes.put(key, target);
+            lookups.put(key, target);
+            return target;
+        }
+
+        target = nodes.get(nearby.get(0));
+        for (int i = 1; i < nearby.size(); i++) {
+            BlockPos key = nearby.get(i);
+            PipeNode other = nodes.remove(key);
+            if (other == null || other == target) {
+                continue;
+            }
+            // Merge the two clusters instead of leaving a second node with a stale
+            // pressure that no newly placed pipe can ever reach.
+            target.pressureBar = (target.pressureBar + other.pressureBar) * 0.5f;
+            target.lastVentTick = Math.max(target.lastVentTick, other.lastVentTick);
+            target.lastTick = Math.max(target.lastTick, other.lastTick);
+            for (Map.Entry<BlockPos, PipeNode> entry : lookups.entrySet()) {
+                if (entry.getValue() == other) {
+                    entry.setValue(target);
+                }
+            }
+        }
+        lookups.put(pos.immutable(), target);
+        return target;
     }
 
     public static float readPipePressure(BlockEntity reader) {
@@ -77,10 +108,10 @@ public final class AirPipeBus {
 
     public static void writePipePressure(BlockEntity source, float pressureBar) {
         PipeNode node = getOrCreateNode(source);
-        if (node == null || !(source.getLevel() instanceof ServerLevel serverLevel)) {
+        if (node == null) {
             return;
         }
-        long now = serverLevel.getGameTime();
+        long now = source.getLevel().getGameTime();
         // markVented() has already consumed this tick's vent flow. Do not drain it twice.
         node.pressureBar = Mth.clamp(pressureBar, 0f, AirBrakeTuning.WORKING_PIPE_BAR);
         node.lastTick = now;
@@ -127,7 +158,28 @@ public final class AirPipeBus {
         nodeB.pressureBar = Mth.clamp(nodeB.pressureBar + transfer, 0f, AirBrakeTuning.WORKING_PIPE_BAR);
     }
 
+    /** Drops a broken pipe from the world cache. Without this the stale node keeps
+     * its pressure and a replacement block placed on the same spot inherits it. */
     public static void remove(BlockEntity source) {
-        // Node lifetime is tied to ServerSubLevel / World map weak references.
+        if (!(source.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        SubLevel sub = Sable.HELPER.getContaining(source);
+        if (sub instanceof ServerSubLevel) {
+            return; // the node lives as long as the car, and dies with it
+        }
+        Map<BlockPos, PipeNode> lookups = WORLD_NODE_LOOKUPS.get(level);
+        Map<BlockPos, PipeNode> nodes = WORLD_NODES.get(level);
+        if (lookups == null || nodes == null) {
+            return;
+        }
+        lookups.remove(source.getBlockPos());
+        Iterator<Map.Entry<BlockPos, PipeNode>> it = nodes.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<BlockPos, PipeNode> entry = it.next();
+            if (!lookups.containsValue(entry.getValue())) {
+                it.remove();
+            }
+        }
     }
 }

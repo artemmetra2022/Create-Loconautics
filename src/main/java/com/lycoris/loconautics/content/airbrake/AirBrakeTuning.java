@@ -26,10 +26,10 @@ public final class AirBrakeTuning {
     private static final int LEGACY_EMERGENCY_NOTCH = 15;
 
     /** Peak pneumatic service-brake deceleration at the reference consist mass, in m/s². */
-    public static final double SERVICE_BRAKE_MAX_DECEL_MPS2 = 0.9;
+    public static final double SERVICE_BRAKE_MAX_DECEL_MPS2 = 3.0;
 
     /** Peak pneumatic emergency-brake deceleration at the reference consist mass, in m/s². */
-    public static final double EMERGENCY_BRAKE_MAX_DECEL_MPS2 = 1.6;
+    public static final double EMERGENCY_BRAKE_MAX_DECEL_MPS2 = 6.0;
 
     /** Service cylinder pressure at a full 1.5 bar pipe drop, the old service ceiling. */
     public static final float BASE_SERVICE_CYLINDER_BAR = 3.8f;

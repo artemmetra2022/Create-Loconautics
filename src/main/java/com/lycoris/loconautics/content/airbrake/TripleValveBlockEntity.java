@@ -35,7 +35,9 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
 
     private static final float FULL_SERVICE_DROP_BAR = 1.5f;
     private static final float MAX_SERVICE_CYLINDER_BAR = 3.8f;
-    private static final float MAX_EMERGENCY_CYLINDER_BAR = 4.5f;
+    private static final float MAX_EMERGENCY_CYLINDER_BAR = 6.0f;
+    /** Slow feed used when a car has reservoirs and a distributor but no driver's brake valve. */
+    private static final float VALVELESS_CHARGE_PER_TICK = 0.08f;
     private static final float MIN_TRIGGER_DROP_BAR = 0.06f;
     private static final float RAPID_PIPE_DROP_BAR = 0.20f;
     private static final float EMERGENCY_RESET_PIPE_BAR = 4.35f;
@@ -77,6 +79,18 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public void remove() {
+        AirPipeBus.remove(this);
+        super.remove();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        AirPipeBus.remove(this);
+        super.onChunkUnloaded();
     }
 
     public float getAuxPressure() {
@@ -145,7 +159,9 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
         if (raining) ambient -= 4.0f;
         float oldWear = brakePadWear;
         float oldTemperature = brakePadTemperatureC;
-        float brake = Mth.clamp((float) appliedBrake, 0.0f, 1.0f);
+        // Heavy service can reach 5.0 bar against a 3.8 bar reference (1.32), so
+        // clamping to one would hide exactly the steps that wear pads the most.
+        float brake = Mth.clamp((float) appliedBrake, 0.0f, 1.32f);
         if (speed > 0.1 && brake > 0.01f && brakePadWear < 1.0f) {
             // The previous coefficient made wear almost invisible during ordinary trips.
             // This rate keeps maintenance gradual but lets players observe it over repeated runs.
@@ -218,7 +234,11 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
             return;
         }
 
-        if (!restoredToBus) {
+        // A first tick after a world load must not treat the difference between this
+        // valve's saved pressure and the bus as a pipe rupture. The bus is rebuilt in
+        // memory, so whichever block ticks first seeds it from its own saved value.
+        boolean firstTick = !restoredToBus;
+        if (firstTick) {
             restoredToBus = true;
             if (pipePressure > 0f) {
                 AirPipeBus.writePipePressure(this,
@@ -228,7 +248,22 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
 
         float currentPipe = Mth.clamp(AirPipeBus.readPipePressure(this),
                 0f, AirBrakeTuning.WORKING_PIPE_BAR);
-        float pipeDropThisTick = previousPipePressure - currentPipe;
+
+        // The driver's brake valve normally feeds the pipe from the main reservoir.
+        // A carriage that has a compressor, reservoirs and a distributor but no valve
+        // would otherwise sit at zero forever, with a working air supply it cannot use.
+        if (currentPipe < AirBrakeTuning.WORKING_PIPE_BAR - 0.001f
+                && !AirReservoirScanner.hasDriverValve(this)) {
+            float feed = Math.min(VALVELESS_CHARGE_PER_TICK,
+                    AirBrakeTuning.WORKING_PIPE_BAR - currentPipe);
+            float drawn = AirReservoirScanner.drawAir(this, feed, currentPipe);
+            if (drawn > 0f) {
+                AirPipeBus.writePipePressure(this, currentPipe + drawn);
+                currentPipe = AirPipeBus.readPipePressure(this);
+            }
+        }
+
+        float pipeDropThisTick = firstTick ? 0f : previousPipePressure - currentPipe;
 
         if (currentPipe > referencePipePressure) {
             referencePipePressure = currentPipe;
@@ -292,7 +327,9 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
             return;
         }
         brakeCylinderPressure += applied;
-        auxPressure = Math.max(0f, auxPressure - applied * AUX_TO_CYLINDER_RATIO);
+        // Air is conserved: every bar that enters the cylinder leaves the auxiliary
+        // reservoir. The ratio above limits the draw, it does not multiply the debit.
+        auxPressure = Math.max(0f, auxPressure - applied);
     }
 
     private void applyEmergencyBrake(float targetCylinder) {
@@ -420,7 +457,7 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
                 0f, AirBrakeTuning.WORKING_PIPE_BAR);
         if (tag.contains("BrakeCylinderPressure")) {
             brakeCylinderPressure = Mth.clamp(tag.getFloat("BrakeCylinderPressure"),
-                    0f, AirBrakeTuning.HEAVY_SERVICE_CYLINDER_BAR);
+                    0f, MAX_EMERGENCY_CYLINDER_BAR);
         } else {
             // Migrate the former normalized cylinder fraction to bar.
             brakeCylinderPressure = Mth.clamp(tag.getFloat("Cylinder"), 0f, 1f)

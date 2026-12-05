@@ -44,6 +44,18 @@ public class BrakeHoseConnectorBlockEntity extends SmartBlockEntity
         behaviours.add(new SteelCableHolderBehaviour(this, strandCapacity()));
     }
 
+    @Override
+    public void remove() {
+        AirPipeBus.remove(this);
+        super.remove();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        AirPipeBus.remove(this);
+        super.onChunkUnloaded();
+    }
+
 
     // the pipe bus only lives on the server, so the goggles read this synced copy
     private float shownPipe;

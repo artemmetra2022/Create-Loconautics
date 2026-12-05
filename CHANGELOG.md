@@ -6,6 +6,12 @@
 - Train Blueprint item: right-click a straight track and the chosen train is placed and assembled on it at once. Blueprints are datapack files (`data/<ns>/train_blueprints/*.json`, palette + blocks, copycat materials set from the palette), so new trains can be added without code. Four drafts included: Diesel Locomotive, Electric Locomotive (two Pantographs & Wires pantographs on the roof, each over an electric traction motor), Passenger Car, Boxcar, plus large 5-wide / 6-high variants (Large Diesel, Large Electric, Panorama Car, High-Cube Boxcar). Copycats+ is an optional dependency.
 
 ### Fixed
+- Air distributors sometimes sat at zero with a working compressor and a full air reservoir. Only the driver's brake valve fed the brake pipe, so a carriage without one could never charge it. A distributor now draws air from the local reservoirs itself when no driver's valve is present on the carriage.
+- Block scanning outside a sub-level looked at the six direct neighbours only. A reservoir one block diagonally from the compressor or valve was invisible, so the compressor never started and the valve could not draw air. It now scans the full 26-neighbourhood.
+- Broken brake pipe blocks left a stale pressure node behind; a replacement placed on the same spot inherited the old pressure. World clusters now merge when they come within range, lookups follow the merge, and removing a block drops its node.
+- Reloading a world could latch emergency braking: the saved pressure and the in-memory bus disagreed on the first tick and looked like a sudden pipe rupture. The first tick after a restore no longer counts as a pressure drop.
+- Replacing a neighbouring block no longer wipes the pressure stored in a running air compressor.
+- The auxiliary reservoir lost only a fraction of the air its cylinder received. Air is now conserved when a service application is made.
 - Driver's Brake Valve: lap (position 0) now really holds the brake pipe pressure. The passive pipe leak no longer runs in lap, so a lapped train no longer creeps into braking.
 - Emergency Brake stop cock and Brake Hose Connector: the goggles pressure no longer reads 0 all the time (the pipe pressure is now synced to the client).
 - Safety Unit: passing a green or yellow signal no longer trips the emergency brake. A signal now only counts as passed at danger if it was seen red from at least a few blocks away; a signal that flips to red as the car reaches it does not.
@@ -13,6 +19,8 @@
 - The floating marker glow is gone: a pure white point light sat in front of every consist and a red one behind it, both placed from the train bounds instead of from the lamps, so they hung in mid air. Only the headlight point light remains. The Marker Light blocks still light up and still emit their own block light, so the physical lamps are unaffected.
 
 ### Changed
+- Pneumatic braking is considerably stronger. Peak service deceleration goes from 0.9 to 3.0 m/s2 and emergency from 1.6 to 6.0 m/s2 at the reference mass. The deepest service step now gives about 3.9 m/s2 and an emergency application 6.0 m/s2, instead of 1.2 and 1.6. The emergency cylinder is raised from 4.5 to 6.0 bar so it is stronger than full service rather than weaker.
+- Air brake force now adds to a handbrake or dispatcher demand instead of being discarded by the maximum. Brake pad wear also sees the heavy service range instead of capping at full service.
 - Air brake service positions 7 and 8 brake slightly harder (about 3.0 -> 3.2 bar and 4.2 -> 4.4 bar brake cylinder pressure). Positions 2-6 and 9 are unchanged.
 - Locomotive Headlight and Marker Light redrawn: a banded glass lens inside a turned metal bezel, a brushed steel housing and a bolted mounting rail, and cold pale glass with a specular glint when the lamp is off. Previously the lens was a soft blob on a flat grey plate.
 - The Headlight and the Marker Light are now one block, the Locomotive Light Plate: a small mounting plate with four sockets in a 2x2 grid. Click a corner with a lamp to fit it there, so up to four lamps share a block and a headlight can sit next to a buffer light. Shift-right-click a fitted socket to cycle headlight -> white marker -> red marker; right-click with an empty hand to switch that one lamp on or off.
