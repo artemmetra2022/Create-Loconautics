@@ -52,6 +52,8 @@ Place a short, standard or tall catenary mast kit on the ground; each kit builds
 
 The electric traction motor is a Create kinetic source for a carriage. Put it on the carriage sub level and connect its output shaft to the drivetrain, then feed it the pantograph's redstone signal: 0 stops the motor, 1-15 scales it up to 256 RPM.
 
+The contact wire itself is live: in Survival, touching it kills the player with an electric spark. Masts and poles are not energised, and Creative and spectator players are safe.
+
 This is a kinetic prototype, not a simulated electrical grid. Contact detection, the redstone output and the motor are in place; a power distribution model and realistic traction control are not.
 
 ## Requirements

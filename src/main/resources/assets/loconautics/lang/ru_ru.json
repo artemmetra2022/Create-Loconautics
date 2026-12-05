@@ -2230,5 +2230,6 @@
   "block.loconautics.train_light_mount": "Вертикальное основание светильников",
   "tooltip.loconautics.train_light_controls": "ПКМ: включить или выключить свет",
   "tooltip.loconautics.train_marker_colour": "Shift + ПКМ: переключить белый/красный цвет",
-  "block.loconautics.train_light": "Плита освещения локомотива"
+  "block.loconautics.train_light": "Плита освещения локомотива",
+  "death.attack.loconautics.catenary_shock": "%1$s коснулся контактного провода под напряжением"
 }
