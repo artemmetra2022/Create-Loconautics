@@ -3,6 +3,8 @@
 ## Ver 0.1.22BETA (unreleased changes)
 
 ### Added
+- Panel gauge group for the pantograph and electric traction motor: contact state, estimated catenary current in amps and motor RPM. Current is only drawn while a pantograph on the same carriage actually touches the wire.
+- Wires built with Pantographs & Wires now shock players too. The old collision handler in `WireGraph` was fully commented out; it now uses the dedicated catenary shock damage, respects `wires.wire_entity_damage`, and ignores support wires, masts, Creative and spectator players.
 - The overhead contact wire is now live in Survival: touching it kills the player with an electric spark sound and particles. Only the contact wire is dangerous — catenary masts and poles remain inert, and Creative and spectator players are unaffected.
 - Train Blueprint item: right-click a straight track and the chosen train is placed and assembled on it at once. Blueprints are datapack files (`data/<ns>/train_blueprints/*.json`, palette + blocks, copycat materials set from the palette), so new trains can be added without code. Four drafts included: Diesel Locomotive, Electric Locomotive (two Pantographs & Wires pantographs on the roof, each over an electric traction motor), Passenger Car, Boxcar, plus large 5-wide / 6-high variants (Large Diesel, Large Electric, Panorama Car, High-Cube Boxcar). Copycats+ is an optional dependency.
 

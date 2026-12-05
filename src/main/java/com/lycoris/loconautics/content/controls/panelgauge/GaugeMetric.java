@@ -12,6 +12,8 @@ import com.lycoris.loconautics.content.airbrake.TripleValveBlockEntity;
 import com.lycoris.loconautics.content.brakes.BrakeControllerBlockEntity;
 import com.lycoris.loconautics.content.combustion.SmallEngineBlockEntity;
 import com.lycoris.loconautics.content.combustion.SmallEngineTuning;
+import com.lycoris.loconautics.content.overhead.ElectricTractionMotorBlockEntity;
+import com.lycoris.loconautics.content.overhead.PantographBlockEntity;
 import com.lycoris.loconautics.content.safety.SafetyBlockEntity;
 import com.lycoris.loconautics.content.speedometer.SpeedometerBlockEntity;
 import com.mojang.serialization.Codec;
@@ -330,7 +332,20 @@ public enum GaugeMetric implements StringRepresentable {
     TRIPLE_VALVE_EMERGENCY_RESERVOIR_PRESSURE(TripleValveBlockEntity.class,
             be -> String.format(Locale.US, "%.2f bar", be.getEmergencyReservoirPressure()),
             be -> over(be.getEmergencyReservoirPressure(), AirBrakeTuning.MAX_AUX_RESERVOIR_BAR),
-            ChatFormatting.GOLD, 21);
+            ChatFormatting.GOLD, 21),
+
+    // Catenary metrics are appended to keep all earlier saved metric ordinals stable.
+    PANTOGRAPH_CONTACT(PantographBlockEntity.class,
+            be -> Component.translatable(be.hasContact()
+                    ? "loconautics.gui.goggles.gauge_pantograph_connected"
+                    : "loconautics.gui.goggles.gauge_pantograph_disconnected").getString(),
+            be -> be.hasContact() ? 1f : 0f, ChatFormatting.GREEN, 22),
+    CATENARY_CURRENT(ElectricTractionMotorBlockEntity.class,
+            be -> String.format(Locale.US, "%.0f A", be.getCurrentA()),
+            ElectricTractionMotorBlockEntity::getCurrentFraction, ChatFormatting.AQUA, 21),
+    CATENARY_MOTOR_RPM(ElectricTractionMotorBlockEntity.class,
+            be -> String.format(Locale.US, "%,.0f RPM", Math.abs(be.getGeneratedSpeed())),
+            be -> over(Math.abs(be.getGeneratedSpeed()), 256f), ChatFormatting.AQUA, 9);
 
     public enum Group {
         FIREBOX("loconautics", "Loconautics", "Firebox", FireboxBlockEntity.class),
@@ -357,7 +372,9 @@ public enum GaugeMetric implements StringRepresentable {
         AIR_RESERVOIR("loconautics", "Loconautics", "Air Reservoir", AirReservoirBlockEntity.class),
         DRIVER_BRAKE_VALVE("loconautics", "Loconautics", "Driver's Brake Valve", DriverBrakeValveBlockEntity.class),
         TRIPLE_VALVE("loconautics", "Loconautics", "Triple Valve", TripleValveBlockEntity.class),
-        AIR_COMPRESSOR("loconautics", "Loconautics", "Air Compressor", AirCompressorBlockEntity.class);
+        AIR_COMPRESSOR("loconautics", "Loconautics", "Air Compressor", AirCompressorBlockEntity.class),
+        PANTOGRAPH("loconautics", "Loconautics", "Pantograph / Traction Motor",
+                () -> List.of(PantographBlockEntity.class, ElectricTractionMotorBlockEntity.class));
 
         private final String modId;
         private final String modName;

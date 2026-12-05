@@ -2231,5 +2231,11 @@
   "tooltip.loconautics.train_light_controls": "ПКМ: включить или выключить свет",
   "tooltip.loconautics.train_marker_colour": "Shift + ПКМ: переключить белый/красный цвет",
   "block.loconautics.train_light": "Плита освещения локомотива",
-  "death.attack.loconautics.catenary_shock": "%1$s коснулся контактного провода под напряжением"
+  "death.attack.loconautics.catenary_shock": "%1$s коснулся контактного провода под напряжением",
+  "loconautics.gui.goggles.gauge_pantograph_contact": "Контакт пантографа",
+  "loconautics.gui.goggles.gauge_pantograph_connected": "КОНТАКТ",
+  "loconautics.gui.goggles.gauge_pantograph_disconnected": "НЕТ КОНТАКТА",
+  "loconautics.gui.goggles.gauge_catenary_current": "Ток контактной сети",
+  "loconautics.gui.goggles.gauge_catenary_motor_rpm": "Обороты тягового мотора",
+  "gui.goggles.loconautics_electric_motor_current": "Ток: %1$s"
 }

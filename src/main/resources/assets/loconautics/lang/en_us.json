@@ -2231,5 +2231,11 @@
   "tooltip.loconautics.train_light_controls": "Right-click: toggle light",
   "tooltip.loconautics.train_marker_colour": "Shift + right-click: switch white/red",
   "block.loconautics.train_light": "Locomotive Light Plate",
-  "death.attack.loconautics.catenary_shock": "%1$s touched the live overhead contact wire"
+  "death.attack.loconautics.catenary_shock": "%1$s touched the live overhead contact wire",
+  "loconautics.gui.goggles.gauge_pantograph_contact": "Pantograph Contact",
+  "loconautics.gui.goggles.gauge_pantograph_connected": "CONTACT",
+  "loconautics.gui.goggles.gauge_pantograph_disconnected": "NO CONTACT",
+  "loconautics.gui.goggles.gauge_catenary_current": "Catenary Current",
+  "loconautics.gui.goggles.gauge_catenary_motor_rpm": "Traction Motor RPM",
+  "gui.goggles.loconautics_electric_motor_current": "Current: %1$s"
 }

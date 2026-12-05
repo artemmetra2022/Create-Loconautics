@@ -44,21 +44,27 @@ import de.mrjulsen.wires.network.packets.stc.WireConnectionChunkUnloadingPacketD
 import de.mrjulsen.wires.network.packets.stc.WireConnectorDataPacketData;
 import de.mrjulsen.wires.util.GraphId;
 import de.mrjulsen.wires.util.Utils;
+import com.lycoris.loconautics.content.overhead.CatenaryShockDamage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class WireGraph extends SavedData implements IWireGraph {
 
@@ -599,30 +605,55 @@ public class WireGraph extends SavedData implements IWireGraph {
 		}
     }
 
+    /** Live catenary wires shock players in Survival. Masts and support wires are inert. */
     public void checkEntityCollision(Level level, BlockPos pos, Entity entity) {
-        /*
-		if (ModServerConfig.WIRE_ENTITY_DAMAGE.get() && !level.isClientSide() && entity instanceof LivingEntity living && !(living instanceof Player player && player.getAbilities().invulnerable)) {
-            Collection<WireConnection> connections = collisionByBlock.get(pos);
-            if (connections.isEmpty()) {
-                return;
-            }
+        if (!ModServerConfig.WIRE_ENTITY_DAMAGE.get()
+                || !(level instanceof ServerLevel server)
+                || !(entity instanceof Player player)
+                || !player.isAlive() || player.isCreative() || player.isSpectator()
+                || player.getAbilities().invulnerable) {
+            return;
+        }
 
-			for (WireConnection connection : connections) {
-                Collection<WireBlockCollision> collisions = connection.getCollisionData().collisionsInBlock(pos);
-                for (WireBlockCollision collision : collisions) {
-                    Vec3 vecA = collision.entryPointA();
-                    Vec3 vecB = collision.entryPointB();
-                    double extra = 0;// TODO shockWire.getDamageRadius();
-                    AABB hitbox = entity.getBoundingBox();
-                    AABB includingExtra = hitbox.inflate(extra).move(-pos.getX(), -pos.getY(), -pos.getZ());
-                    if (includingExtra.contains(vecA) || includingExtra.contains(vecB) || includingExtra.clip(vecA, vecB).isPresent()) {
-                        entity.hurt(level.damageSources().generic(), 100);
-                    }
+        Collection<NewWireCollision> collisionsHere = collisionByBlock.get(pos);
+        if (collisionsHere.isEmpty()) {
+            return;
+        }
+
+        // The wire points are relative to the block; the player's box is moved the
+        // same way. A small inflation accounts for the wire's render thickness.
+        AABB hitbox = player.getBoundingBox()
+                .move(-pos.getX(), -pos.getY(), -pos.getZ()).inflate(0.12);
+        Vec3 point = new Vec3(pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5);
+
+        for (NewWireCollision collision : collisionsHere) {
+            WireEdge edge = getEdge(collision.getId());
+            if (edge == null || !isLiveWire(edge.getType())) {
+                continue;
+            }
+            for (WireBlockCollision wire : collision.collisionsInBlock(pos)) {
+                Vector3d a = wire.getInVector();
+                Vector3d b = wire.getOutVector();
+                Vec3 from = new Vec3(a.x, a.y, a.z);
+                Vec3 to = new Vec3(b.x, b.y, b.z);
+                if (hitbox.contains(from) || hitbox.contains(to) || hitbox.clip(from, to).isPresent()) {
+                    server.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_IMPACT,
+                            SoundSource.BLOCKS, 0.9f, 1.6f);
+                    server.sendParticles(ParticleTypes.CRIT,
+                            point.x, point.y, point.z, 14, 0.35, 0.2, 0.35, 0.5);
+                    server.sendParticles(ParticleTypes.SMOKE,
+                            point.x, point.y, point.z, 5, 0.2, 0.2, 0.2, 0.02);
+                    player.hurt(CatenaryShockDamage.of(server),
+                            player.getHealth() + player.getAbsorptionAmount() + 1000.0f);
+                    return;
                 }
             }
-		}
-        */
-	}
+        }
+    }
+
+    private static boolean isLiveWire(IWireType type) {
+        return type == ModWireRegistry.CATENARY_WIRE || type == ModWireRegistry.CATENARY_HEADSPAN;
+    }
 
     public void onChunkLoad(Level level, ChunkPos pos, Player player) {
         if (level.isClientSide()) return;
