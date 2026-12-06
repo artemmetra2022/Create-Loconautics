@@ -20,7 +20,7 @@ public class PlatformStairsBlock extends StairBlock {
     }
 
     @Override
-    protected MapCodec<? extends StairBlock> codec() {
+    public MapCodec<? extends StairBlock> codec() {
         return CODEC;
     }
 }
