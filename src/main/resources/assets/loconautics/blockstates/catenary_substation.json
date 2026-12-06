@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "loconautics:block/power/catenary_substation"
+    },
+    "axis=x": {
+      "model": "loconautics:block/power/catenary_substation",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "loconautics:block/power/catenary_substation",
+      "x": 90
+    }
+  }
+}

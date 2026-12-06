@@ -2237,5 +2237,17 @@
   "loconautics.gui.goggles.gauge_pantograph_disconnected": "НЕТ КОНТАКТА",
   "loconautics.gui.goggles.gauge_catenary_current": "Ток контактной сети",
   "loconautics.gui.goggles.gauge_catenary_motor_rpm": "Обороты тягового мотора",
-  "gui.goggles.loconautics_electric_motor_current": "Ток: %1$s"
+  "gui.goggles.loconautics_electric_motor_current": "Ток: %1$s",
+  "block.loconautics.catenary_substation": "Подстанция контактной сети",
+  "loconautics.power_substation.goggles.header": "Подстанция контактной сети",
+  "loconautics.power_substation.goggles.capacity": "Мощность: %1$s",
+  "loconautics.power_substation.goggles.demand": "Нагрузка секции: %1$s",
+  "loconautics.power_substation.goggles.voltage": "Напряжение: %1$s",
+  "loconautics.power_substation.goggles.online": "Выключатель включён",
+  "loconautics.power_substation.goggles.tripped": "Выключатель ОТКЛЮЧЁН",
+  "gui.goggles.loconautics_electric_motor_voltage": "Напряжение: %1$s",
+  "loconautics.gui.goggles.gauge_catenary_voltage": "Напряжение КС",
+  "loconautics.gui.goggles.gauge_substation_load": "Нагрузка подстанции",
+  "loconautics.gui.goggles.gauge_substation_voltage": "Напряжение подстанции",
+  "loconautics.gui.goggles.gauge_substation_demand": "Нагрузка / мощность подстанции"
 }

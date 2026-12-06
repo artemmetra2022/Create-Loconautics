@@ -1076,6 +1076,7 @@ public final class LoconauticsRegistries {
                         output.accept(com.lycoris.loconautics.content.overhead.OverheadBlocks.WIRE_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.overhead.OverheadBlocks.PANTOGRAPH_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.overhead.OverheadBlocks.ELECTRIC_MOTOR_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.power.PowerBlocks.SUBSTATION_ITEM.get());
                     })
                     .build());
 

@@ -637,6 +637,10 @@ public class WireGraph extends SavedData implements IWireGraph {
                 Vec3 from = new Vec3(a.x, a.y, a.z);
                 Vec3 to = new Vec3(b.x, b.y, b.z);
                 if (hitbox.contains(from) || hitbox.contains(to) || hitbox.clip(from, to).isPresent()) {
+                    // Dead sections, isolated feeders and tripped breakers are safe.
+                    if (!com.lycoris.loconautics.content.power.CatenaryGrid.isEnergized(server, pos)) {
+                        return;
+                    }
                     server.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_IMPACT,
                             SoundSource.BLOCKS, 0.9f, 1.6f);
                     server.sendParticles(ParticleTypes.CRIT,

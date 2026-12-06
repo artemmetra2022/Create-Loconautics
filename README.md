@@ -50,11 +50,13 @@ Train blueprints as datapack files (`data/<ns>/train_blueprints/*.json`), so new
 
 Place a short, standard or tall catenary mast kit on the ground; each kit builds a complete six-, seven- or eight-block mast, and you face along the track side when placing so the cantilever points back toward the railway. Run overhead contact wire segments from mast to mast, keeping every segment at the same height as the mast head. A pantograph on a carriage roof checks the real wire position, raises to one of three extension stages and outputs a full redstone signal while touching the contact wire.
 
-The electric traction motor is a Create kinetic source for a carriage. Put it on the carriage sub level and connect its output shaft to the drivetrain, then feed it the pantograph's redstone signal: 0 stops the motor, 1-15 scales it up to 256 RPM.
+The electric traction motor is a Create kinetic source for a carriage. Put it on the carriage sub level and connect its output shaft to the drivetrain, then feed it the pantograph's redstone signal: 0 stops the motor, 1-15 scales it up to 256 RPM. The motor only produces rotation while a pantograph on the same carriage touches a wire that is actually fed.
+
+Power comes from a catenary substation: a kinetic block whose shaft speed sets how much current the section can deliver. Connect it to the wire run it should feed. Capacity is measured in amps; a section whose motors ask for more than the substation can supply loses voltage first and then trips its breaker, de-energising the wire until it recloses. A dead section is safe to touch.
 
 The contact wire itself is live: in Survival, touching it kills the player with an electric spark. Masts and poles are not energised, and Creative and spectator players are safe. The same applies to contact wires built with the bundled Pantographs & Wires system; its `wires.wire_entity_damage` server setting can switch the shock off.
 
-A panel gauge can show the pantograph contact state, the estimated current draw in amps and the traction motor's RPM. There is no simulated electrical grid yet, so the current is derived from contact and motor speed.
+A panel gauge can show the pantograph contact state, the catenary current and voltage, and the traction motor's RPM. A separate gauge group covers the substation's load, voltage and demand against capacity.
 
 This is a kinetic prototype, not a simulated electrical grid. Contact detection, the redstone output and the motor are in place; a power distribution model and realistic traction control are not.
 

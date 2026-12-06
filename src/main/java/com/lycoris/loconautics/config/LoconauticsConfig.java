@@ -32,6 +32,10 @@ public final class LoconauticsConfig {
     public static ModConfigSpec.BooleanValue BRAKE_PAD_WEAR_ENABLED;
     public static ModConfigSpec.DoubleValue BRAKE_PAD_WEAR_RATE;
 
+    public static ModConfigSpec.DoubleValue POWER_SUBSTATION_CAPACITY_A;
+    public static ModConfigSpec.DoubleValue POWER_SUBSTATION_SU_IMPACT;
+    public static ModConfigSpec.DoubleValue POWER_NOMINAL_VOLTAGE_KV;
+
 
     public static ModConfigSpec.BooleanValue WRENCH_RELOCATION_ENABLED;
     public static ModConfigSpec.BooleanValue WRENCH_RELOCATION_DERAILED_ONLY;
@@ -498,6 +502,27 @@ public final class LoconauticsConfig {
                 .comment("Passive brake pipe pressure leak in bar per tick.")
                 .translation(TRANSLATION_PREFIX + "blocks.air_brake.leakRate")
                 .defineInRange("leakRate", 0.0005, 0.0, 0.1);
+
+        BUILDER.pop();
+
+        BUILDER.translation(TRANSLATION_PREFIX + "blocks.power_substation").push("power_substation");
+
+        POWER_SUBSTATION_CAPACITY_A = BUILDER
+                .comment("Catenary current a substation can deliver at 256 RPM, in amps.",
+                        "A section with more motor demand than this sags and then trips.")
+                .translation(TRANSLATION_PREFIX + "blocks.power_substation.capacityAmps")
+                .defineInRange("capacityAmps", 2400.0, 100.0, 20000.0);
+
+        POWER_SUBSTATION_SU_IMPACT = BUILDER
+                .comment("Stress the substation adds per RPM while it is converting rotation to power.")
+                .translation(TRANSLATION_PREFIX + "blocks.power_substation.suImpact")
+                .defineInRange("suImpact", 8.0, 0.0, 200.0);
+
+        POWER_NOMINAL_VOLTAGE_KV = BUILDER
+                .comment("Nominal catenary voltage shown on gauges, in kilovolts.",
+                        "This is a display value; the grid itself works in per-unit 0..1.")
+                .translation(TRANSLATION_PREFIX + "blocks.power_substation.nominalVoltageKv")
+                .defineInRange("nominalVoltageKv", 25.0, 0.1, 1000.0);
 
         BUILDER.pop();
 

@@ -22,9 +22,12 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
 
     private static final int CHECK_INTERVAL = 4;
 
-    private record Contact(boolean found, int reach) {
-        private static final Contact NONE = new Contact(false, 0);
+    private record Contact(boolean found, int reach, BlockPos wire) {
+        private static final Contact NONE = new Contact(false, 0, null);
     }
+
+    /** The wire cell this pantograph is touching, or null when it is down. */
+    private BlockPos contactWire;
 
     public PantographBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -38,6 +41,11 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
         return getBlockState().getValue(PantographBlock.CONTACT);
     }
 
+    /** World position of the touched wire cell, or null when the pantograph is down. */
+    public BlockPos contactWirePos() {
+        return contactWire;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -45,6 +53,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
         if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), CHECK_INTERVAL) != 0) return;
 
         Contact contact = findContact();
+        contactWire = contact.found() ? contact.wire() : null;
         BlockState state = getBlockState();
         if (state.getValue(PantographBlock.CONTACT) == contact.found()
                 && state.getValue(PantographBlock.REACH) == contact.reach()) return;
@@ -92,7 +101,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
                     double score = Math.abs(gap - blocks) + along * 0.25 + across;
                     if (score < bestScore) {
                         bestScore = score;
-                        best = new Contact(true, blocks - 3);
+                        best = new Contact(true, blocks - 3, wirePos.immutable());
                     }
                 }
             }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "SKS",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "C": {
+      "item": "create:copper_casing"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "K": {
+      "item": "create:electron_tube"
+    }
+  },
+  "result": {
+    "id": "loconautics:catenary_substation",
+    "count": 1
+  }
+}

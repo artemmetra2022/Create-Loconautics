@@ -14,6 +14,7 @@ import com.lycoris.loconautics.content.combustion.SmallEngineBlockEntity;
 import com.lycoris.loconautics.content.combustion.SmallEngineTuning;
 import com.lycoris.loconautics.content.overhead.ElectricTractionMotorBlockEntity;
 import com.lycoris.loconautics.content.overhead.PantographBlockEntity;
+import com.lycoris.loconautics.content.power.CatenarySubstationBlockEntity;
 import com.lycoris.loconautics.content.safety.SafetyBlockEntity;
 import com.lycoris.loconautics.content.speedometer.SpeedometerBlockEntity;
 import com.mojang.serialization.Codec;
@@ -345,7 +346,21 @@ public enum GaugeMetric implements StringRepresentable {
             ElectricTractionMotorBlockEntity::getCurrentFraction, ChatFormatting.AQUA, 21),
     CATENARY_MOTOR_RPM(ElectricTractionMotorBlockEntity.class,
             be -> String.format(Locale.US, "%,.0f RPM", Math.abs(be.getGeneratedSpeed())),
-            be -> over(Math.abs(be.getGeneratedSpeed()), 256f), ChatFormatting.AQUA, 9);
+            be -> over(Math.abs(be.getGeneratedSpeed()), 256f), ChatFormatting.AQUA, 9),
+    CATENARY_VOLTAGE(ElectricTractionMotorBlockEntity.class,
+            be -> String.format(Locale.US, "%.1f kV", be.getVoltageKv()),
+            ElectricTractionMotorBlockEntity::getVoltageRatio, ChatFormatting.AQUA, 21),
+
+    // Substation metrics are appended after the catenary ones for the same reason.
+    SUBSTATION_LOAD(CatenarySubstationBlockEntity.class,
+            be -> pct(be.getLoadFraction()),
+            CatenarySubstationBlockEntity::getLoadFraction, ChatFormatting.GOLD, 22),
+    SUBSTATION_VOLTAGE(CatenarySubstationBlockEntity.class,
+            be -> String.format(Locale.US, "%.1f kV", be.getVoltageKv()),
+            CatenarySubstationBlockEntity::getVoltageRatio, ChatFormatting.AQUA, 21),
+    SUBSTATION_DEMAND(CatenarySubstationBlockEntity.class,
+            be -> String.format(Locale.US, "%,.0f / %,.0f A", be.getDemandA(), be.getCapacityA()),
+            be -> be.getLoadFraction(), ChatFormatting.GOLD, 15);
 
     public enum Group {
         FIREBOX("loconautics", "Loconautics", "Firebox", FireboxBlockEntity.class),
@@ -374,7 +389,9 @@ public enum GaugeMetric implements StringRepresentable {
         TRIPLE_VALVE("loconautics", "Loconautics", "Triple Valve", TripleValveBlockEntity.class),
         AIR_COMPRESSOR("loconautics", "Loconautics", "Air Compressor", AirCompressorBlockEntity.class),
         PANTOGRAPH("loconautics", "Loconautics", "Pantograph / Traction Motor",
-                () -> List.of(PantographBlockEntity.class, ElectricTractionMotorBlockEntity.class));
+                () -> List.of(PantographBlockEntity.class, ElectricTractionMotorBlockEntity.class)),
+        POWER_SUBSTATION("loconautics", "Loconautics", "Catenary Substation",
+                CatenarySubstationBlockEntity.class);
 
         private final String modId;
         private final String modName;

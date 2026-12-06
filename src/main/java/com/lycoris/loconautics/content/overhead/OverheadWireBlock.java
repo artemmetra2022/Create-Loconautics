@@ -67,6 +67,10 @@ public class OverheadWireBlock extends RotatedPillarBlock {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
+        // A section that is dead, isolated or tripped must be safe to touch.
+        if (!com.lycoris.loconautics.content.power.CatenaryGrid.isEnergized(serverLevel, pos)) {
+            return;
+        }
         double x = pos.getX() + 0.5;
         double y = wire.minY;
         double z = pos.getZ() + 0.5;

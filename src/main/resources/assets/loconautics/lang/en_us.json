@@ -2237,5 +2237,17 @@
   "loconautics.gui.goggles.gauge_pantograph_disconnected": "NO CONTACT",
   "loconautics.gui.goggles.gauge_catenary_current": "Catenary Current",
   "loconautics.gui.goggles.gauge_catenary_motor_rpm": "Traction Motor RPM",
-  "gui.goggles.loconautics_electric_motor_current": "Current: %1$s"
+  "gui.goggles.loconautics_electric_motor_current": "Current: %1$s",
+  "block.loconautics.catenary_substation": "Catenary Substation",
+  "loconautics.power_substation.goggles.header": "Catenary Substation",
+  "loconautics.power_substation.goggles.capacity": "Capacity: %1$s",
+  "loconautics.power_substation.goggles.demand": "Section load: %1$s",
+  "loconautics.power_substation.goggles.voltage": "Voltage: %1$s",
+  "loconautics.power_substation.goggles.online": "Breaker closed",
+  "loconautics.power_substation.goggles.tripped": "Breaker TRIPPED",
+  "gui.goggles.loconautics_electric_motor_voltage": "Voltage: %1$s",
+  "loconautics.gui.goggles.gauge_catenary_voltage": "Catenary Voltage",
+  "loconautics.gui.goggles.gauge_substation_load": "Substation Load",
+  "loconautics.gui.goggles.gauge_substation_voltage": "Substation Voltage",
+  "loconautics.gui.goggles.gauge_substation_demand": "Substation Demand / Capacity"
 }
