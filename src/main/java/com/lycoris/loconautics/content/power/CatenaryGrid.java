@@ -117,7 +117,13 @@ public final class CatenaryGrid {
             return 1f;
         }
         Section section = state.sectionByWire.get(wire.asLong());
-        return section == null ? 0f : section.voltageRatio;
+        if (section != null) {
+            return section.voltageRatio;
+        }
+        // Not part of any fed section. Only treat it as dead when a substation is
+        // close enough that this wire is clearly meant to belong to its network;
+        // a substation on the other side of the world must not kill a remote line.
+        return nearbySource(state, wire) ? 0f : 1f;
     }
 
     /** True when touching this wire position should hurt. */
@@ -127,7 +133,20 @@ public final class CatenaryGrid {
             return true;
         }
         Section section = state.sectionByWire.get(wire.asLong());
-        return section != null && !section.tripped && section.voltageRatio > LIVE_THRESHOLD;
+        if (section != null) {
+            return !section.tripped && section.voltageRatio > LIVE_THRESHOLD;
+        }
+        return !nearbySource(state, wire);
+    }
+
+    private static boolean nearbySource(LevelState state, BlockPos wire) {
+        double radiusSq = 64.0 * 64.0;
+        for (CatenarySubstationBlockEntity substation : state.substations) {
+            if (substation.getBlockPos().distSqr(wire) <= radiusSq) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static float nominalVoltageKv() {
