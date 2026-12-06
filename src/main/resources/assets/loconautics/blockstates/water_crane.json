@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loconautics:block/railway/water_crane"
+    },
+    "facing=east": {
+      "model": "loconautics:block/railway/water_crane",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loconautics:block/railway/water_crane",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loconautics:block/railway/water_crane",
+      "y": 270
+    }
+  }
+}

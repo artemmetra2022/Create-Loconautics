@@ -1086,6 +1086,13 @@ public final class LoconauticsRegistries {
                         output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.BALLAST_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.SLEEPER_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.TUNNEL_LINING_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.STATION_BENCH_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.STATION_CLOCK_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.PLATFORM_RAILING_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.RETAINING_WALL_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.WATER_CRANE_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.LEVEL_CROSSING_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.CROSSING_BARRIER_ITEM.get());
                     })
                     .build());
 

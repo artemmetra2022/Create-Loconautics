@@ -2276,5 +2276,12 @@
   "block.loconautics.platform_edge": "Край платформы",
   "block.loconautics.ballast": "Балласт пути",
   "block.loconautics.sleeper": "Железнодорожная шпала",
-  "block.loconautics.tunnel_lining": "Обделка тоннеля"
+  "block.loconautics.tunnel_lining": "Обделка тоннеля",
+  "block.loconautics.station_bench": "Вокзальная скамейка",
+  "block.loconautics.station_clock": "Вокзальные часы",
+  "block.loconautics.platform_railing": "Ограждение платформы",
+  "block.loconautics.retaining_wall": "Подпорная стена",
+  "block.loconautics.water_crane": "Водозаборный кран",
+  "block.loconautics.level_crossing": "Настил железнодорожного переезда",
+  "block.loconautics.crossing_barrier": "Шлагбаум переезда"
 }

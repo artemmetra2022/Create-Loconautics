@@ -3,6 +3,7 @@
 ## Ver 0.1.22BETA (unreleased changes)
 
 ### Added
+- Station and crossing blocks: a wooden bench, a wall clock, iron platform railing, a stone retaining wall, a steam-era water crane, a level crossing surface and a redstone-operated crossing barrier. The barrier lowers its arm while powered and raises it again when the signal clears, with a lever click on each move.
 - Railway building blocks: station platform (full block, slab, stairs), platform edge coping with a white safety line and tactile strip, track ballast, timber sleepers and segmented tunnel lining. They are plain decorative blocks with no block entity, so a station can be built cheaply at any scale. Recipes, loot tables, tool tags and en/ru names are included.
 - Catenary Section Insulator: right-click a contact wire with it to split the run into two independently fed and protected sections. Without one, a long run is a single section no matter how many substations touch it.
 - Breaker protection is now visible and recoverable. A trip plays a lever click and sparks at the substation, the block's lamp turns red, and three failed auto-recloses lock the breaker out until a player right-clicks the substation to reset it.

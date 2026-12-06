@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loconautics:block/railway/station_bench"
+    },
+    "facing=east": {
+      "model": "loconautics:block/railway/station_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loconautics:block/railway/station_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loconautics:block/railway/station_bench",
+      "y": 270
+    }
+  }
+}

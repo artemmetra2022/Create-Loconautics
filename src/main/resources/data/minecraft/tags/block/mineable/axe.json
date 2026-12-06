@@ -103,6 +103,7 @@
     "loconautics:green_buffer",
     "loconautics:red_buffer",
     "loconautics:black_buffer",
-    "loconautics:sleeper"
+    "loconautics:sleeper",
+    "loconautics:station_bench"
   ]
 }

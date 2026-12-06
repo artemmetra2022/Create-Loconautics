@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:andesite"
+    }
+  },
+  "result": {
+    "id": "loconautics:level_crossing",
+    "count": 4
+  }
+}

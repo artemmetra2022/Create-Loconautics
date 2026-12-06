@@ -2276,5 +2276,12 @@
   "block.loconautics.platform_edge": "Station Platform Edge",
   "block.loconautics.ballast": "Track Ballast",
   "block.loconautics.sleeper": "Railway Sleeper",
-  "block.loconautics.tunnel_lining": "Tunnel Lining"
+  "block.loconautics.tunnel_lining": "Tunnel Lining",
+  "block.loconautics.station_bench": "Station Bench",
+  "block.loconautics.station_clock": "Station Clock",
+  "block.loconautics.platform_railing": "Platform Railing",
+  "block.loconautics.retaining_wall": "Retaining Wall",
+  "block.loconautics.water_crane": "Water Crane",
+  "block.loconautics.level_crossing": "Level Crossing Surface",
+  "block.loconautics.crossing_barrier": "Level Crossing Barrier"
 }

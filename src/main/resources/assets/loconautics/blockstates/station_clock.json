@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loconautics:block/railway/station_clock"
+    },
+    "facing=east": {
+      "model": "loconautics:block/railway/station_clock",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loconautics:block/railway/station_clock",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loconautics:block/railway/station_clock",
+      "y": 270
+    }
+  }
+}

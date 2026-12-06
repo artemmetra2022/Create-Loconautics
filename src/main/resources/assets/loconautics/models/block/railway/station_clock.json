@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "particle": "loconautics:block/railway/clock_case",
+    "face": "loconautics:block/railway/clock_face",
+    "case": "loconautics:block/railway/clock_case"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        14
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#case"
+        },
+        "up": {
+          "texture": "#case"
+        },
+        "north": {
+          "texture": "#face"
+        },
+        "south": {
+          "texture": "#case"
+        },
+        "west": {
+          "texture": "#case"
+        },
+        "east": {
+          "texture": "#case"
+        }
+      }
+    }
+  ]
+}
