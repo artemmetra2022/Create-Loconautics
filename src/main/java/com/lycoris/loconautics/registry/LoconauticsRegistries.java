@@ -1078,6 +1078,14 @@ public final class LoconauticsRegistries {
                         output.accept(com.lycoris.loconautics.content.overhead.OverheadBlocks.ELECTRIC_MOTOR_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.power.PowerBlocks.SUBSTATION_ITEM.get());
                         output.accept(com.lycoris.loconautics.content.power.PowerBlocks.SECTION_INSULATOR_ITEM.get());
+
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.PLATFORM_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.PLATFORM_SLAB_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.PLATFORM_STAIRS_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.PLATFORM_EDGE_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.BALLAST_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.SLEEPER_ITEM.get());
+                        output.accept(com.lycoris.loconautics.content.railway.RailwayBlocks.TUNNEL_LINING_ITEM.get());
                     })
                     .build());
 

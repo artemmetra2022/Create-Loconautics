@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "PW"
+  ],
+  "key": {
+    "P": {
+      "item": "loconautics:platform"
+    },
+    "W": {
+      "item": "minecraft:white_concrete"
+    }
+  },
+  "result": {
+    "id": "loconautics:platform_edge",
+    "count": 4
+  }
+}

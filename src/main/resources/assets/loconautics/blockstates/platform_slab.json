@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "loconautics:block/railway/platform_slab"
+    },
+    "type=top": {
+      "model": "loconautics:block/railway/platform_slab_top"
+    },
+    "type=double": {
+      "model": "loconautics:block/railway/platform"
+    }
+  }
+}

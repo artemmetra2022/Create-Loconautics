@@ -3,6 +3,7 @@
 ## Ver 0.1.22BETA (unreleased changes)
 
 ### Added
+- Railway building blocks: station platform (full block, slab, stairs), platform edge coping with a white safety line and tactile strip, track ballast, timber sleepers and segmented tunnel lining. They are plain decorative blocks with no block entity, so a station can be built cheaply at any scale. Recipes, loot tables, tool tags and en/ru names are included.
 - Catenary Section Insulator: right-click a contact wire with it to split the run into two independently fed and protected sections. Without one, a long run is a single section no matter how many substations touch it.
 - Breaker protection is now visible and recoverable. A trip plays a lever click and sparks at the substation, the block's lamp turns red, and three failed auto-recloses lock the breaker out until a player right-clicks the substation to reset it.
 - In-game training for the grid: Ponder scenes for the substation, the section insulator and the full substation-to-motor chain, plus three advancements (Power On, Section Break, Blackout) that follow the same order.

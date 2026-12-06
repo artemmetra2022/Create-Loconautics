@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "loconautics:block/railway/sleeper"
+    },
+    "facing=south": {
+      "model": "loconautics:block/railway/sleeper",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "loconautics:block/railway/sleeper",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "loconautics:block/railway/sleeper",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "loconautics:block/railway/platform"
+    }
+  }
+}

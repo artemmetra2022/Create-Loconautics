@@ -2269,5 +2269,12 @@
   "advancement.loconautics.section_break": "Section Break",
   "advancement.loconautics.section_break.desc": "Split a wire run with a section insulator",
   "advancement.loconautics.blackout": "Blackout",
-  "advancement.loconautics.blackout.desc": "Trip a section breaker by overloading it"
+  "advancement.loconautics.blackout.desc": "Trip a section breaker by overloading it",
+  "block.loconautics.platform": "Station Platform",
+  "block.loconautics.platform_slab": "Station Platform Slab",
+  "block.loconautics.platform_stairs": "Station Platform Stairs",
+  "block.loconautics.platform_edge": "Station Platform Edge",
+  "block.loconautics.ballast": "Track Ballast",
+  "block.loconautics.sleeper": "Railway Sleeper",
+  "block.loconautics.tunnel_lining": "Tunnel Lining"
 }

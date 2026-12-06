@@ -35,7 +35,7 @@ Analog controller, locomotive instrument panel with working gauges, dashboard, s
 Railway, dwarf, shunting and tall signals, route indicators, signal distance indicators, track switches and a dispatcher console that lists trains, block sections and events.
 
 **Schedules and stations**
-Schedules, station routing, train mail and a live map.
+Schedules, station routing, train mail and a live map. Station platforms, platform slabs and stairs, edge coping with a safety line, ballast, sleepers and tunnel lining are available as plain building blocks to construct the station itself.
 
 **Electrification**
 Catenary masts, overhead contact wire, pantographs and an electric traction motor. The full Create: Pantographs & Wires subsystem by MrJulsen is bundled, so do not install the standalone mod alongside this one.

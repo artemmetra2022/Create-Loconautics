@@ -2269,5 +2269,12 @@
   "advancement.loconautics.section_break": "Разрыв секции",
   "advancement.loconautics.section_break.desc": "Раздели участок провода секционным изолятором",
   "advancement.loconautics.blackout": "Отключение",
-  "advancement.loconautics.blackout.desc": "Отключи выключатель секции перегрузкой"
+  "advancement.loconautics.blackout.desc": "Отключи выключатель секции перегрузкой",
+  "block.loconautics.platform": "Блок платформы",
+  "block.loconautics.platform_slab": "Плита платформы",
+  "block.loconautics.platform_stairs": "Ступени платформы",
+  "block.loconautics.platform_edge": "Край платформы",
+  "block.loconautics.ballast": "Балласт пути",
+  "block.loconautics.sleeper": "Железнодорожная шпала",
+  "block.loconautics.tunnel_lining": "Обделка тоннеля"
 }

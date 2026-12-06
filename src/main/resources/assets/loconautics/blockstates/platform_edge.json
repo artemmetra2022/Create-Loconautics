@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "loconautics:block/railway/platform_edge"
+    },
+    "facing=east": {
+      "model": "loconautics:block/railway/platform_edge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "loconautics:block/railway/platform_edge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "loconautics:block/railway/platform_edge",
+      "y": 270
+    }
+  }
+}

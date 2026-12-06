@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "particle": "loconautics:block/railway/platform_side",
+    "top": "loconautics:block/railway/platform_top",
+    "bottom": "loconautics:block/railway/platform_bottom",
+    "side": "loconautics:block/railway/platform_side"
+  }
+}
