@@ -35,6 +35,20 @@ public final class PowerBlocks {
                     SUBSTATION.get()
             ).build(null));
 
+    public static final DeferredHolder<net.minecraft.world.level.block.Block, CatenarySectionInsulatorBlock>
+            SECTION_INSULATOR = LoconauticsRegistries.BLOCKS.register("catenary_section_insulator",
+            () -> new CatenarySectionInsulatorBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.TERRACOTTA_ORANGE)
+                            .strength(1.2f)
+                            .sound(SoundType.GLASS)
+                            .noOcclusion()
+            ));
+
+    public static final DeferredHolder<Item, SectionInsulatorItem> SECTION_INSULATOR_ITEM =
+            LoconauticsRegistries.ITEMS.register("catenary_section_insulator", () ->
+                    new SectionInsulatorItem(SECTION_INSULATOR.get(), new Item.Properties().stacksTo(16)));
+
     public static void init() {
     }
 }

@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.power;
 
+import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -31,12 +32,16 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
     private float demandA;
     private float voltageRatio = 1f;
     private boolean tripped;
+    private boolean lockedOut;
     private boolean registered;
+    private boolean resetRequested;
+    private boolean powerAwarded;
 
     private float syncedCapacity;
     private float syncedDemand;
     private float syncedVoltage = 1f;
     private boolean syncedTripped;
+    private boolean syncedLockedOut;
 
     public CatenarySubstationBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -67,18 +72,37 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
     }
 
     /** Called by the grid after each recompute. */
-    public void acceptGrid(float capacityA, float demandA, float voltageRatio, boolean tripped) {
+    public void acceptGrid(float capacityA, float demandA, float voltageRatio,
+                           boolean tripped, boolean lockedOut) {
         this.capacityA = capacityA;
         this.demandA = demandA;
         this.voltageRatio = voltageRatio;
         this.tripped = tripped;
+        this.lockedOut = lockedOut;
+        if (!powerAwarded && voltageRatio > 0.5f && level instanceof ServerLevel server) {
+            powerAwarded = true;
+            TrainAdvancements.powerOn(server, worldPosition);
+        }
+    }
+
+    /** Player asked for another attempt after a trip or a lockout. */
+    public void requestReset() {
+        resetRequested = true;
+        setChanged();
+    }
+
+    public boolean consumeResetRequest() {
+        boolean requested = resetRequested;
+        resetRequested = false;
+        return requested;
     }
 
     private void syncDisplay() {
         boolean changed = Math.abs(capacityA - syncedCapacity) >= SYNC_EPSILON
                 || Math.abs(demandA - syncedDemand) >= SYNC_EPSILON
                 || Math.abs(voltageRatio - syncedVoltage) >= SYNC_EPSILON
-                || tripped != syncedTripped;
+                || tripped != syncedTripped
+                || lockedOut != syncedLockedOut;
         if (!changed) {
             return;
         }
@@ -86,8 +110,23 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
         syncedDemand = demandA;
         syncedVoltage = voltageRatio;
         syncedTripped = tripped;
+        syncedLockedOut = lockedOut;
         setChanged();
         sendData();
+        updateBlockLamp();
+    }
+
+    private void updateBlockLamp() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        boolean open = tripped || lockedOut;
+        if (state.hasProperty(CatenarySubstationBlock.TRIPPED)
+                && state.getValue(CatenarySubstationBlock.TRIPPED) != open) {
+            level.setBlock(worldPosition, state.setValue(CatenarySubstationBlock.TRIPPED, open),
+                    net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
     }
 
     public float getCapacityA() {
@@ -107,7 +146,11 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
     }
 
     public boolean isTripped() {
-        return tripped;
+        return tripped || lockedOut;
+    }
+
+    public boolean isLockedOut() {
+        return lockedOut;
     }
 
     public float getLoadFraction() {
@@ -157,11 +200,12 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
                         String.format(Locale.ROOT, "%.1f kV", getVoltageKv())))
                 .withStyle(voltageRatio > 0.95f ? ChatFormatting.GREEN
                         : voltageRatio > 0.5f ? ChatFormatting.GOLD : ChatFormatting.RED));
+        String stateKey = lockedOut ? "loconautics.power_substation.goggles.locked_out"
+                : tripped ? "loconautics.power_substation.goggles.tripped"
+                : "loconautics.power_substation.goggles.online";
         tooltip.add(Component.literal(" ")
-                .append(Component.translatable(tripped
-                        ? "loconautics.power_substation.goggles.tripped"
-                        : "loconautics.power_substation.goggles.online"))
-                .withStyle(tripped ? ChatFormatting.RED : ChatFormatting.GREEN));
+                .append(Component.translatable(stateKey))
+                .withStyle(tripped || lockedOut ? ChatFormatting.RED : ChatFormatting.GREEN));
         return true;
     }
 
@@ -191,6 +235,7 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
         tag.putFloat("DemandA", demandA);
         tag.putFloat("VoltageRatio", voltageRatio);
         tag.putBoolean("Tripped", tripped);
+        tag.putBoolean("LockedOut", lockedOut);
     }
 
     @Override
@@ -200,9 +245,11 @@ public class CatenarySubstationBlockEntity extends KineticBlockEntity implements
         demandA = tag.getFloat("DemandA");
         voltageRatio = tag.contains("VoltageRatio") ? tag.getFloat("VoltageRatio") : 1f;
         tripped = tag.getBoolean("Tripped");
+        lockedOut = tag.getBoolean("LockedOut");
         syncedCapacity = capacityA;
         syncedDemand = demandA;
         syncedVoltage = voltageRatio;
         syncedTripped = tripped;
+        syncedLockedOut = lockedOut;
     }
 }

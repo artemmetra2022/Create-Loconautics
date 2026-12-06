@@ -1,0 +1,25 @@
+{
+  "parent": "loconautics:power_on",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "create:electron_tube"
+    },
+    "title": {
+      "translate": "advancement.loconautics.blackout"
+    },
+    "description": {
+      "translate": "advancement.loconautics.blackout.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -3,6 +3,9 @@
 ## Ver 0.1.22BETA (unreleased changes)
 
 ### Added
+- Catenary Section Insulator: right-click a contact wire with it to split the run into two independently fed and protected sections. Without one, a long run is a single section no matter how many substations touch it.
+- Breaker protection is now visible and recoverable. A trip plays a lever click and sparks at the substation, the block's lamp turns red, and three failed auto-recloses lock the breaker out until a player right-clicks the substation to reset it.
+- In-game training for the grid: Ponder scenes for the substation, the section insulator and the full substation-to-motor chain, plus three advancements (Power On, Section Break, Blackout) that follow the same order.
 - Catenary substation: a kinetic block that turns shaft rotation into catenary power. It energises the connected run of contact wire, so a section only has voltage while its substation is turning. Capacity scales with shaft speed, and a section whose motors ask for more current than it can supply sags first and then trips its breaker, de-energising the wire until it recloses.
 - The power grid understands both wire systems: the simplified contact wire block and Pantographs & Wires graphs. Sections are rebuilt from geometry, so placing or breaking a wire needs no extra bookkeeping. A level with no substation keeps the old always-live behaviour.
 - Panel gauge group for the pantograph and electric traction motor: contact state, real catenary current in amps, catenary voltage and motor RPM. A separate gauge group covers the substation: load, voltage and demand versus capacity.

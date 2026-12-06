@@ -54,6 +54,10 @@ The electric traction motor is a Create kinetic source for a carriage. Put it on
 
 Power comes from a catenary substation: a kinetic block whose shaft speed sets how much current the section can deliver. Connect it to the wire run it should feed. Capacity is measured in amps; a section whose motors ask for more than the substation can supply loses voltage first and then trips its breaker, de-energising the wire until it recloses. A dead section is safe to touch.
 
+Right-click a contact wire with a **Catenary Section Insulator** to split a long run into two independently fed sections. Each side then has its own capacity and its own breaker. A tripped breaker shows a red lamp on the substation; right-click the substation to reset it. After three failed automatic recloses the breaker locks out until that manual reset.
+
+The Ponder scenes on the substation, the section insulator and the electric traction motor walk through the whole chain, and the Power On / Section Break / Blackout advancements mark the same milestones.
+
 The contact wire itself is live: in Survival, touching it kills the player with an electric spark. Masts and poles are not energised, and Creative and spectator players are safe. The same applies to contact wires built with the bundled Pantographs & Wires system; its `wires.wire_entity_damage` server setting can switch the shock off.
 
 A panel gauge can show the pantograph contact state, the catenary current and voltage, and the traction motor's RPM. A separate gauge group covers the substation's load, voltage and demand against capacity.

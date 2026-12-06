@@ -2,11 +2,15 @@ package com.lycoris.loconautics.content.power;
 
 import com.lycoris.loconautics.content.overhead.ElectricTractionMotorBlockEntity;
 import com.lycoris.loconautics.content.overhead.OverheadBlocks;
+import com.lycoris.loconautics.common.advancement.TrainAdvancements;
 import de.mrjulsen.wires.graph.WireGraph;
 import de.mrjulsen.wires.graph.WireGraphManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayDeque;
@@ -42,6 +46,7 @@ public final class CatenaryGrid {
     private static final float OVERLOAD_MARGIN = 1.15f;
     private static final int TRIPS_AFTER_RECOMPUTES = 6;
     private static final int RECLOSE_TICKS = 120;
+    private static final int MAX_RECLOSE_ATTEMPTS = 3;
     private static final float LIVE_THRESHOLD = 0.05f;
 
     /** One electrical section: a connected wire run and the substations feeding it. */
@@ -52,8 +57,11 @@ public final class CatenaryGrid {
         float demandA;
         float voltageRatio = 1f;
         boolean tripped;
+        boolean lockedOut;
+        boolean trippedAnnounced;
         long recloseAt;
         int overloadStreak;
+        int recloseAttempts;
     }
 
     private static final class LevelState {
@@ -163,7 +171,7 @@ public final class CatenaryGrid {
             }
             Set<Long> wires = flood(level, substation.getBlockPos());
             if (wires.isEmpty()) {
-                substation.acceptGrid(0f, 0f, 1f, false);
+                substation.acceptGrid(0f, 0f, 1f, false, false);
                 continue;
             }
             Section section = new Section();
@@ -202,10 +210,10 @@ public final class CatenaryGrid {
 
         long now = level.getGameTime();
         for (Section section : sections) {
-            updateBreaker(section, now);
+            updateBreaker(level, section, now);
             for (CatenarySubstationBlockEntity source : section.sources) {
                 source.acceptGrid(section.capacityA, section.demandA,
-                        section.voltageRatio, section.tripped);
+                        section.voltageRatio, section.tripped, section.lockedOut);
             }
         }
 
@@ -213,11 +221,28 @@ public final class CatenaryGrid {
         state.sections.addAll(sections);
     }
 
-    private static void updateBreaker(Section section, long now) {
-        if (section.tripped && now >= section.recloseAt) {
-            // Reclose once. A fault that is still there trips it again immediately.
-            section.tripped = false;
-            section.overloadStreak = 0;
+    private static void updateBreaker(ServerLevel level, Section section, long now) {
+        // A manual reset always wins: the player has looked at the fault and wants
+        // another attempt. It clears the lockout but does not clear the overload.
+        for (CatenarySubstationBlockEntity source : section.sources) {
+            if (source.consumeResetRequest()) {
+                section.tripped = false;
+                section.lockedOut = false;
+                section.recloseAttempts = 0;
+                section.overloadStreak = 0;
+            }
+        }
+
+        if (section.tripped && !section.lockedOut && now >= section.recloseAt) {
+            section.recloseAttempts++;
+            if (section.recloseAttempts > MAX_RECLOSE_ATTEMPTS) {
+                // Three failed recloses in a row: stop hammering the section and
+                // require a human. This is what a real lockout relay does.
+                section.lockedOut = true;
+            } else {
+                section.tripped = false;
+                section.overloadStreak = 0;
+            }
         }
 
         boolean overloaded = section.capacityA > 0f
@@ -238,6 +263,27 @@ public final class CatenaryGrid {
             section.voltageRatio = 1f;
         } else {
             section.voltageRatio = Math.min(1f, section.capacityA / section.demandA);
+        }
+
+        if (section.tripped && !section.trippedAnnounced) {
+            announceBreaker(level, section, true);
+        } else if (!section.tripped && section.trippedAnnounced) {
+            announceBreaker(level, section, false);
+        }
+        section.trippedAnnounced = section.tripped;
+    }
+
+    private static void announceBreaker(ServerLevel level, Section section, boolean tripped) {
+        for (CatenarySubstationBlockEntity source : section.sources) {
+            BlockPos pos = source.getBlockPos();
+            level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS,
+                    tripped ? 0.9f : 0.6f, tripped ? 0.6f : 1.2f);
+            if (tripped) {
+                level.sendParticles(ParticleTypes.CRIT,
+                        pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
+                        12, 0.3, 0.25, 0.3, 0.4);
+                TrainAdvancements.breakerTripped(level, pos);
+            }
         }
     }
 

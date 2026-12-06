@@ -1,0 +1,25 @@
+{
+  "parent": "loconautics:power_on",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "loconautics:catenary_section_insulator"
+    },
+    "title": {
+      "translate": "advancement.loconautics.section_break"
+    },
+    "description": {
+      "translate": "advancement.loconautics.section_break.desc"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

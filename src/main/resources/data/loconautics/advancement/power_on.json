@@ -1,0 +1,25 @@
+{
+  "parent": "loconautics:root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "loconautics:catenary_substation"
+    },
+    "title": {
+      "translate": "advancement.loconautics.power_on"
+    },
+    "description": {
+      "translate": "advancement.loconautics.power_on.desc"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

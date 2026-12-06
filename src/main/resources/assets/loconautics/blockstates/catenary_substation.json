@@ -1,14 +1,25 @@
 {
   "variants": {
-    "axis=z": {
+    "axis=z,tripped=false": {
       "model": "loconautics:block/power/catenary_substation"
     },
-    "axis=x": {
+    "axis=z,tripped=true": {
+      "model": "loconautics:block/power/catenary_substation_tripped"
+    },
+    "axis=x,tripped=false": {
       "model": "loconautics:block/power/catenary_substation",
       "y": 90
     },
-    "axis=y": {
+    "axis=x,tripped=true": {
+      "model": "loconautics:block/power/catenary_substation_tripped",
+      "y": 90
+    },
+    "axis=y,tripped=false": {
       "model": "loconautics:block/power/catenary_substation",
+      "x": 90
+    },
+    "axis=y,tripped=true": {
+      "model": "loconautics:block/power/catenary_substation_tripped",
       "x": 90
     }
   }

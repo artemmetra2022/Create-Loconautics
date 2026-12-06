@@ -75,6 +75,10 @@ public final class TrainAdvancements {
     private static final ResourceLocation ANY_FUEL_WILL_DO = LoconauticsConstants.id("any_fuel_will_do");
     private static final ResourceLocation OVER_9000 = LoconauticsConstants.id("over_9000");
     private static final ResourceLocation LOCONAUTICS_CUSTOMS = LoconauticsConstants.id("loconautics_customs");
+    private static final ResourceLocation POWER_ON = LoconauticsConstants.id("power_on");
+    private static final ResourceLocation SECTION_BREAK = LoconauticsConstants.id("section_break");
+    private static final ResourceLocation BLACKOUT = LoconauticsConstants.id("blackout");
+    private static final double POWER_WITNESS_RANGE = 24.0;
     private static final String ENGINE_FUELS = "LoconauticsEngineFuels";
     private static final String ENGINE_COLORS = "LoconauticsEngineColors";
     private static final int ENGINE_WITNESS_RANGE = 16;
@@ -194,6 +198,30 @@ public final class TrainAdvancements {
             award(driver, RUN_OVER);
             if (killed) {
                 AllAdvancements.TRAIN_ROADKILL.awardTo(driver);
+            }
+        }
+    }
+
+    /** First time a section actually reaches working voltage. */
+    public static void powerOn(ServerLevel level, BlockPos at) {
+        awardNear(level, at, POWER_WITNESS_RANGE, POWER_ON);
+    }
+
+    /** A section insulator was fitted into a live wire run. */
+    public static void sectionInsulated(ServerPlayer player) {
+        award(player, SECTION_BREAK);
+    }
+
+    /** A section breaker tripped on overload. */
+    public static void breakerTripped(ServerLevel level, BlockPos at) {
+        awardNear(level, at, POWER_WITNESS_RANGE, BLACKOUT);
+    }
+
+    private static void awardNear(ServerLevel level, BlockPos at, double radius, ResourceLocation id) {
+        double radiusSq = radius * radius;
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) <= radiusSq) {
+                award(player, id);
             }
         }
     }
