@@ -63,6 +63,7 @@ public final class Loconautics {
 
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.lycoris.loconautics.content.dispatcher.DispatcherRoutes::restore);
         NeoForge.EVENT_BUS.addListener(com.lycoris.loconautics.content.dispatcher.DispatcherJournal::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
@@ -294,6 +295,7 @@ public final class Loconautics {
         runStopHook("PortalColliders", com.lycoris.loconautics.trainphysics.portal.PortalColliders::clearAll);
         runStopHook("PortalTwins", com.lycoris.loconautics.trainphysics.portal.PortalTwins::clearStaticState);
         runStopHook("PortalTrace", com.lycoris.loconautics.trainphysics.portal.PortalTrace::clearAll);
+        runStopHook("DispatcherRoutes", com.lycoris.loconautics.content.dispatcher.DispatcherRoutes::clear);
         runStopHook("DispatcherTrainControl", com.lycoris.loconautics.content.dispatcher.DispatcherTrainControl::clear);
         runStopHook("DispatcherJournal", com.lycoris.loconautics.content.dispatcher.DispatcherJournal::clear);
         runStopHook("DispatcherTrackCircuit", com.lycoris.loconautics.content.dispatcher.DispatcherTrackCircuit::clearAll);

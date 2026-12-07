@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.dispatcher;
 
 import com.lycoris.loconautics.common.railway.SignalOverrides;
+import com.lycoris.loconautics.common.railway.PointOverrides;
 import com.lycoris.loconautics.trainphysics.SableTrain;
 import com.lycoris.loconautics.trainphysics.signal.TrainSignals;
 import com.lycoris.loconautics.trainphysics.state.CreateTrainShadow;
@@ -295,13 +296,25 @@ public final class DispatcherService {
             TrackSwitchJunctions.Junction found = junction.isEmpty() ? null
                     : TrackSwitchJunctions.find(junction);
             int state = junction.isEmpty() || found == null ? DispatcherRouteEntry.UNBOUND
+                    : PointOverrides.dispatcherLocked(junction) ? DispatcherRouteEntry.ROUTE_LOCKED
                     : stand.isHeldByTrain() ? DispatcherRouteEntry.TRAIN_RESERVED
                     : stand.isForced() ? DispatcherRouteEntry.FORCED : DispatcherRouteEntry.AUTOMATIC;
             int branchCount = found == null ? 0 : found.branches().size();
             int branchNumber = found == null ? 0 : stand.branchNumber();
+            String target = found == null ? "" : stand.dispatcherTargetLabel();
+            if (state == DispatcherRouteEntry.ROUTE_LOCKED) {
+                String locked = PointOverrides.dispatcherTarget(junction);
+                for (int i = 0; i < found.branches().size(); i++) {
+                    if (found.branches().get(i).id().equals(locked)) {
+                        branchNumber = i + 1;
+                        target = BlockPos.containing(found.branches().get(i).at()).toShortString();
+                        break;
+                    }
+                }
+            }
             routes.add(new DispatcherRouteEntry(level.dimension().location().toString(),
                     stand.getBlockPos().immutable(), junction, state, branchNumber, branchCount,
-                    found == null ? "" : stand.dispatcherTargetLabel()));
+                    target));
         }
         routes.sort(Comparator.comparing(DispatcherRouteEntry::dimension)
                 .thenComparingInt(e -> e.pos().getX()).thenComparingInt(e -> e.pos().getY())

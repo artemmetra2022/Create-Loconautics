@@ -40,7 +40,7 @@ public class TransmissionScenes {
 
         scene.world().showSection(util.select().position(TRANSMISSION), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(70)
+        scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.transmission.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -50,8 +50,8 @@ public class TransmissionScenes {
         scene.world().showSection(input(util), Direction.NORTH);
         feed(scene, util);
         scene.world().setKineticSpeed(util.select().position(TRANSMISSION).add(input(util)), INPUT_RPM);
-        scene.idle(10);
-        scene.overlay().showText(60)
+        scene.idle(21);
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -59,38 +59,38 @@ public class TransmissionScenes {
         scene.idle(70);
 
         scene.world().showSection(output(util), Direction.SOUTH);
-        scene.idle(10);
-        scene.overlay().showText(60)
+        scene.idle(16);
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(2, 1, 1)));
         scene.idle(70);
 
         scene.world().showSection(util.select().position(SPEED_LEVER), Direction.EAST);
-        scene.idle(10);
-        scene.overlay().showText(70)
+        scene.idle(16);
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SPEED_LEVER));
-        scene.idle(80);
+        scene.idle(86);
 
         speed(scene, util, 4);
         scene.effects().rotationSpeedIndicator(new BlockPos(2, 1, 1));
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(2, 1, 1)));
-        scene.idle(70);
+        scene.idle(86);
 
         speed(scene, util, 15);
         scene.effects().rotationSpeedIndicator(new BlockPos(2, 1, 1));
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(2, 1, 1)));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void direction(SceneBuilder builder, SceneBuildingUtil util) {
@@ -109,7 +109,7 @@ public class TransmissionScenes {
 
         scene.world().showSection(util.select().position(DIRECTION_LEVER), Direction.WEST);
         scene.idle(10);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_7"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -124,11 +124,11 @@ public class TransmissionScenes {
         scene.effects().indicateRedstone(DIRECTION_LEVER);
         drive(scene, util, 8, true);
         scene.effects().rotationDirectionIndicator(new BlockPos(2, 1, 1));
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_8"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(2, 1, 1)));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void frequency(SceneBuilder builder, SceneBuildingUtil util) {
@@ -147,7 +147,7 @@ public class TransmissionScenes {
 
         scene.overlay().showControls(util.vector().topOf(TRANSMISSION), Pointing.DOWN, 30).rightClick();
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_9"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -155,12 +155,11 @@ public class TransmissionScenes {
         scene.idle(55);
 
         panel.show(scene);
-        scene.idle(20);
+        scene.idle(31);
         panel.mark(scene, 0);
-        scene.overlay().showText(80)
+        scene.overlay().showText(85)
                 .text(tr("loconautics.ponder.transmission.text_10"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(20);
         panel.put(scene, 0, new ItemStack(Items.GOLD_INGOT));
         scene.idle(20);
@@ -170,8 +169,7 @@ public class TransmissionScenes {
         panel.mark(scene, 1);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_11"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(20);
         panel.put(scene, 2, new ItemStack(Items.IRON_INGOT));
         scene.idle(20);
@@ -179,11 +177,10 @@ public class TransmissionScenes {
         scene.idle(70);
 
         panel.mark(scene, -1);
-        scene.overlay().showText(80)
+        scene.overlay().showText(85)
                 .text(tr("loconautics.ponder.transmission.text_12"))
                 .attachKeyFrame()
-                .colored(PonderPalette.BLUE)
-                .placeNearTarget();
+                .colored(PonderPalette.BLUE);
         scene.idle(90);
         panel.hide(scene);
         scene.idle(15);
@@ -209,17 +206,17 @@ public class TransmissionScenes {
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
         put(scene, PanelSlot.TOP_LEFT, lever(0));
-        scene.overlay().showText(70)
+        scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.transmission.text_13"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(TRANSMISSION));
-        scene.idle(80);
+        scene.idle(101);
 
         put(scene, PanelSlot.TOP_LEFT, lever(8));
         drive(scene, util, 8, false);
         scene.effects().rotationSpeedIndicator(new BlockPos(2, 1, 1));
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.transmission.text_14"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -232,7 +229,7 @@ public class TransmissionScenes {
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()));
         scene.idle(25);
         put(scene, PanelSlot.TOP_RIGHT, toggle(false));
-        scene.overlay().showText(60)
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.transmission.text_15"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -247,12 +244,12 @@ public class TransmissionScenes {
         scene.effects().rotationDirectionIndicator(new BlockPos(2, 1, 1));
         scene.idle(30);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.transmission.text_16"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(TRANSMISSION));
-        scene.idle(80);
+        scene.idle(96);
     }
 
     private static Selection input(SceneBuildingUtil util) {

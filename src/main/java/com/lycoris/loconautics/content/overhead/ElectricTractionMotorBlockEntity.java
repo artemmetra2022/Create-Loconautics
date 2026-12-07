@@ -26,6 +26,7 @@ public class ElectricTractionMotorBlockEntity extends GeneratingKineticBlockEnti
     private static final float MAX_CURRENT_A = 900f;
     private static final float IDLE_CURRENT_A = 60f;
 
+    private boolean electricalInitialized;
     private int inputSignal;
     private float outputRpm;
     private float currentA;
@@ -41,37 +42,36 @@ public class ElectricTractionMotorBlockEntity extends GeneratingKineticBlockEnti
         if (level == null || level.isClientSide) return;
 
         int signal = level.getBestNeighborSignal(worldPosition);
-        float rpm = signal == 0 ? 0f : MAX_RPM * signal / 15f;
-        refreshElectrical(rpm);
-        if (signal == inputSignal && rpm == outputRpm) return;
+        boolean contact = hasLiveCatenaryContact();
+        float rpm = contact ? MAX_RPM * signal / 15f : 0f;
+        float amps = contact ? IDLE_CURRENT_A + rpm / MAX_RPM * (MAX_CURRENT_A - IDLE_CURRENT_A) : 0f;
+        boolean rotationChanged = !electricalInitialized || rpm != outputRpm;
+        if (!rotationChanged && signal == inputSignal && contact == catenaryContact) return;
 
+        electricalInitialized = true;
         inputSignal = signal;
         outputRpm = rpm;
-        updateGeneratedRotation();
+        catenaryContact = contact;
+        currentA = amps;
+        if (rotationChanged) updateGeneratedRotation();
         sendData();
         setChanged();
     }
 
-    /** A pantograph on this carriage must actually touch the wire for current to flow. */
-    private void refreshElectrical(float rpm) {
+    /** Any live collector on this carriage can supply its traction motors. */
+    private boolean hasLiveCatenaryContact() {
         SubLevel sub = Sable.HELPER.getContaining(this);
-        boolean contact = false;
-        if (sub instanceof ServerSubLevel serverSub && !serverSub.isRemoved()) {
-            for (PantographBlockEntity pantograph
-                    : SubLevelBlocks.findAllCached(serverSub, PantographBlockEntity.class)) {
-                if (pantograph.hasContact()) {
-                    contact = true;
-                    break;
-                }
-            }
+        if (!(sub instanceof ServerSubLevel serverSub) || serverSub.isRemoved()) return false;
+
+        for (PantographBlockEntity pantograph
+                : SubLevelBlocks.findAllCached(serverSub, PantographBlockEntity.class)) {
+            if (pantograph.hasTractionContact()) return true;
         }
-        float amps = contact ? IDLE_CURRENT_A + rpm / MAX_RPM * (MAX_CURRENT_A - IDLE_CURRENT_A) : 0f;
-        if (contact == catenaryContact && Math.abs(amps - currentA) < 1f) {
-            return;
+        for (var pantograph : SubLevelBlocks.findAllCached(serverSub,
+                de.mrjulsen.paw.blockentity.PantographBlockEntity.class)) {
+            if (pantograph.hasTractionContact()) return true;
         }
-        catenaryContact = contact;
-        currentA = amps;
-        sendData();
+        return false;
     }
 
     public float getCurrentA() {
@@ -111,6 +111,11 @@ public class ElectricTractionMotorBlockEntity extends GeneratingKineticBlockEnti
                         : "gui.goggles.loconautics_electric_motor_stopped",
                 Math.round(outputRpm), inputSignal)
                 .withStyle(isPowered() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        tooltip.add(Component.translatable(!catenaryContact ? "gui.goggles.loconautics_electric_motor_no_contact"
+                        : inputSignal == 0 ? "gui.goggles.loconautics_electric_motor_no_command"
+                        : isPowered() ? "gui.goggles.loconautics_electric_motor_has_traction"
+                        : "gui.goggles.loconautics_electric_motor_contact")
+                .withStyle(catenaryContact ? ChatFormatting.AQUA : ChatFormatting.YELLOW));
         tooltip.add(Component.translatable("gui.goggles.loconautics_electric_motor_current",
                         String.format(java.util.Locale.ROOT, "%.0f A", currentA))
                 .withStyle(catenaryContact ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
@@ -120,14 +125,21 @@ public class ElectricTractionMotorBlockEntity extends GeneratingKineticBlockEnti
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putFloat("CurrentA", currentA);
-        tag.putBoolean("CatenaryContact", catenaryContact);
+        if (clientPacket) {
+            tag.putInt("InputSignal", inputSignal);
+            tag.putFloat("OutputRpm", outputRpm);
+            tag.putFloat("CurrentA", currentA);
+            tag.putBoolean("CatenaryContact", catenaryContact);
+        }
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        currentA = tag.getFloat("CurrentA");
-        catenaryContact = tag.getBoolean("CatenaryContact");
+        inputSignal = clientPacket ? tag.getInt("InputSignal") : 0;
+        outputRpm = clientPacket ? tag.getFloat("OutputRpm") : 0f;
+        currentA = clientPacket ? tag.getFloat("CurrentA") : 0f;
+        catenaryContact = clientPacket && tag.getBoolean("CatenaryContact");
+        if (!clientPacket) electricalInitialized = false;
     }
 }

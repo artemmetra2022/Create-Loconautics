@@ -59,7 +59,7 @@ public class TrainCasingScenes {
         menu.show(scene);
         scene.idle(20);
         scene.overlay().showControls(railTop, Pointing.DOWN, 40).withItem(casingStack);
-        scene.overlay().showText(70)
+        scene.overlay().showText(85)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_1").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -69,7 +69,7 @@ public class TrainCasingScenes {
         scene.overlay().showControls(railTop, Pointing.DOWN, 40).scroll();
         scene.idle(15);
         menu.select(scene, 1);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_2").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -82,7 +82,7 @@ public class TrainCasingScenes {
         scene.idle(10);
         ElementLink<WorldSectionElement> body = scene.world()
                 .showIndependentSection(util.select().position(BOGEY_A), Direction.DOWN);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_3").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -100,7 +100,7 @@ public class TrainCasingScenes {
         scene.world().showSectionAndMerge(util.select().position(CASING_A), Direction.DOWN, body);
         scene.idle(5);
         scene.world().showSectionAndMerge(util.select().position(CASING_B), Direction.DOWN, body);
-        scene.overlay().showText(70)
+        scene.overlay().showText(85)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_4").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -114,7 +114,7 @@ public class TrainCasingScenes {
                 .withItem(SimItems.HONEY_GLUE.asStack()).rightClick();
         scene.overlay().showOutline(PonderPalette.OUTPUT, "glue", glued, 110);
         scene.idle(20);
-        scene.overlay().showText(80)
+        scene.overlay().showText(85)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_5").getString())
                 .attachKeyFrame()
                 .colored(PonderPalette.OUTPUT)
@@ -132,12 +132,12 @@ public class TrainCasingScenes {
         scene.world().animateTrainStation(STATION, true);
         scene.effects().indicateSuccess(STATION);
         scene.idle(10);
-        scene.overlay().showText(80)
+        scene.overlay().showText(95)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_6").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STATION));
-        scene.idle(90);
+        scene.idle(101);
     }
 
     public static void shaft(SceneBuilder builder, SceneBuildingUtil util) {
@@ -160,7 +160,7 @@ public class TrainCasingScenes {
         scene.idle(25);
         scene.world().modifyBlocks(util.select().position(AXLE_BOGEY),
                 state -> state.setValue(BogeyShaft.SHAFTED, true), false);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_7").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -177,7 +177,7 @@ public class TrainCasingScenes {
         scene.idle(10);
         scene.world().setKineticSpeed(driven.add(util.select().position(0, 2, 2)), SHAFT_RPM);
         scene.effects().rotationSpeedIndicator(new BlockPos(1, 2, 2));
-        scene.overlay().showText(70)
+        scene.overlay().showText(105)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_8").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -186,23 +186,23 @@ public class TrainCasingScenes {
 
         scene.overlay().showControls(util.vector().topOf(AXLE_BOGEY), Pointing.DOWN, 40)
                 .rightClick().whileSneaking().withItem(AllItems.WRENCH.asStack());
-        scene.idle(25);
+        scene.idle(31);
         scene.world().modifyBlocks(util.select().position(AXLE_BOGEY),
                 state -> state.setValue(BogeyShaft.SHAFTED, false), false);
         scene.world().setKineticSpeed(util.select().fromTo(4, 2, 2, 5, 2, 2), 0);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_9").getString())
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(AXLE_BOGEY));
-        scene.idle(80);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(net.minecraft.network.chat.Component.translatable("loconautics.ponder.train_casing.text_10").getString())
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(4, 2, 2)));
-        scene.idle(70);
+        scene.idle(86);
     }
 }

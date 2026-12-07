@@ -7,6 +7,7 @@ import com.lycoris.loconautics.trainphysics.spawn.SableTrainSpawner;
 import com.simibubi.create.content.trains.track.ITrackBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -15,14 +16,15 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Right-click a track: the blueprint's blocks are placed above it and assembled into a Sable train
@@ -89,25 +91,49 @@ public class TrainBlueprintItem extends Item {
             default -> Rotation.NONE;
         };
 
+        if (template.blocks().isEmpty()) {
+            say(player, "assemble_failed");
+            return InteractionResult.FAIL;
+        }
+
         BlockPos origin = trackPos.above();
-        List<BlockPos> placed = new ArrayList<>();
+        var originals = new LinkedHashMap<BlockPos, OriginalBlock>();
         int blocked = 0;
+        BlockPos firstBlocked = null, outside = null;
+        // Snapshot every target before any block placement can change the area.
         for (var e : template.blocks()) {
             BlockPos p = origin.offset(e.pos().rotate(rot));
+            if (level.isOutsideBuildHeight(p)) {
+                if (outside == null) outside = p;
+                continue;
+            }
             BlockState existing = level.getBlockState(p);
             if (!existing.isAir() && !existing.canBeReplaced()) {
+                if (firstBlocked == null) firstBlocked = p;
                 blocked++;
+                continue;
             }
+            BlockEntity blockEntity = level.getBlockEntity(p);
+            CompoundTag data = blockEntity == null ? null : blockEntity.saveWithoutMetadata(level.registryAccess());
+            originals.put(p, new OriginalBlock(existing, data));
         }
-        if (blocked > 0) {
-            say(player, "no_room", blocked);
+        if (outside != null) {
+            say(player, "outside_height", outside.toShortString());
+            return InteractionResult.FAIL;
+        }
+        if (firstBlocked != null) {
+            say(player, "blocked_at", blocked, firstBlocked.toShortString());
             return InteractionResult.FAIL;
         }
 
         for (var e : template.blocks()) {
             BlockPos p = origin.offset(e.pos().rotate(rot));
-            level.setBlock(p, e.state().rotate(rot), 2);
-            placed.add(p);
+            BlockState state = e.state().rotate(rot);
+            if (level.getBlockState(p) != state && !level.setBlock(p, state, Block.UPDATE_CLIENTS)) {
+                restore(level, originals);
+                say(player, "assemble_failed");
+                return InteractionResult.FAIL;
+            }
             if (e.material() != null) {
                 BlockEntity be = level.getBlockEntity(p);
                 if (be != null) {
@@ -116,13 +142,13 @@ public class TrainBlueprintItem extends Item {
             }
         }
 
-        BlockPos anchor = template.anchor() != null ? origin.offset(template.anchor().rotate(rot)) : placed.get(0);
+        BlockPos anchor = template.anchor() != null
+                ? origin.offset(template.anchor().rotate(rot))
+                : originals.firstEntry().getKey();
         SableTrain train = SableTrainSpawner.assembleAt(level, anchor, Vec3.atLowerCornerOf(dir.getNormal()),
                 player.getUUID(), template.name());
         if (train == null) {
-            for (BlockPos p : placed) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-            }
+            restore(level, originals);
             say(player, "assemble_failed");
             return InteractionResult.FAIL;
         }
@@ -130,6 +156,30 @@ public class TrainBlueprintItem extends Item {
             stack.shrink(1);
         }
         return InteractionResult.CONSUME;
+    }
+
+    private record OriginalBlock(BlockState state, CompoundTag data) {}
+
+    private static void restore(ServerLevel level, LinkedHashMap<BlockPos, OriginalBlock> originals) {
+        // Restore all block states before loading data into the recreated block entities.
+        for (var entry : originals.reversed().entrySet()) {
+            BlockPos pos = entry.getKey();
+            BlockState state = entry.getValue().state();
+            if (level.getBlockState(pos) != state) {
+                level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            }
+        }
+        for (Map.Entry<BlockPos, OriginalBlock> entry : originals.entrySet()) {
+            OriginalBlock original = entry.getValue();
+            if (original.data() == null) continue;
+            BlockPos pos = entry.getKey();
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity != null && level.getBlockState(pos) == original.state()) {
+                blockEntity.loadWithComponents(original.data(), level.registryAccess());
+                blockEntity.setChanged();
+                level.sendBlockUpdated(pos, original.state(), original.state(), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     /** Horizontal rail direction facing the way the player looks, or null for diagonal/sloped rails. */

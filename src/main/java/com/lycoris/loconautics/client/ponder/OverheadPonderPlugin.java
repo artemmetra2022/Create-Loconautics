@@ -16,12 +16,12 @@ public final class OverheadPonderPlugin implements PonderPlugin {
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         helper.forComponents(OverheadBlocks.POLE_SHORT.getId(), OverheadBlocks.POLE_STANDARD.getId(),
                         OverheadBlocks.POLE_TALL.getId())
-                .addStoryBoard("small_engine", OverheadScenes::poles);
+                .addStoryBoard("overhead/workbench", OverheadScenes::poles);
         helper.forComponents(OverheadBlocks.WIRE_ITEM.getId())
-                .addStoryBoard("small_engine", OverheadScenes::wire);
+                .addStoryBoard("overhead/workbench", OverheadScenes::wire);
         helper.forComponents(OverheadBlocks.PANTOGRAPH_ITEM.getId())
-                .addStoryBoard("small_engine", OverheadScenes::pantograph);
+                .addStoryBoard("overhead/workbench", OverheadScenes::pantograph);
         helper.forComponents(OverheadBlocks.ELECTRIC_MOTOR_ITEM.getId())
-                .addStoryBoard("small_engine", OverheadScenes::motor);
+                .addStoryBoard("overhead/workbench", OverheadScenes::motor);
     }
 }

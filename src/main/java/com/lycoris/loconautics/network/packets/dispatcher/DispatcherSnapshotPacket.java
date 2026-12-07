@@ -130,7 +130,7 @@ public record DispatcherSnapshotPacket(BlockPos pos, boolean openScreen, List<Di
             int branchNumber = nonNegative(buf.readVarInt());
             int branchCount = nonNegative(buf.readVarInt());
             String target = buf.readUtf(48);
-            if (state > DispatcherRouteEntry.TRAIN_RESERVED || branchCount > 64
+            if (state > DispatcherRouteEntry.ROUTE_LOCKED || branchCount > 64
                     || branchNumber > branchCount) {
                 throw new DecoderException("invalid dispatcher route entry");
             }

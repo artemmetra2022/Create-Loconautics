@@ -42,7 +42,7 @@ public final class RailSignalScenes {
         scene.world().showSection(util.select().fromTo(0, 1, 4, 6, 1, 4), Direction.DOWN);
         scene.idle(12);
 
-        scene.overlay().showText(85)
+        scene.overlay().showText(145)
                 .text(tr("loconautics.ponder.rail_signal.text_1"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(TRACK_A));
@@ -50,8 +50,8 @@ public final class RailSignalScenes {
 
         scene.overlay().showControls(util.vector().topOf(TRACK_A), Pointing.DOWN, 45)
                 .rightClick().withItem(new ItemStack(LoconauticsRegistries.RAIL_SIGNAL_ITEM.get()));
-        scene.idle(12);
-        scene.overlay().showText(90)
+        scene.idle(56);
+        scene.overlay().showText(155)
                 .text(tr("loconautics.ponder.rail_signal.text_2"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(TRACK_A));
@@ -62,41 +62,46 @@ public final class RailSignalScenes {
         scene.idle(15);
         scene.overlay().showControls(util.vector().topOf(SIGNAL_B), Pointing.DOWN, 45)
                 .rightClick().withItem(new ItemStack(LoconauticsRegistries.RAIL_SIGNAL_ITEM.get()));
-        scene.idle(12);
-        scene.overlay().showText(95)
+        scene.idle(46);
+        scene.overlay().showText(165)
                 .text(tr("loconautics.ponder.rail_signal.text_3"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_B));
-        scene.idle(105);
+        scene.idle(171);
 
-        scene.overlay().showText(90)
+        scene.overlay().showText(145)
                 .text(tr("loconautics.ponder.rail_signal.text_4"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_A));
-        scene.idle(100);
+        scene.idle(151);
 
         scene.world().modifyBlocks(util.select().position(SIGNAL_B),
                 state -> state.setValue(RailwaySignalBlock.ASPECT, RailwaySignalBlock.Aspect.YELLOW), false);
-        scene.overlay().showText(85)
+        scene.overlay().showText(140)
                 .text(tr("loconautics.ponder.rail_signal.text_5"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_B));
-        scene.idle(95);
+        scene.idle(146);
 
         scene.world().modifyBlocks(util.select().position(SIGNAL_B),
                 state -> state.setValue(RailwaySignalBlock.ASPECT, RailwaySignalBlock.Aspect.RED)
                         .setValue(SignalBlock.POWERED, true), false);
         scene.effects().indicateRedstone(SIGNAL_B);
-        scene.overlay().showText(85)
+        scene.overlay().showText(125)
                 .text(tr("loconautics.ponder.rail_signal.text_6"))
                 .attachKeyFrame().colored(net.createmod.ponder.api.PonderPalette.RED)
                 .placeNearTarget().pointAt(util.vector().topOf(SIGNAL_B));
-        scene.idle(95);
+        scene.idle(131);
 
-        scene.overlay().showText(90)
+        scene.overlay().showText(110)
                 .text(tr("loconautics.ponder.rail_signal.text_7"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_A));
+        scene.idle(116);
+
+        scene.overlay().showText(90)
+                .text(tr("loconautics.ponder.rail_signal.text_8"))
+                .attachKeyFrame().pointAt(util.vector().topOf(SIGNAL_B));
         scene.idle(100);
     }
 

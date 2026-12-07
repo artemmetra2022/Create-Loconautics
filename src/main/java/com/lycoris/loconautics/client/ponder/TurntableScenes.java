@@ -64,12 +64,12 @@ public class TurntableScenes {
     private static final int EXIT = 8;
 
     public static void assembly(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "turntable_bearing_assembly", "Turning Tracks using Turntable Bearings");
+        CreateSceneBuilder scene = open(builder, "turntable_bearing_assembly", PonderText.get("loconautics.ponder.turntable_bearing_assembly.header"));
 
         scene.world().showSection(util.select().position(BEARING), Direction.DOWN);
         scene.idle(20);
         scene.overlay().showText(80)
-                .text("Turntable Bearings attach to the block in front of them")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_assembly.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .colored(PonderPalette.GREEN)
@@ -99,8 +99,8 @@ public class TurntableScenes {
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, end, end, 1);
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, end, end.expandTowards(-4, 1, 0), 80);
         scene.idle(10);
-        scene.overlay().showText(70)
-                .text("Use Super Glue to select the blocks that will turn with it")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_assembly.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .colored(PonderPalette.OUTPUT)
@@ -111,8 +111,8 @@ public class TurntableScenes {
                 .rightClick();
         scene.idle(7);
         assemble(scene, util, structure);
-        scene.overlay().showText(70)
-                .text("Right click the bearing to assemble them")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_assembly.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(BEARING, Direction.NORTH));
@@ -120,8 +120,8 @@ public class TurntableScenes {
 
         scene.world().showSection(chain(util, SMALL_DRIVE), Direction.WEST);
         scene.idle(10);
-        scene.overlay().showText(70)
-                .text("A cogwheel beside the bearing sets how fast it turns")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_assembly.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SMALL_COG));
@@ -131,24 +131,24 @@ public class TurntableScenes {
         scene.idle(15);
         signal(scene, util);
         turn(scene, util, 90, QUARTER_TICKS, structure);
-        scene.overlay().showText(70)
-                .text("Each Redstone pulse turns it by a set angle")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_assembly.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BUTTON));
-        scene.idle(80);
+        scene.idle(91);
 
         signal(scene, util);
         turn(scene, util, 90, QUARTER_TICKS, structure);
-        scene.overlay().showText(60)
-                .text("It holds that angle until the next pulse")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_assembly.text_6"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(2, 2, 2)));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void instructions(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "turntable_bearing_instructions", "Programming Turntable Bearings");
+        CreateSceneBuilder scene = open(builder, "turntable_bearing_instructions", PonderText.get("loconautics.ponder.turntable_bearing_instructions.header"));
 
         ElementLink<WorldSectionElement> structure = standing(scene, util);
         scene.idle(20);
@@ -158,8 +158,8 @@ public class TurntableScenes {
                 .rightClick()
                 .whileSneaking();
         scene.idle(10);
-        scene.overlay().showText(50)
-                .text("Sneak and Right click it to open its Interface")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_instructions.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(BEARING, Direction.NORTH));
@@ -171,33 +171,29 @@ public class TurntableScenes {
                 TurntableGui.await(),
                 TurntableGui.turn(45, TurntableSpeedModifier.BACK_FAST),
                 TurntableGui.end());
-        scene.idle(20);
+        scene.idle(36);
         gui.mark(scene, 0);
-        scene.overlay().showText(80)
-                .text("Turn rotates the structure by an exact angle, up to a full circle")
-                .attachKeyFrame()
-                .placeNearTarget();
-        scene.idle(90);
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_instructions.text_2"))
+                .attachKeyFrame();
+        scene.idle(106);
 
         gui.mark(scene, 3);
-        scene.overlay().showText(80)
-                .text("The arrows next to an angle set the direction and double the speed")
-                .attachKeyFrame()
-                .placeNearTarget();
-        scene.idle(90);
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_instructions.text_3"))
+                .attachKeyFrame();
+        scene.idle(91);
 
         gui.mark(scene, 1);
-        scene.overlay().showText(70)
-                .text("Delay holds it still for a set time")
-                .attachKeyFrame()
-                .placeNearTarget();
-        scene.idle(80);
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_instructions.text_4"))
+                .attachKeyFrame();
+        scene.idle(86);
 
         gui.mark(scene, 2);
-        scene.overlay().showText(80)
-                .text("Await pauses the list until the next Redstone signal")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_instructions.text_5"))
+                .attachKeyFrame();
         scene.idle(90);
 
         gui.dock(scene);
@@ -214,8 +210,8 @@ public class TurntableScenes {
         gui.mark(scene, 3);
         turn(scene, util, -45, 8, structure);
         gui.mark(scene, 4);
-        scene.overlay().showText(80)
-                .text("The list stops at End and starts over on the next signal")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_instructions.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PLATE));
@@ -223,17 +219,17 @@ public class TurntableScenes {
 
         gui.mark(scene, -1);
         gui.hide(scene);
-        scene.idle(15);
+        scene.idle(26);
     }
 
     public static void trigger(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "turntable_bearing_trigger", "Triggering Turntable Bearings");
+        CreateSceneBuilder scene = open(builder, "turntable_bearing_trigger", PonderText.get("loconautics.ponder.turntable_bearing_trigger.header"));
 
         ElementLink<WorldSectionElement> structure = standing(scene, util);
         scene.idle(20);
 
         scene.overlay().showText(80)
-                .text("This behavior can be configured using the value panel")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_trigger.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(VALUE_PANEL);
@@ -243,8 +239,8 @@ public class TurntableScenes {
 
         signal(scene, util);
         turn(scene, util, 90, QUARTER_TICKS, structure);
-        scene.overlay().showText(70)
-                .text("Pulse runs the list once for each signal")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_trigger.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BUTTON));
@@ -255,8 +251,8 @@ public class TurntableScenes {
         scene.world().toggleRedstonePower(util.select().position(BUTTON));
         powered(scene, util, true);
         scene.effects().indicateRedstone(BUTTON);
-        scene.overlay().showText(80)
-                .text("Repeat While Powered starts the list again until the signal ends")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_trigger.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PLATE));
@@ -266,24 +262,24 @@ public class TurntableScenes {
         }
         scene.world().toggleRedstonePower(util.select().position(BUTTON));
         powered(scene, util, false);
-        scene.idle(20);
+        scene.idle(116);
 
         signal(scene, util);
         turn(scene, util, 90, QUARTER_TICKS, structure);
-        scene.overlay().showText(70)
-                .text("Alternate Direction flips the turn with every signal")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_trigger.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PLATE));
         scene.idle(30);
         signal(scene, util);
         turn(scene, util, -90, QUARTER_TICKS, structure);
-        scene.idle(50);
+        scene.idle(71);
     }
 
     public static void schedule(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("turntable_bearing_schedule", "Scheduling Turntable Bearings");
+        scene.title("turntable_bearing_schedule", PonderText.get("loconautics.ponder.turntable_bearing_schedule.header"));
         scene.configureBasePlate(0, 0, 17);
         scene.scaleSceneView(.5f);
         scene.setSceneOffsetY(-1);
@@ -312,17 +308,16 @@ public class TurntableScenes {
         gui.show(scene, TurntableGui.schedule());
         scene.idle(20);
         gui.mark(scene, 0);
-        scene.overlay().showText(90)
-                .text("Setting the first instruction to Schedule lets Train Schedules turn the structure")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(120)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_schedule.text_1"))
+                .attachKeyFrame();
         scene.idle(100);
         gui.mark(scene, -1);
         gui.hide(scene);
-        scene.idle(15);
+        scene.idle(26);
 
         scene.overlay().showText(80)
-                .text("Rails on it meet the rails of the legs around it")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_schedule.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(4, 3, 2)));
@@ -347,8 +342,8 @@ public class TurntableScenes {
         scene.world().moveSection(train, util.vector().of(-DRIVE_IN, 0, 0), DRIVE_TICKS);
         scene.world().animateBogey(WIDE_BOGEY, (float) DRIVE_IN, DRIVE_TICKS);
         scene.world().animateBogey(WIDE_BOGEY_FAR, (float) DRIVE_IN, DRIVE_TICKS);
-        scene.overlay().showText(80)
-                .text("A Train carrying a Schedule for the other leg parks centered on it")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_schedule.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(WIDE_BLAZE).add(DRIVE_IN - 3, -1, 0));
@@ -356,7 +351,7 @@ public class TurntableScenes {
 
         turn(scene, util, FINAL_DRIVE, 90, QUARTER_TICKS, platform, train);
         scene.overlay().showText(80)
-                .text("It turns the Train to face that leg, no Redstone needed")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_schedule.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(4, 4, 2)));
@@ -369,24 +364,24 @@ public class TurntableScenes {
         scene.world().hideIndependentSection(train, null);
         scene.idle(DRIVE_TICKS / 2 + 30);
         turn(scene, util, FINAL_DRIVE, -90, QUARTER_TICKS, platform);
-        scene.overlay().showText(80)
-                .text("Then the Train drives off and it turns back to where it started")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_schedule.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(4, 3, 2)));
-        scene.idle(90);
+        scene.idle(96);
 
-        scene.overlay().showText(80)
-                .text("The cogwheel needs Rotational Force and the structure has to be as long as the Train")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_schedule.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(3, 1, 2)));
-        scene.idle(90);
+        scene.idle(106);
     }
 
     public static void diagonal(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = wide(builder, 17);
-        scene.title("turntable_bearing_diagonal", "Reaching Diagonal Legs with Turntable Bearings");
+        scene.title("turntable_bearing_diagonal", PonderText.get("loconautics.ponder.turntable_bearing_diagonal.header"));
 
         scene.world().showSection(util.select().position(DIAG_BEARING), Direction.DOWN);
         scene.world().showSection(chain(util, DIAG_DRIVE), Direction.WEST);
@@ -401,8 +396,8 @@ public class TurntableScenes {
         scene.world().showSection(util.select().fromTo(4, 1, 6, 4, 3, 13), Direction.NORTH);
         scene.idle(30);
 
-        scene.overlay().showText(80)
-                .text("A Turntable can turn to any angle, so a leg can leave it diagonally")
+        scene.overlay().showText(115)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_diagonal.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(8, 3, 5)));
@@ -418,20 +413,20 @@ public class TurntableScenes {
         scene.world().moveSection(train, util.vector().of(DRIVE_IN, -1, 0), 0);
         scene.world().configureCenterOfRotation(train, util.vector().centerOf(DIAG_BEARING));
         awake(scene, util, DIAG_BLAZE);
-        scene.idle(10);
+        scene.idle(61);
         scene.world().moveSection(train, util.vector().of(-DRIVE_IN, 0, 0), DRIVE_TICKS);
         scene.world().animateBogey(DIAG_BOGEY, (float) DRIVE_IN, DRIVE_TICKS);
         scene.world().animateBogey(DIAG_BOGEY_FAR, (float) DRIVE_IN, DRIVE_TICKS);
-        scene.overlay().showText(80)
-                .text("A Train whose Schedule needs the diagonal leg parks centered on the plate")
+        scene.overlay().showText(115)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_diagonal.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(DIAG_BLAZE).add(DRIVE_IN - 3, -1, 0));
-        scene.idle(DRIVE_TICKS + 40);
+        scene.idle(DRIVE_TICKS + 40 + 21);
 
         turn(scene, util, DIAG_DRIVE, 135, QUARTER_TICKS * 3 / 2, platform, train);
         scene.overlay().showText(80)
-                .text("The plate turns it by whatever angle that leg needs")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_diagonal.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(4, 4, 1)));
@@ -443,7 +438,7 @@ public class TurntableScenes {
         scene.idle(DRIVE_TICKS / 2);
         scene.world().hideIndependentSection(train, null);
         scene.overlay().showText(80)
-                .text("Then the Train drives straight onto the diagonal leg")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_diagonal.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(11, 3, 8)));
@@ -452,7 +447,7 @@ public class TurntableScenes {
 
     public static void signals(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = wide(builder, 17);
-        scene.title("turntable_bearing_signals", "Binding Train Signals to Turntable Bearings");
+        scene.title("turntable_bearing_signals", PonderText.get("loconautics.ponder.turntable_bearing_signals.header"));
 
         scene.world().showSection(util.select().position(SIGNAL_BEARING), Direction.DOWN);
         scene.world().showSection(chain(util, FINAL_DRIVE), Direction.WEST);
@@ -472,8 +467,8 @@ public class TurntableScenes {
                 .whileSneaking()
                 .withItem(AllBlocks.TRACK_SIGNAL.asStack());
         scene.idle(15);
-        scene.overlay().showText(70)
-                .text("Sneak and Right click a Turntable Bearing with a Train Signal to bind it")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_signals.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_BEARING));
@@ -484,31 +479,31 @@ public class TurntableScenes {
                 .withItem(AllBlocks.TRACK_SIGNAL.asStack());
         scene.idle(10);
         scene.world().showSection(util.select().fromTo(11, 1, 0, 11, 4, 0), Direction.DOWN);
-        scene.idle(10);
+        scene.idle(26);
         scene.world().showSection(util.select().fromTo(6, 1, 9, 6, 4, 9), Direction.DOWN);
-        scene.overlay().showText(70)
-                .text("Signals placed afterwards are linked to that bearing")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_signals.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_EAST));
-        scene.idle(80);
+        scene.idle(91);
 
         scene.world().changeSignalState(SIGNAL_EAST, SignalState.RED);
         scene.world().changeSignalState(SIGNAL_SOUTH, SignalState.RED);
         startTurn(scene, util, FINAL_DRIVE, 90, QUARTER_TICKS, platform);
-        scene.overlay().showText(80)
-                .text("Linked signals stay red while the plate is turning or holds a Train")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_signals.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_EAST));
         scene.idle(QUARTER_TICKS);
         stopTurn(scene, util, FINAL_DRIVE);
-        scene.idle(50);
+        scene.idle(76);
 
         scene.world().changeSignalState(SIGNAL_EAST, SignalState.GREEN);
         scene.world().changeSignalState(SIGNAL_SOUTH, SignalState.GREEN);
         scene.overlay().showText(80)
-                .text("They turn green again once the plate has settled")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_signals.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SIGNAL_SOUTH));
@@ -517,7 +512,7 @@ public class TurntableScenes {
 
     public static void parking(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = wide(builder, 23);
-        scene.title("turntable_bearing_parking", "Parking Trains with Turntable Bearings");
+        scene.title("turntable_bearing_parking", PonderText.get("loconautics.ponder.turntable_bearing_parking.header"));
 
         ElementLink<WorldSectionElement> platform = yard(scene, util);
         scene.world().animateTrainStation(STATION_EAST, true);
@@ -537,8 +532,8 @@ public class TurntableScenes {
             AABB box = new AABB(station);
             scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, station, box, 90);
         }
-        scene.overlay().showText(90)
-                .text("Stations on different legs can share one name, with a * to match them all")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_parking.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .colored(PonderPalette.GREEN)
@@ -550,12 +545,12 @@ public class TurntableScenes {
         scene.world().moveSection(train, util.vector().of(-DRIVE_IN, -1, 0), 0);
         scene.world().configureCenterOfRotation(train, util.vector().centerOf(YARD_BEARING));
         awake(scene, util, YARD_BLAZE);
-        scene.idle(10);
+        scene.idle(11);
         scene.world().moveSection(train, util.vector().of(DRIVE_IN, 0, 0), DRIVE_TICKS);
         scene.world().animateBogey(new BlockPos(9, 5, 11), -(float) DRIVE_IN, DRIVE_TICKS);
         scene.world().animateBogey(new BlockPos(13, 5, 11), -(float) DRIVE_IN, DRIVE_TICKS);
         scene.overlay().showText(80)
-                .text("A Train sent to that name takes a station that is free")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_parking.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
@@ -563,7 +558,7 @@ public class TurntableScenes {
 
         startTurn(scene, util, YARD_DRIVE, -90, QUARTER_TICKS, platform, train);
         scene.overlay().showText(80)
-                .text("The Turntable turns it toward the leg that has a free station")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_parking.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
@@ -578,7 +573,7 @@ public class TurntableScenes {
         scene.world().animateTrainStation(STATION_SOUTH, true);
         startTurn(scene, util, YARD_DRIVE, 90, QUARTER_TICKS, platform);
         scene.overlay().showText(80)
-                .text("The Train parks there and the plate returns to its first angle")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_parking.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STATION_SOUTH));
@@ -589,7 +584,7 @@ public class TurntableScenes {
 
     public static void maneuver(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = wide(builder, 23);
-        scene.title("turntable_bearing_maneuver", "Leaving a Parking with Turntable Bearings");
+        scene.title("turntable_bearing_maneuver", PonderText.get("loconautics.ponder.turntable_bearing_maneuver.header"));
 
         ElementLink<WorldSectionElement> platform = yard(scene, util);
         scene.world().animateTrainStation(STATION_SOUTH, true);
@@ -601,17 +596,15 @@ public class TurntableScenes {
         scene.idle(30);
 
         scene.overlay().showText(80)
-                .text("A Train parked on a dead end leg has to back out when its Schedule moves on")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_1"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(11, 3, 19)));
         scene.idle(90);
 
         startTurn(scene, util, YARD_DRIVE, 90, QUARTER_TICKS, platform);
-        scene.overlay().showText(60)
-                .text("The plate turns to meet the leg the Train waits on")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_2"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
         scene.idle(QUARTER_TICKS);
         stopTurn(scene, util, YARD_DRIVE);
@@ -620,40 +613,36 @@ public class TurntableScenes {
         ScheduleGui book = ScheduleGui.open(ScheduleGui.travel("Parking"), ScheduleGui.maneuver(50),
                 ScheduleGui.travel("Dock"));
         book.show(scene);
-        scene.idle(10);
-        scene.overlay().showText(80)
-                .text("A Maneuver instruction goes into the Schedule between two destinations")
+        scene.idle(16);
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_3"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
         book.mark(scene, 1);
-        scene.idle(90);
+        scene.idle(96);
         scene.overlay().showText(80)
-                .text("Its speed is a share of full speed, up to 75 percent")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_4"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
         scene.idle(90);
         book.mark(scene, 2);
-        scene.overlay().showText(80)
-                .text("The destination after it is where the Train maneuvers to, so it needs one")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_5"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
         scene.idle(90);
         book.hide(scene);
         scene.idle(15);
 
         scene.overlay().showText(80)
-                .text("The Train reverses out of the parking at that speed")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_6"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(11, 3, 19)));
         scene.world().animateTrainStation(STATION_SOUTH, false);
         scene.world().moveSection(parked, util.vector().of(0, 0, -8), 70);
         scene.world().animateBogey(new BlockPos(9, 5, 17), 8f, 70);
         scene.world().animateBogey(new BlockPos(13, 5, 17), 8f, 70);
-        scene.idle(80);
+        scene.idle(86);
 
         scene.world().hideIndependentSection(parked, null);
         ElementLink<WorldSectionElement> train = scene.world().showIndependentSectionImmediately(
@@ -663,17 +652,15 @@ public class TurntableScenes {
         scene.world().configureCenterOfRotation(train, util.vector().centerOf(YARD_BEARING));
         awake(scene, util, YARD_BLAZE);
         scene.overlay().showText(80)
-                .text("It stops centered on the plate")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_7"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
         scene.idle(90);
 
         startTurn(scene, util, YARD_DRIVE, -90, QUARTER_TICKS, platform, train);
-        scene.overlay().showText(80)
-                .text("The plate takes the Train and turns it to face the leg it needs next")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_8"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(YARD_BEARING.above(2)));
         scene.idle(QUARTER_TICKS);
         stopTurn(scene, util, YARD_DRIVE);
@@ -685,9 +672,8 @@ public class TurntableScenes {
         scene.idle(DRIVE_TICKS / 2);
         scene.world().hideIndependentSection(train, null);
         scene.overlay().showText(80)
-                .text("Then it drives off forward toward its next stop")
+                .text(PonderText.get("loconautics.ponder.turntable_bearing_maneuver.text_9"))
                 .attachKeyFrame()
-                .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(3, 3, 11)));
         scene.idle(DRIVE_TICKS / 2 + 80);
     }

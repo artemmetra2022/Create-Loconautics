@@ -42,6 +42,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
     private GaugePartColumn[] columns;
 
     private boolean inverted;
+    private boolean initialInverted;
 
     private int style;
 
@@ -152,7 +153,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
 
         IconButton confirm = new SelectorSpriteButton(guiLeft + SelectorPanel.CONFIRM_X,
                 guiTop + SelectorPanel.CONFIRM_Y, AllIcons.I_CONFIRM);
-        confirm.withCallback(this::onClose);
+        confirm.withCallback(this::applyAndClose);
         confirm.setToolTip(Component.translatable("gui.loconautics." + titleKey + ".done"));
         addRenderableWidget(confirm);
 
@@ -169,6 +170,7 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
             inverted = Minecraft.getInstance().level != null
                     && Minecraft.getInstance().level.getBlockEntity(panelPos) instanceof PanelBlockEntity panel
                     && panel.isInverted(slot);
+            initialInverted = inverted;
             invertButton = new SelectorSpriteButton(guiLeft + SelectorPanel.INVERT_X, guiTop + SelectorPanel.INVERT_Y,
                     AllIcons.I_FLIP);
             invertButton.withCallback(this::toggleInvert);
@@ -203,7 +205,6 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
 
     private void toggleInvert() {
         inverted = !inverted;
-        PacketDistributor.sendToServer(new PanelInvertPacket(panelPos, slot.ordinal(), inverted));
         refreshInvertButton();
     }
 
@@ -289,10 +290,11 @@ public abstract class PartSelectorScreen extends AbstractSimiContainerScreen<Pan
         return List.of(inventoryArea);
     }
 
-    @Override
-    public void onClose() {
+    private void applyAndClose() {
         if (bound && columns != null) {
             sendApply();
+            if (supportsInvert() && inverted != initialInverted)
+                PacketDistributor.sendToServer(new PanelInvertPacket(panelPos, slot.ordinal(), inverted));
         }
         if (labelBar != null) labelBar.save();
         super.onClose();

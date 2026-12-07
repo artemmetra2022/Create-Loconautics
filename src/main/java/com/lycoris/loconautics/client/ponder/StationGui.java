@@ -22,7 +22,7 @@ public final class StationGui extends AnimatedOverlayElementBase implements Defe
     private static final int IDLE = 0;
     private static final int ASSEMBLY = 1;
     private static final int OUTLINE_COLOR = 0xFF7CE08A;
-    private static final String NAME = "Track Station";
+    private static final Component NAME = Component.translatable("block.create.track_station");
 
     private final WideIconButton newTrain = new WideIconButton(84, 65, AllGuiTextures.I_NEW_TRAIN);
     private final WideIconButton sable = new WideIconButton(0, 0, SableButtonIcon.INSTANCE);

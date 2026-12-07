@@ -30,6 +30,11 @@ public class DriverBrakeValveBlockEntity extends SmartBlockEntity implements IHa
     private int notch;
     private boolean isolated;
     private float pipePressure;
+    private float savedPipePressure = Float.NaN;
+
+    float savedPipePressure() {
+        return savedPipePressure;
+    }
     private float mainPressure;
     private float syncedPipe;
     private float syncedMain;
@@ -114,7 +119,7 @@ public class DriverBrakeValveBlockEntity extends SmartBlockEntity implements IHa
 
         if (!restoredToBus) {
             restoredToBus = true;
-            if (pipePressure > 0f) {
+            if (pipePressure > 0f && !AirPipeBus.isCarPipe(this)) {
                 AirPipeBus.writePipePressure(this, Math.max(pipePressure, AirPipeBus.readPipePressure(this)));
             }
         }
@@ -242,13 +247,16 @@ public class DriverBrakeValveBlockEntity extends SmartBlockEntity implements IHa
         tag.putInt("Notch", notch);
         tag.putInt("NotchVersion", AirBrakeTuning.NOTCH_DATA_VERSION);
         tag.putBoolean("Isolated", isolated);
-        tag.putFloat("PipePressure", pipePressure);
+        tag.putFloat("PipePressure", clientPacket ? pipePressure : AirPipeBus.pressureForSave(this, pipePressure));
         tag.putFloat("MainPressure", mainPressure);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
+        if (!clientPacket) {
+            savedPipePressure = tag.contains("PipePressure") ? tag.getFloat("PipePressure") : Float.NaN;
+        }
         int savedNotch = tag.getInt("Notch");
         int notchVersion = tag.getInt("NotchVersion");
         if (notchVersion < AirBrakeTuning.NOTCH_DATA_VERSION) {

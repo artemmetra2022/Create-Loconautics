@@ -30,7 +30,7 @@ public record StatusDisplayRequestPacket(BlockPos pos) implements CustomPacketPa
                     .anyMatch(slot -> panel.getPart(slot) instanceof LocomotiveStatusPart);
             if (!installed) return;
             PacketDistributor.sendToPlayer(player,
-                    StatusDisplayOpenPacket.of(panel, LocomotiveStatusData.sample(panel)));
+                    StatusDisplayOpenPacket.of(panel, LocomotiveStatusData.sample(panel), false));
         });
     }
 }

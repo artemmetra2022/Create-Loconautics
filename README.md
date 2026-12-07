@@ -50,7 +50,7 @@ Train blueprints as datapack files (`data/<ns>/train_blueprints/*.json`), so new
 
 Place a short, standard or tall catenary mast kit on the ground; each kit builds a complete six-, seven- or eight-block mast, and you face along the track side when placing so the cantilever points back toward the railway. Run overhead contact wire segments from mast to mast, keeping every segment at the same height as the mast head. A pantograph on a carriage roof checks the real wire position, raises to one of three extension stages and outputs a full redstone signal while touching the contact wire.
 
-The electric traction motor is a Create kinetic source for a carriage. Put it on the carriage sub level and connect its output shaft to the drivetrain, then feed it the pantograph's redstone signal: 0 stops the motor, 1-15 scales it up to 256 RPM.
+The electric traction motor is a Create kinetic source for a carriage. Connect its output shaft to the drivetrain and supply a redstone command: 0 stops the motor and 1 to 15 requests up to 256 RPM. The command only produces traction while at least one Loconautics or bundled Pantographs & Wires pantograph on the same carriage actually touches the wire. If the last collector loses contact, the motor stops supplying rotation and stress capacity even if the redstone command stays on. It resumes when contact returns, provided the command is still on.
 
 The contact wire itself is live: in Survival, touching it kills the player with an electric spark. Masts and poles are not energised, and Creative and spectator players are safe. The same applies to contact wires built with the bundled Pantographs & Wires system; its `wires.wire_entity_damage` server setting can switch the shock off.
 

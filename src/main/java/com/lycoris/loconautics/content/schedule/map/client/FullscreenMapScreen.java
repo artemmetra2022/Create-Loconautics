@@ -8,6 +8,7 @@ import com.lycoris.loconautics.network.packets.dispatcher.DispatcherSnapshotPack
 import com.lycoris.loconautics.network.packets.schedule.MapColorRequestPacket;
 import com.lycoris.loconautics.network.packets.schedule.MapColorResponsePacket;
 import com.lycoris.loconautics.foundation.debug.DebugRenderTypes;
+import com.lycoris.loconautics.foundation.ui.LiveUi;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -17,6 +18,7 @@ import com.simibubi.create.compat.trainmap.TrainMapRenderer;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
@@ -77,6 +79,8 @@ public class FullscreenMapScreen extends Screen {
     private boolean showDispatcherSections = true;
     private boolean showDispatcherRoutes = true;
     private UUID followedTrain;
+    private long lastSnapshotNanos;
+    private Button trainsToggle, blocksToggle, switchesToggle, followToggle;
     /** Train selected for the details panel; selection is independent from camera-follow. */
     private UUID selectedTrain;
 
@@ -87,12 +91,12 @@ public class FullscreenMapScreen extends Screen {
     private double boxStartMx, boxStartMy, boxCurMx, boxCurMy;
 
     public FullscreenMapScreen(Screen parent, BiConsumer<MapTrackOverlay.Edge, Double> onPick) {
-        this(parent, onPick, null, List.of(), List.of(), List.of());
+        this(parent, onPick, null, List.of(), List.of(), List.of(), 0);
     }
 
     public FullscreenMapScreen(Screen parent, BiConsumer<MapTrackOverlay.Edge, Double> onPick,
                                BlockPos dispatcherTerminalPos, List<DispatcherTrainEntry> trains,
-                               List<DispatcherSectionEntry> sections, List<DispatcherRouteEntry> routes) {
+                               List<DispatcherSectionEntry> sections, List<DispatcherRouteEntry> routes, long lastSnapshotNanos) {
         super(Component.translatable("loconautics.schedule.map_title"));
         this.parent = parent;
         this.onPick = onPick;
@@ -100,6 +104,7 @@ public class FullscreenMapScreen extends Screen {
         this.dispatcherTrains = List.copyOf(trains);
         this.dispatcherSections = List.copyOf(sections);
         this.dispatcherRoutes = List.copyOf(routes);
+        this.lastSnapshotNanos = lastSnapshotNanos;
         Player p = Minecraft.getInstance().player;
         int cx = dispatcherTerminalPos != null ? dispatcherTerminalPos.getX() >> 4
                 : p != null ? p.chunkPosition().x : 0;
@@ -113,11 +118,13 @@ public class FullscreenMapScreen extends Screen {
 
     /** Receives live dispatcher snapshots while the map is open. */
     public static void acceptDispatcherSnapshot(DispatcherSnapshotPacket packet) {
-        if (active == null || active.dispatcherTerminalPos == null
-                || !active.dispatcherTerminalPos.equals(packet.pos())) return;
-        active.dispatcherTrains = List.copyOf(packet.trains());
-        active.dispatcherSections = List.copyOf(packet.sections());
-        active.dispatcherRoutes = List.copyOf(packet.routes());
+        if (!(Minecraft.getInstance().screen instanceof FullscreenMapScreen screen)
+                || screen.dispatcherTerminalPos == null || !screen.dispatcherTerminalPos.equals(packet.pos())) return;
+        screen.lastSnapshotNanos = System.nanoTime();
+        screen.dispatcherTrains = List.copyOf(packet.trains());
+        screen.dispatcherSections = List.copyOf(packet.sections());
+        screen.dispatcherRoutes = List.copyOf(packet.routes());
+        screen.updateMapControls();
     }
 
     @Override
@@ -130,6 +137,23 @@ public class FullscreenMapScreen extends Screen {
         mapWidth = Math.max(1, width - 40);
         mapHeight = Math.max(1, height - 76);
         camera.setViewportAspect(mapWidth / (double) mapHeight);
+        if (dispatcherTerminalPos != null) {
+            int gap = 4;
+            int w = Math.max(1, Math.min(112, (mapWidth - gap * 3) / 4));
+            int y = mapY + 28;
+            trainsToggle = addMapButton(mapX, y, w, () -> {
+                showDispatcherTrains = !showDispatcherTrains;
+                if (!showDispatcherTrains) { followedTrain = null; selectedTrain = null; }
+            });
+            blocksToggle = addMapButton(mapX + w + gap, y, w, () -> showDispatcherSections = !showDispatcherSections);
+            switchesToggle = addMapButton(mapX + (w + gap) * 2, y, w, () -> showDispatcherRoutes = !showDispatcherRoutes);
+            followToggle = addMapButton(mapX + (w + gap) * 3, y, w, () -> {
+                DispatcherTrainEntry train = findSelectedTrain();
+                if (train == null || LiveUi.isStale(lastSnapshotNanos)) return;
+                followedTrain = train.id().equals(followedTrain) ? null : train.id();
+            });
+            updateMapControls();
+        }
         colorsDirty = true;
         rebuildEdges();
     }
@@ -161,11 +185,14 @@ public class FullscreenMapScreen extends Screen {
         if (followedTrain != null) {
             DispatcherTrainEntry followed = findFollowedTrain();
             if (followed == null) followedTrain = null;
-            else camera.setTargetCenter(followed.x() / 16.0, followed.z() / 16.0);
+            else if (!LiveUi.isStale(lastSnapshotNanos) && isInMapArea(followed))
+                camera.setTargetCenter(followed.x() / 16.0, followed.z() / 16.0);
         }
+        updateMapControls();
         if (dispatcherTerminalPos != null && dispatcherPollTimer++ >= 20) {
             dispatcherPollTimer = 0;
-            PacketDistributor.sendToServer(new DispatcherRequestPacket(dispatcherTerminalPos));
+            if (Minecraft.getInstance().getConnection() != null)
+                PacketDistributor.sendToServer(new DispatcherRequestPacket(dispatcherTerminalPos));
         }
         if (pollTimer-- <= 0) {
             pollTimer = POLL_INTERVAL;
@@ -183,7 +210,7 @@ public class FullscreenMapScreen extends Screen {
         }
     }
 
-    private void forVisibleChunks(java.util.function.LongConsumer action) {
+    private void forVisibleChunks(java.util.function.LongPredicate action) {
         double vZ = GRID_CHUNKS / camera.getZoom();
         double vX = vZ * mapWidth / (double) mapHeight;
         int minX = Math.max(viewOriginX, (int) Math.floor(camera.getCamX() - vX / 2));
@@ -192,19 +219,20 @@ public class FullscreenMapScreen extends Screen {
         int maxZ = Math.min(viewOriginZ + GRID_CHUNKS - 1, (int) Math.ceil(camera.getCamZ() + vZ / 2));
         for (int cz = minZ; cz <= maxZ; cz++)
             for (int cx = minX; cx <= maxX; cx++)
-                action.accept(key(cx, cz));
+                if (!action.test(key(cx, cz))) return;
     }
 
     private void requestVisibleChunks() {
         List<long[]> req = new ArrayList<>(REQUEST_CAP);
         forVisibleChunks(k -> {
-            if (req.size() >= REQUEST_CAP || colors.containsKey(k)) return;
+            if (colors.containsKey(k)) return true;
 
             Integer lastRequested = requestedAt.get(k);
-            if (lastRequested != null && clientTicks - lastRequested < REQUEST_RETRY_TICKS) return;
+            if (lastRequested != null && clientTicks - lastRequested < REQUEST_RETRY_TICKS) return true;
 
             req.add(new long[]{ (int) (k >> 32), (int) k });
             requestedAt.put(k, clientTicks);
+            return req.size() < REQUEST_CAP;
         });
         if (!req.isEmpty()) CatnipServices.NETWORK.sendToServer(new MapColorRequestPacket(req));
     }
@@ -250,7 +278,6 @@ public class FullscreenMapScreen extends Screen {
         renderTracks(graphics, sx, sz, vX, vZ);
         renderNetworkEdges(graphics, sx, sz, vX, vZ);
         renderDispatcherMarkers(graphics, sx, sz, vX, vZ);
-        renderMapControls(graphics);
         renderSelectedTrainPanel(graphics);
         renderPlayerMarker(graphics, sx, sz, vX, vZ);
 
@@ -265,8 +292,10 @@ public class FullscreenMapScreen extends Screen {
         graphics.drawCenteredString(font, title, width / 2, mapY - 12, 0xFFFFFFFF);
         if (dispatcherTerminalPos != null) {
             graphics.drawCenteredString(font,
-                    Component.translatable("gui.loconautics.dispatcher.map_controls"),
+                    LiveUi.fit(font, Component.translatable("gui.loconautics.dispatcher.map_controls").getString(), width - 12),
                     width / 2, mapY + mapHeight + 7, 0xFFD0D7DE);
+            graphics.drawCenteredString(font, LiveUi.snapshotStatus(lastSnapshotNanos), width / 2,
+                    mapY + mapHeight + 20, LiveUi.isStale(lastSnapshotNanos) ? 0xFFFFC66D : 0xFF75D5A4);
         }
 
         super.render(graphics, mouseX, mouseY, partialTicks);
@@ -345,27 +374,34 @@ public class FullscreenMapScreen extends Screen {
                 mapX + 14, mapY + 13, 0xFFEAF2F6, false);
     }
 
-    private void renderMapControls(GuiGraphics graphics) {
-        if (dispatcherTerminalPos == null) return;
-        int y = mapY + 32;
-        drawToggle(graphics, mapX + 8, y, 76, "Trains", showDispatcherTrains);
-        drawToggle(graphics, mapX + 88, y, 76, "Blocks", showDispatcherSections);
-        drawToggle(graphics, mapX + 168, y, 86, "Switches", showDispatcherRoutes);
-        if (followedTrain != null) {
-            graphics.fill(mapX + mapWidth - 122, y - 2, mapX + mapWidth - 8, y + 17, 0xC0336B55);
-            graphics.drawString(font, "FOLLOWING", mapX + mapWidth - 114, y + 4, 0xFFFFFFFF, false);
-        }
+    private static Component mapText(String suffix, Object... values) {
+        return Component.translatable("gui.loconautics.dispatcher.map_" + suffix, values);
     }
 
-
-    private void drawToggle(GuiGraphics graphics, int x, int y, int w, String label, boolean enabled) {
-        int bg = enabled ? 0xC02B6A50 : 0xC0333942;
-        int border = enabled ? 0xFF63C79A : 0xFF64717C;
-        graphics.fill(x, y - 2, x + w, y + 17, bg);
-        graphics.renderOutline(x, y - 2, w, 19, border);
-        graphics.drawString(font, (enabled ? "ON " : "OFF ") + label, x + 5, y + 4, enabled ? 0xFFBFFFE0 : 0xFFD0D7DE, false);
+    private Button addMapButton(int x, int y, int w, Runnable action) {
+        return addRenderableWidget(Button.builder(Component.empty(), button -> {
+            action.run();
+            updateMapControls();
+        }).bounds(x, y, w, 20).build());
     }
 
+    private void updateMapControls() {
+        if (trainsToggle == null) return;
+        trainsToggle.setMessage(mapText("layer", mapText("trains"), mapText(showDispatcherTrains ? "on" : "off")));
+        blocksToggle.setMessage(mapText("layer", mapText("blocks"), mapText(showDispatcherSections ? "on" : "off")));
+        switchesToggle.setMessage(mapText("layer", mapText("switches"), mapText(showDispatcherRoutes ? "on" : "off")));
+        boolean followingSelection = selectedTrain != null && selectedTrain.equals(followedTrain);
+        followToggle.setMessage(mapText(followingSelection ? "unfollow" : "follow"));
+        followToggle.active = findSelectedTrain() != null && !LiveUi.isStale(lastSnapshotNanos);
+    }
+
+    private boolean isInMapArea(DispatcherTrainEntry train) {
+        double x = train.x() / 16.0, z = train.z() / 16.0;
+        return Minecraft.getInstance().level != null
+                && train.dimension().equals(Minecraft.getInstance().level.dimension().location().toString())
+                && x >= viewOriginX && x < viewOriginX + GRID_CHUNKS
+                && z >= viewOriginZ && z < viewOriginZ + GRID_CHUNKS;
+    }
 
     private DispatcherTrainEntry findFollowedTrain() {
         if (followedTrain == null) return null;
@@ -391,9 +427,8 @@ public class FullscreenMapScreen extends Screen {
         }
         if (closest == null) return false;
         selectedTrain = closest.id();
-        if (closest.id().equals(followedTrain)) followedTrain = null;
-        else followedTrain = closest.id();
-        if (followedTrain != null) camera.setTargetCenter(closest.x() / 16.0, closest.z() / 16.0);
+        if (!closest.id().equals(followedTrain)) followedTrain = null;
+        updateMapControls();
         return true;
     }
 
@@ -401,23 +436,31 @@ public class FullscreenMapScreen extends Screen {
         DispatcherTrainEntry train = findSelectedTrain();
         if (train == null || dispatcherTerminalPos == null) return;
 
-        int panelWidth = Math.min(196, Math.max(150, mapWidth - 24));
+        int panelWidth = Math.min(196, Math.max(1, mapWidth - 24));
         int x = mapX + mapWidth - panelWidth - 12;
-        int y = mapY + 56;
-        int panelHeight = 112;
+        int y = mapY + 51;
+        int panelHeight = 103;
         graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xE5101822);
         graphics.renderOutline(x, y, panelWidth, panelHeight, 0xFF7568E8);
         graphics.fill(x + 1, y + 1, x + panelWidth - 1, y + 4, 0xFF8C72FF);
 
-        String name = train.name() == null || train.name().isBlank() ? "Train" : train.name();
-        String type = train.type() == null || train.type().isBlank() ? "Unknown type" : train.type();
-        graphics.drawString(font, trimText(name, panelWidth - 14), x + 7, y + 9, 0xFFF4F6FF, false);
-        graphics.drawString(font, trimText(type, panelWidth - 14), x + 7, y + 22, 0xFFB7C2D3, false);
-        graphics.drawString(font, "State: " + trainStateName(train.state()), x + 7, y + 38, stateColor(train.state()), false);
-        graphics.drawString(font, String.format(java.util.Locale.ROOT, "Speed: %.1f", train.speed()), x + 7, y + 51, 0xFFEAF2F6, false);
-        graphics.drawString(font, "Sections: " + train.occupiedSections() + " occupied / " + train.reservedSections() + " reserved", x + 7, y + 64, 0xFFD0D7DE, false);
-        graphics.drawString(font, "Pos: " + train.x() + ", " + train.y() + ", " + train.z(), x + 7, y + 77, 0xFFD0D7DE, false);
-        graphics.drawString(font, followedTrain != null && followedTrain.equals(train.id()) ? "Camera: Following" : "Camera: Free", x + 7, y + 90, 0xFFB9A8FF, false);
+        String name = train.name() == null || train.name().isBlank() ? mapText("train").getString() : train.name();
+        Component type = Component.literal("create".equals(train.type()) ? "Create"
+                : "loconautics".equals(train.type()) ? "Loconautics" : mapText("unknown_type").getString());
+        drawMapRow(graphics, x, y + 9, panelWidth, Component.literal(name), 0xFFF4F6FF);
+        drawMapRow(graphics, x, y + 22, panelWidth, type, 0xFFB7C2D3);
+        drawMapRow(graphics, x, y + 38, panelWidth, mapText("state", trainStateName(train.state())), stateColor(train.state()));
+        drawMapRow(graphics, x, y + 51, panelWidth, mapText("speed", LiveUi.speed(train.speed())), 0xFFEAF2F6);
+        drawMapRow(graphics, x, y + 64, panelWidth, mapText("sections", train.occupiedSections(), train.reservedSections()), 0xFFD0D7DE);
+        drawMapRow(graphics, x, y + 77, panelWidth, mapText("position", train.x(), train.y(), train.z()), 0xFFD0D7DE);
+        String cameraState = LiveUi.isStale(lastSnapshotNanos) ? "camera_stale"
+                : !isInMapArea(train) ? "outside"
+                : train.id().equals(followedTrain) ? "following" : "free";
+        drawMapRow(graphics, x, y + 90, panelWidth, mapText(cameraState), 0xFFB9A8FF);
+    }
+
+    private void drawMapRow(GuiGraphics graphics, int x, int y, int w, Component line, int color) {
+        graphics.drawString(font, LiveUi.fit(font, line.getString(), w - 14), x + 7, y, color, false);
     }
 
 
@@ -429,14 +472,14 @@ public class FullscreenMapScreen extends Screen {
     }
 
 
-    private static String trainStateName(int state) {
-        return switch (state) {
-            case DispatcherTrainEntry.MOVING -> "Moving";
-            case DispatcherTrainEntry.WAITING -> "Waiting";
-            case DispatcherTrainEntry.DERAILED -> "Derailed";
-            case DispatcherTrainEntry.DISPATCH_HELD -> "Dispatch held";
-            default -> "Stopped";
-        };
+    private static Component trainStateName(int state) {
+        return Component.translatable("gui.loconautics.dispatcher.state_" + switch (state) {
+            case DispatcherTrainEntry.MOVING -> "moving";
+            case DispatcherTrainEntry.WAITING -> "waiting";
+            case DispatcherTrainEntry.DERAILED -> "derailed";
+            case DispatcherTrainEntry.DISPATCH_HELD -> "held";
+            default -> "stopped";
+        });
     }
 
 
@@ -448,15 +491,6 @@ public class FullscreenMapScreen extends Screen {
             case DispatcherTrainEntry.MOVING -> 0xFF8C72FF;
             default -> 0xFFEAF2F6;
         };
-    }
-
-
-    private String trimText(String value, int maxWidth) {
-        if (font.width(value) <= maxWidth) return value;
-        String ellipsis = "...";
-        int end = value.length();
-        while (end > 1 && font.width(value.substring(0, end) + ellipsis) > maxWidth) end--;
-        return value.substring(0, end) + ellipsis;
     }
 
 
@@ -478,16 +512,6 @@ public class FullscreenMapScreen extends Screen {
         if (selected) graphics.renderOutline(x - radius - 2, y - radius - 2, radius * 2 + 5, radius * 2 + 5, 0xFFBDAEFF);
     }
 
-
-    private boolean handleMapControlClick(double mouseX, double mouseY) {
-        if (dispatcherTerminalPos == null) return false;
-        int y = mapY + 32;
-        if (mouseY < y - 2 || mouseY >= y + 17) return false;
-        if (mouseX >= mapX + 8 && mouseX < mapX + 84) { showDispatcherTrains = !showDispatcherTrains; if (!showDispatcherTrains) { followedTrain = null; selectedTrain = null; } return true; }
-        if (mouseX >= mapX + 88 && mouseX < mapX + 164) { showDispatcherSections = !showDispatcherSections; return true; }
-        if (mouseX >= mapX + 168 && mouseX < mapX + 254) { showDispatcherRoutes = !showDispatcherRoutes; return true; }
-        return false;
-    }
 
     private void drawDispatcherMarker(GuiGraphics graphics, int blockX, int blockZ,
                                       double sx, double sz, double vX, double vZ, int color, int size) {
@@ -626,8 +650,9 @@ public class FullscreenMapScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (!inMap(mx, my)) return super.mouseClicked(mx, my, button);
-        if (button == 0 && handleMapControlClick(mx, my)) return true;
+        if (super.mouseClicked(mx, my, button)) return true;
+        if (!inMap(mx, my)) return false;
+        if (button == 0 && followToggle != null && followToggle.isMouseOver(mx, my)) return true;
         if (button == 0 && trySelectTrainAt(mx, my)) return true;
 
         // The dispatcher map is a navigation surface: both primary and secondary
@@ -658,7 +683,11 @@ public class FullscreenMapScreen extends Screen {
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (panning && button == panButton) {
-            if (Math.abs(mx - panStartMx) > 2 || Math.abs(my - panStartMy) > 2) panMoved = true;
+            if (Math.abs(mx - panStartMx) > 2 || Math.abs(my - panStartMy) > 2) {
+                panMoved = true;
+                followedTrain = null;
+                updateMapControls();
+            }
             double visibleZ = GRID_CHUNKS / camera.getZoom();
             double visibleX = visibleZ * mapWidth / (double) mapHeight;
             camera.setImmediate(panCamX - (mx - panStartMx) / mapWidth * visibleX,

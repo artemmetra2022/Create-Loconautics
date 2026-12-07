@@ -33,7 +33,7 @@ public class BrakeControllerScenes {
 
         scene.world().showSection(util.select().position(BRAKE), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(70)
+        scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.brake_controller.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -44,38 +44,38 @@ public class BrakeControllerScenes {
         scene.world().showSection(engine(util), Direction.NORTH);
         scene.world().setKineticSpeed(engine(util).add(util.select().position(BRAKE)), INPUT_RPM);
         scene.world().setKineticSpeed(transmission(util), INPUT_RPM);
-        scene.idle(15);
-        scene.overlay().showText(80)
+        scene.idle(21);
+        scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.brake_controller.text_2"))
                 .attachKeyFrame()
                 .colored(PonderPalette.BLUE)
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(ENGINE_SHAFT));
-        scene.idle(90);
+        scene.idle(101);
 
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.brake_controller.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(OUTPUT_SHAFT));
         scene.effects().rotationSpeedIndicator(OUTPUT_SHAFT);
-        scene.idle(70);
+        scene.idle(86);
 
         brake(scene, util, 8);
         scene.effects().rotationSpeedIndicator(OUTPUT_SHAFT);
-        scene.overlay().showText(70)
+        scene.overlay().showText(85)
                 .text(tr("loconautics.ponder.brake_controller.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(OUTPUT_SHAFT));
-        scene.idle(80);
+        scene.idle(91);
 
         brake(scene, util, 15);
-        scene.overlay().showText(70)
+        scene.overlay().showText(85)
                 .text(tr("loconautics.ponder.brake_controller.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BRAKE));
-        scene.idle(80);
+        scene.idle(91);
     }
 
     public static void frequency(SceneBuilder builder, SceneBuildingUtil util) {
@@ -94,7 +94,7 @@ public class BrakeControllerScenes {
 
         scene.overlay().showControls(util.vector().topOf(BRAKE), Pointing.DOWN, 30).rightClick();
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.brake_controller.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -102,38 +102,35 @@ public class BrakeControllerScenes {
         scene.idle(55);
 
         panel.show(scene);
-        scene.idle(20);
+        scene.idle(31);
         panel.mark(scene, 0);
-        scene.overlay().showText(80)
+        scene.overlay().showText(105)
                 .text(tr("loconautics.ponder.brake_controller.text_7"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(20);
         panel.put(scene, 0, new ItemStack(Items.GOLD_INGOT));
         scene.idle(20);
         panel.put(scene, 1, new ItemStack(Items.REDSTONE));
-        scene.idle(70);
+        scene.idle(71);
 
         panel.mark(scene, 1);
-        scene.overlay().showText(80)
+        scene.overlay().showText(115)
                 .text(tr("loconautics.ponder.brake_controller.text_8"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(20);
         panel.put(scene, 2, new ItemStack(Items.IRON_INGOT));
         scene.idle(20);
         panel.put(scene, 3, new ItemStack(Items.LAPIS_LAZULI));
-        scene.idle(70);
+        scene.idle(81);
 
         panel.mark(scene, -1);
-        scene.overlay().showText(80)
+        scene.overlay().showText(125)
                 .text(tr("loconautics.ponder.brake_controller.text_9"))
                 .attachKeyFrame()
-                .colored(PonderPalette.BLUE)
-                .placeNearTarget();
+                .colored(PonderPalette.BLUE);
         scene.idle(90);
         panel.hide(scene);
-        scene.idle(15);
+        scene.idle(41);
     }
 
     private static Selection transmission(SceneBuildingUtil util) {

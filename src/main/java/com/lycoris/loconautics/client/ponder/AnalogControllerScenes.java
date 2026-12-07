@@ -25,7 +25,7 @@ public class AnalogControllerScenes {
 
         scene.world().showSection(util.select().position(CONTROLLER), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(70)
+        scene.overlay().showText(100)
                 .text(tr("loconautics.ponder.analog_controller.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -33,15 +33,15 @@ public class AnalogControllerScenes {
         scene.idle(80);
 
         scene.overlay().showControls(util.vector().topOf(CONTROLLER), Pointing.DOWN, 30).rightClick();
-        scene.idle(10);
-        scene.overlay().showText(60)
+        scene.idle(26);
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONTROLLER));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.analog_controller.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -50,9 +50,9 @@ public class AnalogControllerScenes {
             power(scene, util, level);
             scene.idle(RAISE_TICKS);
         }
-        scene.idle(10);
+        scene.idle(96);
 
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -61,22 +61,22 @@ public class AnalogControllerScenes {
             power(scene, util, level);
             scene.idle(RELEASE_TICKS);
         }
-        scene.idle(10);
+        scene.idle(86);
 
         power(scene, util, 8);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONTROLLER));
-        scene.idle(80);
+        scene.idle(86);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONTROLLER));
-        scene.idle(80);
+        scene.idle(86);
     }
 
     public static void frequency(SceneBuilder builder, SceneBuildingUtil util) {
@@ -95,7 +95,7 @@ public class AnalogControllerScenes {
                 .rightClick()
                 .whileSneaking();
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_7"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -103,38 +103,37 @@ public class AnalogControllerScenes {
         scene.idle(55);
 
         panel.show(scene);
-        scene.idle(20);
+        scene.idle(31);
         panel.mark(scene, 0);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_8"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
+        scene.idle(86);
         fill(scene, panel, 0, Items.GOLD_INGOT, Items.REDSTONE);
 
         panel.mark(scene, 1);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_9"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
+        scene.idle(86);
         fill(scene, panel, 1, Items.IRON_INGOT, Items.LAPIS_LAZULI);
 
         panel.mark(scene, 2);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_10"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
+        scene.idle(86);
         fill(scene, panel, 2, Items.COPPER_INGOT, Items.EMERALD);
 
         panel.mark(scene, 3);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.analog_controller.text_11"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         fill(scene, panel, 3, Items.QUARTZ, Items.AMETHYST_SHARD);
 
         panel.mark(scene, -1);
         panel.hide(scene);
-        scene.idle(15);
+        scene.idle(86);
     }
 
     private static void fill(CreateSceneBuilder scene, GuiPonder.Panel panel, int row,

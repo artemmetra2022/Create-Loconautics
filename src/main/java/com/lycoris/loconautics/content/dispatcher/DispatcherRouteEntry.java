@@ -10,4 +10,5 @@ public record DispatcherRouteEntry(String dimension, BlockPos pos, String juncti
     public static final int AUTOMATIC = 1;
     public static final int FORCED = 2;
     public static final int TRAIN_RESERVED = 3;
+    public static final int ROUTE_LOCKED = 4;
 }

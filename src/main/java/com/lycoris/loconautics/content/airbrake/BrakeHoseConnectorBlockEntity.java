@@ -59,6 +59,11 @@ public class BrakeHoseConnectorBlockEntity extends SmartBlockEntity
 
     // the pipe bus only lives on the server, so the goggles read this synced copy
     private float shownPipe;
+    private float savedPipePressure = Float.NaN;
+
+    float savedPipePressure() {
+        return savedPipePressure;
+    }
 
     private void syncPipe() {
         float pipe = AirPipeBus.readPipePressure(this);
@@ -72,12 +77,15 @@ public class BrakeHoseConnectorBlockEntity extends SmartBlockEntity
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        tag.putFloat("ShownPipe", shownPipe);
+        tag.putFloat("ShownPipe", clientPacket ? shownPipe : AirPipeBus.pressureForSave(this, shownPipe));
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
+        if (!clientPacket) {
+            savedPipePressure = tag.contains("ShownPipe") ? tag.getFloat("ShownPipe") : Float.NaN;
+        }
         shownPipe = tag.getFloat("ShownPipe");
     }
 

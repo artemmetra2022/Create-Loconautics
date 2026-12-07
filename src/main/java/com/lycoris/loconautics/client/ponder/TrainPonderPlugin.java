@@ -27,9 +27,9 @@ public class TrainPonderPlugin implements PonderPlugin {
                 .addStoryBoard("train/train", RailSignalScenes::blockSections);
 
         helper.forComponents(LoconauticsRegistries.DISPATCHER.getId())
-                .addStoryBoard("train/train", DispatcherScenes::overview);
+                .addStoryBoard("train/dispatcher", DispatcherScenes::overview);
         helper.forComponents(LoconauticsRegistries.DISPATCHER_SIGNAL_BOX.getId())
-                .addStoryBoard("train/dispatcher_signal_box", DispatcherScenes::signalBox);
+                .addStoryBoard("train/dispatcher", DispatcherScenes::signalBox);
         helper.forComponents(LoconauticsRegistries.TRACK_CIRCUIT_DETECTOR.getId())
                 .addStoryBoard("train/track_circuit_detector", DispatcherScenes::trackCircuitDetector);
         helper.forComponents(LoconauticsRegistries.TRANSMISSION.getId())
@@ -79,17 +79,17 @@ public class TrainPonderPlugin implements PonderPlugin {
                 .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::cabControls)
                 .addStoryBoard("air_brake/double_cab", AirBrakeScenes::doubleCab)
                 .addStoryBoard("air_brake/compressor", AirBrakeScenes::compressorSupply)
-                .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::brakingPractice)
-                .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::preDepartureCheck)
-                .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::faultFinding);
+                .addStoryBoard("air_brake/training", AirBrakeScenes::brakingPractice)
+                .addStoryBoard("air_brake/training", AirBrakeScenes::preDepartureCheck)
+                .addStoryBoard("air_brake/training", AirBrakeScenes::faultFinding);
 
         helper.forComponents(
                         com.lycoris.loconautics.content.airbrake.AirBrakeBlocks.TRIPLE_VALVE.getId())
                 .addStoryBoard("air_brake/triple_valve", AirBrakeScenes::tripleValve)
                 .addStoryBoard("air_brake/consist", AirBrakeScenes::consistHoses)
-                .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::brakingPractice)
-                .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::preDepartureCheck)
-                .addStoryBoard("air_brake/cab_panel", AirBrakeScenes::faultFinding);
+                .addStoryBoard("air_brake/training", AirBrakeScenes::brakingPractice)
+                .addStoryBoard("air_brake/training", AirBrakeScenes::preDepartureCheck)
+                .addStoryBoard("air_brake/training", AirBrakeScenes::faultFinding);
 
         helper.forComponents(
                         com.lycoris.loconautics.content.airbrake.AirBrakeBlocks.BRAKE_HOSE_CONNECTOR.getId(),

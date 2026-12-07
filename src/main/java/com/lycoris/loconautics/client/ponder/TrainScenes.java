@@ -65,22 +65,22 @@ public class TrainScenes {
         scene.idle(25);
         centered(scene, util, util.select().position(AXLE));
         scene.idle(10);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(AXLE).add(SHIFT, 0, 0));
-        scene.idle(80);
+        scene.idle(86);
 
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, "bogey", new AABB(BOGEY).move(SHIFT, 0, 0), 60);
-        scene.overlay().showText(70)
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.train.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().centerOf(BOGEY).add(SHIFT, 0, 0));
-        scene.idle(80);
+        scene.idle(96);
 
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_3"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
@@ -92,12 +92,12 @@ public class TrainScenes {
                 .rightClick()
                 .withItem(AllItems.GOGGLES.asStack());
         scene.idle(25);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(AXLE).add(SHIFT, 0, 0));
-        scene.idle(80);
+        scene.idle(86);
     }
 
     public static void front(SceneBuilder builder, SceneBuildingUtil util) {
@@ -106,36 +106,36 @@ public class TrainScenes {
 
         centered(scene, util, util.select().fromTo(BOGEY, AXLE));
         scene.idle(20);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(AXLE).add(SHIFT, 0, 0));
-        scene.idle(80);
+        scene.idle(86);
 
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, "front", new AABB(BOGEY).move(SHIFT, 0, 0), 70);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().centerOf(BOGEY).add(SHIFT, 0, 0));
-        scene.idle(80);
+        scene.idle(86);
 
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.RED, "rear", new AABB(TRANSMISSION).move(SHIFT, 0, 0), 70);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_7"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
                 .pointAt(util.vector().centerOf(TRANSMISSION).add(SHIFT, 0, 0));
-        scene.idle(80);
+        scene.idle(86);
 
-        scene.overlay().showText(80)
+        scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.train.text_8"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().centerOf(BOGEY).add(SHIFT, 0, 0));
-        scene.idle(90);
+        scene.idle(101);
     }
 
     public static void drivetrain(SceneBuilder builder, SceneBuildingUtil util) {
@@ -151,7 +151,7 @@ public class TrainScenes {
 
         scene.world().showSection(util.select().position(TRANSMISSION), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_9"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -163,7 +163,7 @@ public class TrainScenes {
         scene.idle(5);
         scene.world().showSection(util.select().position(BOGEY_FAR), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(70)
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.train.text_10"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -172,32 +172,32 @@ public class TrainScenes {
 
         scene.overlay().showControls(util.vector().centerOf(ENGINE), Pointing.DOWN, 30)
                 .withItem(Items.COAL.getDefaultInstance());
-        scene.idle(10);
+        scene.idle(16);
         ignite(scene, util);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_11"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(ENGINE));
-        scene.idle(80);
+        scene.idle(86);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(100)
                 .text(tr("loconautics.ponder.train.text_12"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(ENGINE));
-        scene.idle(80);
+        scene.idle(106);
 
         swapSource(scene, util, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.EAST));
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_13"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(ENGINE));
-        scene.idle(70);
+        scene.idle(86);
 
         swapSource(scene, util, AllBlocks.WATER_WHEEL.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.EAST));
-        scene.overlay().showText(60)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_14"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -211,12 +211,12 @@ public class TrainScenes {
         signal(scene, util, 15);
         scene.world().setKineticSpeed(util.select().position(AXLE), AXLE_RPM);
         scene.effects().rotationSpeedIndicator(AXLE);
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_15"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(AXLE));
-        scene.idle(80);
+        scene.idle(86);
     }
 
     public static void frequency(SceneBuilder builder, SceneBuildingUtil util) {
@@ -232,7 +232,7 @@ public class TrainScenes {
 
         scene.overlay().showControls(util.vector().topOf(AXLE).add(SHIFT, 0, 0), Pointing.DOWN, 30).rightClick();
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_16"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -240,12 +240,11 @@ public class TrainScenes {
         scene.idle(55);
 
         panel.show(scene);
-        scene.idle(20);
+        scene.idle(31);
         panel.mark(scene, 0);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_17"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(20);
         panel.put(scene, 0, new ItemStack(Items.COPPER_INGOT));
         scene.idle(20);
@@ -255,8 +254,7 @@ public class TrainScenes {
         panel.mark(scene, 1);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_18"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(20);
         panel.put(scene, 2, new ItemStack(Items.QUARTZ));
         scene.idle(20);
@@ -266,8 +264,7 @@ public class TrainScenes {
         panel.mark(scene, -1);
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_19"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(90);
         panel.hide(scene);
         scene.idle(15);
@@ -293,7 +290,7 @@ public class TrainScenes {
                 Component.translatable(AnalogControllerMenu.LEFT_KEY),
                 Component.translatable(AnalogControllerMenu.RIGHT_KEY));
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_20"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -304,7 +301,7 @@ public class TrainScenes {
                 .rightClick()
                 .whileSneaking();
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_21"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -312,13 +309,12 @@ public class TrainScenes {
         scene.idle(55);
 
         panel.show(scene);
-        scene.idle(20);
+        scene.idle(31);
         panel.mark(scene, 0);
-        scene.overlay().showText(80)
+        scene.overlay().showText(85)
                 .text(tr("loconautics.ponder.train.text_22"))
                 .attachKeyFrame()
-                .colored(PonderPalette.INPUT)
-                .placeNearTarget();
+                .colored(PonderPalette.INPUT);
         scene.idle(20);
         panel.put(scene, 0, new ItemStack(Items.GOLD_INGOT));
         panel.put(scene, 1, new ItemStack(Items.REDSTONE));
@@ -332,8 +328,7 @@ public class TrainScenes {
         scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_23"))
                 .attachKeyFrame()
-                .colored(PonderPalette.OUTPUT)
-                .placeNearTarget();
+                .colored(PonderPalette.OUTPUT);
         scene.idle(20);
         panel.put(scene, 4, new ItemStack(Items.COPPER_INGOT));
         panel.put(scene, 5, new ItemStack(Items.EMERALD));
@@ -354,7 +349,7 @@ public class TrainScenes {
         scene.idle(25);
         scene.effects().indicateSuccess(TRANSMISSION);
         scene.effects().indicateSuccess(AXLE);
-        scene.overlay().showText(70)
+        scene.overlay().showText(110)
                 .text(tr("loconautics.ponder.train.text_24"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -365,17 +360,17 @@ public class TrainScenes {
                 .rightClick()
                 .whileSneaking()
                 .withItem(new ItemStack(LoconauticsRegistries.TRANSMISSION_ITEM.get()));
-        scene.idle(25);
-        scene.overlay().showText(70)
+        scene.idle(36);
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.train.text_25"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONTROLLER).add(0, 1, 0));
-        scene.idle(80);
+        scene.idle(96);
     }
 
     public static void assembly(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "locomotive_assembly", "Assembling Locomotives", false);
+        CreateSceneBuilder scene = open(builder, "locomotive_assembly", PonderText.get("loconautics.ponder.locomotive_assembly.header"), false);
 
         Selection groundBlocks = util.select().fromTo(1, 0, 0, 9, 0, 8).add(util.select().fromTo(0, 1, 4, 9, 1, 4));
         ElementLink<WorldSectionElement> ground = scene.world().showIndependentSection(groundBlocks, Direction.DOWN);
@@ -390,7 +385,7 @@ public class TrainScenes {
         scene.world().setKineticSpeed(util.select().fromTo(ENGINE, TRANSMISSION), ENGINE_RPM);
         scene.idle(15);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_26"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -400,7 +395,7 @@ public class TrainScenes {
         StationGui gui = StationGui.open();
         scene.overlay().showControls(util.vector().topOf(STATION), Pointing.DOWN, 30).rightClick();
         scene.idle(10);
-        scene.overlay().showText(50)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_27"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -408,11 +403,10 @@ public class TrainScenes {
         scene.idle(55);
 
         gui.show(scene);
-        scene.idle(20);
-        scene.overlay().showText(70)
+        scene.idle(31);
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_28"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(30);
         gui.press(scene, true);
         scene.idle(10);
@@ -421,10 +415,9 @@ public class TrainScenes {
         scene.world().cycleBlockProperty(STATION, StationBlock.ASSEMBLING);
         scene.idle(50);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(90)
                 .text(tr("loconautics.ponder.train.text_29"))
-                .attachKeyFrame()
-                .placeNearTarget();
+                .attachKeyFrame();
         scene.idle(30);
         gui.press(scene, true);
         scene.idle(10);
@@ -446,7 +439,7 @@ public class TrainScenes {
         scene.idle(5);
         scene.world().animateTrainStation(STATION, false);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_30"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -461,10 +454,10 @@ public class TrainScenes {
             controllerPower(scene, util, level);
             scene.idle(6);
         }
-        scene.idle(40);
+        scene.idle(86);
         scene.world().hideIndependentSection(ground, null);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.train.text_31"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -474,9 +467,9 @@ public class TrainScenes {
             controllerPower(scene, util, level);
             scene.idle(6);
         }
-        scene.idle(4);
+        scene.idle(101);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(85)
                 .text(tr("loconautics.ponder.train.text_32"))
                 .attachKeyFrame()
                 .placeNearTarget()
@@ -490,14 +483,14 @@ public class TrainScenes {
         BlockPos parked = STATION_FAR.offset(-SLIDE, 0, 0);
         scene.world().animateTrainStation(STATION_FAR, true);
         scene.effects().indicateSuccess(parked);
-        scene.idle(15);
+        scene.idle(51);
 
-        scene.overlay().showText(70)
+        scene.overlay().showText(80)
                 .text(tr("loconautics.ponder.train.text_33"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(parked));
-        scene.idle(80);
+        scene.idle(86);
     }
 
     private static void slide(CreateSceneBuilder scene, SceneBuildingUtil util,

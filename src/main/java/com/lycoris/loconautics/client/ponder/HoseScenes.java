@@ -109,15 +109,15 @@ public class HoseScenes {
     private static final Vec3 PUSH_IN = new Vec3(-1.0, 1.1875, 1.0);
 
     public static void winch(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_winch", "Reeling Hoses using Hose Winches", STAND_COG_LOW);
+        CreateSceneBuilder scene = open(builder, "hose_winch", PonderText.get("loconautics.ponder.hose_winch.header"), STAND_COG_LOW);
 
         scene.world().showSection(util.select().position(STAND_MOUNT), Direction.DOWN);
         scene.idle(8);
         hosed(scene, STAND);
         scene.world().showSection(util.select().position(STAND), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("Hose Winches attach flat to any block face")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_winch.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
@@ -132,46 +132,46 @@ public class HoseScenes {
         scene.idle(10);
         setSpin(scene, util, -SLOW_RPM);
         scene.effects().rotationSpeedIndicator(STAND_REEL_NEAR);
-        scene.overlay().showText(60)
-                .text("Rotational Force will reel the hose in or out")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_winch.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND_REEL_NEAR));
         drag(scene, nozzle, new Vec3(0.0, 0.0, 1.0), STAND, END_STAND_OUT, END_STAND_NEAR, -SLOW_RPM, 60);
-        scene.idle(10);
+        scene.idle(86);
 
         setSpin(scene, util, SLOW_RPM);
         scene.effects().rotationDirectionIndicator(STAND_REEL_NEAR);
-        scene.overlay().showText(70)
-                .text("The direction of rotation decides if the hose is paid out or hauled in")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_winch.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND_REEL_NEAR));
         drag(scene, nozzle, new Vec3(0.0, 0.0, -1.0), STAND, END_STAND_NEAR, END_STAND_OUT, SLOW_RPM, 60);
-        scene.idle(15);
+        scene.idle(91);
 
         setSpin(scene, util, -FAST_RPM);
         scene.effects().rotationSpeedIndicator(STAND_REEL_NEAR);
-        scene.overlay().showText(60)
-                .text("A faster rotation reels the hose faster")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_winch.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND_REEL_NEAR));
         drag(scene, nozzle, new Vec3(0.0, 0.0, 1.0), STAND, END_STAND_OUT, END_STAND_NEAR, -FAST_RPM, 20);
-        scene.idle(45);
+        scene.idle(86);
 
         setSpin(scene, util, 0.0f);
         scene.overlay().showOutline(PonderPalette.RED, "winch", util.select().position(STAND), 70);
-        scene.overlay().showText(70)
-                .text("Breaking the winch snaps the hose and drops the Hose item")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_winch.text_5"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
-        scene.idle(80);
+        scene.idle(86);
     }
 
     public static void freeSpin(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_winch_free", "Letting Hose Winches spin freely", STAND_COG_LOW);
+        CreateSceneBuilder scene = open(builder, "hose_winch_free", PonderText.get("loconautics.ponder.hose_winch_free.header"), STAND_COG_LOW);
 
         scene.world().showSection(util.select().position(STAND_MOUNT), Direction.DOWN);
         scene.idle(5);
@@ -185,8 +185,8 @@ public class HoseScenes {
         scene.idle(8);
         hose(scene, STAND, END_STAND_NEAR, 0.0f);
         scene.idle(10);
-        scene.overlay().showText(70)
-                .text("An unpowered Hose Winch only reels while Rotational Force drives it")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_winch_free.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
@@ -205,36 +205,36 @@ public class HoseScenes {
         scene.idle(10);
         setSpin(scene, util, FREE_RPM);
         scene.effects().rotationSpeedIndicator(STAND_REEL_NEAR);
-        scene.overlay().showText(60)
-                .text("A Redstone signal lets the winch spin free and pay out hose as it is pulled")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_winch_free.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
         drag(scene, nozzle, new Vec3(0.0, 0.0, -0.5), STAND, END_STAND_NEAR, END_STAND_HALF, FREE_RPM, 60);
-        scene.idle(5);
+        scene.idle(101);
 
-        scene.overlay().showText(60)
-                .text("While paying out, the winch turns its shaft and generates Rotational Force")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_winch_free.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND_REEL_NEAR));
         drag(scene, nozzle, new Vec3(0.0, 0.0, -0.5), STAND, END_STAND_HALF, END_STAND_OUT, FREE_RPM, 60);
-        scene.idle(5);
+        scene.idle(101);
 
         setSpin(scene, util, -SLOW_RPM);
         scene.effects().rotationDirectionIndicator(STAND_REEL_NEAR);
-        scene.overlay().showText(60)
-                .text("Reeling the hose back in still takes Rotational Force")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_winch_free.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
         drag(scene, nozzle, new Vec3(0.0, 0.0, 1.0), STAND, END_STAND_OUT, END_STAND_NEAR, -SLOW_RPM, 60);
         setSpin(scene, util, 0.0f);
-        scene.idle(15);
+        scene.idle(86);
     }
 
     public static void connect(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_connect", "Running a Hose", STAND_COG_LOW);
+        CreateSceneBuilder scene = open(builder, "hose_connect", PonderText.get("loconautics.ponder.hose_connect.header"), STAND_COG_LOW);
 
         scene.world().showSection(util.select().position(STAND_MOUNT), Direction.DOWN);
         scene.idle(8);
@@ -242,8 +242,8 @@ public class HoseScenes {
         scene.idle(5);
         scene.world().showSection(util.select().position(STAND_NOZZLE), Direction.DOWN);
         scene.idle(12);
-        scene.overlay().showText(60)
-                .text("A Hose joins a Hose Winch to a Hose Nozzle or a Hose Connector")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.hose_connect.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
@@ -253,16 +253,16 @@ public class HoseScenes {
                 .rightClick()
                 .withItem(hoseItem());
         scene.idle(30);
-        scene.overlay().showText(60)
-                .text("Right click the winch with a Hose, then the nozzle")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connect.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showLine(PonderPalette.GREEN, util.vector().topOf(STAND), END_STAND_OUT, 70);
-        scene.overlay().showText(60)
-                .text("A line previews the run while one end is selected")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connect.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND_NOZZLE));
         scene.idle(70);
@@ -272,8 +272,8 @@ public class HoseScenes {
                 .whileSneaking()
                 .withItem(hoseItem());
         scene.idle(30);
-        scene.overlay().showText(60)
-                .text("Sneak and Right click to drop the selection")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connect.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
@@ -290,16 +290,16 @@ public class HoseScenes {
         hosed(scene, STAND);
         hose(scene, STAND, END_STAND_OUT, 0.0f);
         scene.idle(10);
-        scene.overlay().showText(70)
-                .text("A hose can only be paid out up to its maximum length")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connect.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(STAND));
-        scene.idle(80);
+        scene.idle(86);
     }
 
     public static void nozzle(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_nozzle", "Handling Hose Nozzles");
+        CreateSceneBuilder scene = open(builder, "hose_nozzle", PonderText.get("loconautics.ponder.hose_nozzle.header"));
 
         scene.world().showSection(util.select().position(WINCH_MOUNT), Direction.DOWN);
         scene.idle(5);
@@ -319,47 +319,47 @@ public class HoseScenes {
         scene.overlay().showControls(util.vector().topOf(new BlockPos(3, 1, 0)), Pointing.DOWN, 40)
                 .rightClick();
         scene.idle(25);
-        scene.overlay().showText(60)
-                .text("Right click a nozzle with empty hands to hold it")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_nozzle.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(3, 1, 0)));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Scrolling pushes it out or pulls it closer")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.hose_nozzle.text_2"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(3, 1, 0)));
-        scene.idle(70);
+        scene.idle(96);
 
-        scene.overlay().showText(60)
-                .text("Holding the rotate key while moving the mouse turns it")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.hose_nozzle.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(3, 1, 0)));
-        scene.idle(70);
+        scene.idle(96);
 
         scene.world().modifyBlock(DOCKED, state -> state.setValue(BlockStateProperties.POWERED, true), false);
         scene.overlay().showOutline(PonderPalette.GREEN, "socket", util.select().position(SOCKET), 60);
-        scene.overlay().showText(60)
-                .text("Near an open Nozzle Socket, a nozzle docks itself upright")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_nozzle.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET));
         drag(scene, nozzle, PUSH_IN, WINCH, END_LOOSE_SIDE, END_DOCKED, 0.0f, 20);
-        scene.idle(50);
+        scene.idle(101);
 
         scene.world().modifyBlock(DOCKED, state -> state.setValue(BlockStateProperties.POWERED, false), false);
-        scene.overlay().showText(60)
-                .text("A taut hose pulls a docked nozzle out of its socket")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_nozzle.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET));
         drag(scene, nozzle, PULL_OUT, WINCH, END_DOCKED, END_LOOSE_SIDE, 0.0f, 20);
-        scene.idle(50);
+        scene.idle(86);
     }
 
     public static void fluid(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_fluid", "Pumping Fluids through Hoses", PUMP_SHAFT_BASE);
+        CreateSceneBuilder scene = open(builder, "hose_fluid", PonderText.get("loconautics.ponder.hose_fluid.header"), PUMP_SHAFT_BASE);
         Selection pump = util.select().position(PUMP);
         Selection drive = driveOf(util);
 
@@ -383,8 +383,8 @@ public class HoseScenes {
         scene.world().modifyBlockEntity(SOURCE, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 24000), FluidAction.EXECUTE));
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("Hoses need a Mechanical Pump on the face opposite the mount")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.hose_fluid.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PUMP));
@@ -394,42 +394,42 @@ public class HoseScenes {
         scene.idle(5);
         scene.world().restoreBlocks(util.select().position(PUMP_SHAFT_BASE));
         scene.world().showSection(util.select().fromTo(PUMP_SHAFT_NEAR, PUMP_SHAFT_FAR), Direction.DOWN);
-        scene.idle(15);
+        scene.idle(41);
         pumpSpeed(scene, pump, drive, 64.0f);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationSpeedIndicator(PUMP_COG);
-        scene.overlay().showText(60)
-                .text("Pump speed sets how far the pressure reaches...")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_fluid.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().centerOf(PUMP_COG));
-        scene.idle(70);
+        scene.idle(91);
 
-        scene.overlay().showText(60)
-                .text("...a hose only works once the pressure covers its whole length")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_fluid.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(WINCH));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.GREEN, "socket", util.select().position(SOCKET), 70);
         scene.world().modifyBlockEntity(TOWER_TANK, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("Docked in a Nozzle Socket, everything pumped goes into it")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.hose_fluid.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET));
-        scene.idle(70);
+        scene.idle(111);
 
         pumpSpeed(scene, pump, drive, -64.0f);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationDirectionIndicator(PUMP_COG);
-        scene.overlay().showText(60)
-                .text("A reversed pump pulls Fluid back out through the hose")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_fluid.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PUMP));
-        scene.idle(70);
+        scene.idle(101);
 
         pumpSpeed(scene, pump, drive, 64.0f);
         scene.world().propagatePipeChange(PUMP);
@@ -438,23 +438,23 @@ public class HoseScenes {
         scene.effects().emitParticles(new Vec3(4.5, 1.2, 1.5),
                 scene.effects().simpleParticleEmitter(ParticleTypes.FALLING_WATER, new Vec3(0.0, -0.15, 0.0)),
                 3.0f, 40);
-        scene.overlay().showText(60)
-                .text("A loose nozzle sprays what is pumped, and the jet pushes it back")
+        scene.overlay().showText(115)
+                .text(PonderText.get("loconautics.ponder.hose_fluid.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(F_LOOSE));
-        scene.idle(70);
+        scene.idle(121);
     }
 
     public static void connector(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_connector", "Linking Hose Connectors to Winches");
+        CreateSceneBuilder scene = open(builder, "hose_connector", PonderText.get("loconautics.ponder.hose_connector.header"));
 
         scene.world().showSection(util.select().position(TOWER_TANK), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(CONNECTOR), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("Hose Connectors attach to the face of any block that holds Fluids")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_connector.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
@@ -481,8 +481,8 @@ public class HoseScenes {
         scene.idle(25);
         hose(scene, WINCH, END_DOCKED, 0.0f);
         HosePreviewStrands.attach(scene, CONNECTOR);
-        scene.overlay().showText(60)
-                .text("Right click a Hose Winch with a Hose, then the connector")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.hose_connector.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(WINCH));
@@ -491,24 +491,24 @@ public class HoseScenes {
         scene.world().showSection(util.select().position(PUMP_COG), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(PUMP_SHAFT_NEAR, PUMP_SHAFT_FAR), Direction.DOWN);
-        scene.idle(15);
+        scene.idle(21);
         pumpSpeed(scene, pumpOf(util), driveOf(util), 64.0f);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationSpeedIndicator(PUMP_COG);
         scene.world().modifyBlockEntity(TOWER_TANK, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("Fluid pumped through the hose enters the block behind the plate...")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_connector.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
-        scene.idle(70);
+        scene.idle(91);
 
         pumpSpeed(scene, pumpOf(util), driveOf(util), -64.0f);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationDirectionIndicator(PUMP_COG);
-        scene.overlay().showText(60)
-                .text("...and a reversed pump pulls it back out the same way")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_connector.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
         scene.idle(70);
@@ -519,21 +519,21 @@ public class HoseScenes {
                 .withItem(new ItemStack(AllItems.WRENCH.get()));
         scene.idle(25);
         scene.overlay().showOutline(PonderPalette.RED, "connector", util.select().position(CONNECTOR), 60);
-        scene.overlay().showText(70)
-                .text("Using a Wrench on it removes the newest hose, then the connector itself")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_connector.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
-        scene.idle(80);
+        scene.idle(101);
     }
 
     public static void ropeConnector(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_rope_connector", "Extending Hoses using Rope Connectors", PUMP_SHAFT_BASE);
+        CreateSceneBuilder scene = open(builder, "hose_rope_connector", PonderText.get("loconautics.ponder.hose_rope_connector.header"), PUMP_SHAFT_BASE);
 
         scene.world().showSection(util.select().fromTo(RELAY_MOUNT, RELAY), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("Rope Connectors can hold a Hose as well as a Rope")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(RELAY));
@@ -560,8 +560,8 @@ public class HoseScenes {
         scene.idle(25);
         hose(scene, WINCH, END_RELAY, 0.0f);
         HosePreviewStrands.attach(scene, RELAY);
-        scene.overlay().showText(60)
-                .text("A winch can reel its Hose in to a Rope Connector...")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(RELAY));
@@ -581,8 +581,8 @@ public class HoseScenes {
         scene.idle(25);
         HosePreviewStrands.attach(scene, RELAY_CONNECTOR);
         HosePreviewStrands.draw(scene, RELAY_CONNECTOR, sagging(END_RELAY, END_RELAY_FAR));
-        scene.overlay().showText(60)
-                .text("...and a second Hose carries on to a Hose Connector")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(RELAY_CONNECTOR));
         scene.idle(70);
@@ -597,15 +597,15 @@ public class HoseScenes {
         scene.effects().rotationSpeedIndicator(PUMP_COG);
         scene.world().modifyBlockEntity(RELAY_TANK, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("Fluid follows the chain of hoses to the last connector or nozzle")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(RELAY_CONNECTOR));
-        scene.idle(70);
+        scene.idle(101);
 
-        scene.overlay().showText(60)
-                .text("Each Rope Connector holds at most 2 Hoses, one in and one out")
+        scene.overlay().showText(115)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(RELAY));
         scene.idle(70);
@@ -640,7 +640,7 @@ public class HoseScenes {
         scene.overlay().showLine(PonderPalette.GREEN, new Vec3(runStartX, 3.0, 2.5),
                 new Vec3(runStartX + 28.0, 3.0, 2.5), 90);
         scene.overlay().showText(80)
-                .text("A single Hose stretches up to 28 Blocks by default")
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(RUN_WINCH_X + RUN_SHIFT, 2, 2)));
@@ -668,8 +668,8 @@ public class HoseScenes {
         scene.idle(10);
         scene.world().moveSection(strip, new Vec3(-RUN_STEP * RUN_RELAYS, 0.0, 0.0), 110);
         scene.idle(120);
-        scene.overlay().showText(70)
-                .text("A chain can pass through up to 16 Hoses")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_7"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(RUN_END_X + RUN_SHIFT - RUN_STEP * RUN_RELAYS - RUN_STEP, 2, 2)));
@@ -687,16 +687,16 @@ public class HoseScenes {
         scene.world().propagatePipeChange(new BlockPos(RUN_WINCH_X, 3, 2));
         scene.world().modifyBlockEntity(new BlockPos(RUN_END_X, 1, 2), FluidTankBlockEntity.class,
                 be -> be.getTankInventory().fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(70)
-                .text("Fluid reaches the last Tank no matter how many Rope Connectors it crosses")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.hose_rope_connector.text_8"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(RUN_END_X + RUN_SHIFT - RUN_STEP * RUN_RELAYS, 1, 2)));
-        scene.idle(80);
+        scene.idle(111);
     }
 
     public static void connectorSpeed(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_connector_speed", "Pumping Fluids through Hose Connectors");
+        CreateSceneBuilder scene = open(builder, "hose_connector_speed", PonderText.get("loconautics.ponder.hose_connector_speed.header"));
 
         scene.world().showSection(util.select().position(TOWER_TANK), Direction.DOWN);
         scene.idle(5);
@@ -718,47 +718,47 @@ public class HoseScenes {
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(PUMP_SHAFT_NEAR, PUMP_SHAFT_FAR), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("Hose Connectors only move Fluids as far as the pump can push")
+        scene.overlay().showText(120)
+                .text(PonderText.get("loconautics.ponder.hose_connector_speed.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
-        scene.idle(70);
+        scene.idle(126);
 
         pumpSpeed(scene, pumpOf(util), driveOf(util), SLOW_RPM);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationSpeedIndicator(PUMP_COG);
-        scene.overlay().showText(60)
-                .text("At low speed the Fluid stops short of the connector")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connector_speed.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
-        scene.idle(70);
+        scene.idle(86);
 
         pumpSpeed(scene, pumpOf(util), driveOf(util), 64.0f);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationSpeedIndicator(PUMP_COG);
         scene.world().modifyBlockEntity(TOWER_TANK, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("At high speed it reaches the end of the Hose")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connector_speed.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
-        scene.idle(70);
+        scene.idle(86);
 
         pumpSpeed(scene, pumpOf(util), driveOf(util), -SLOW_RPM);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationDirectionIndicator(PUMP_COG);
-        scene.overlay().showText(60)
-                .text("A reversed pump needs that same speed to pull Fluids back")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connector_speed.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void connectorLink(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "hose_connector_link", "Linking Fluids using Hose Connectors");
+        CreateSceneBuilder scene = open(builder, "hose_connector_link", PonderText.get("loconautics.ponder.hose_connector_link.header"));
 
         scene.world().showSection(util.select().position(LINK_TANK), Direction.DOWN);
         scene.idle(5);
@@ -770,8 +770,8 @@ public class HoseScenes {
         scene.idle(5);
         scene.world().showSection(util.select().position(LINK_B), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("A Hose can join two Hose Connectors directly, no Winch needed")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_connector_link.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LINK_A));
@@ -788,8 +788,8 @@ public class HoseScenes {
         HosePreviewStrands.attach(scene, LINK_A);
         HosePreviewStrands.attach(scene, LINK_B);
         HosePreviewStrands.draw(scene, LINK_B, sagging(END_LINK_A, END_LINK_B));
-        scene.overlay().showText(60)
-                .text("Right click one connector with a Hose, then the other")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.hose_connector_link.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LINK_B));
@@ -798,34 +798,34 @@ public class HoseScenes {
         scene.world().showSection(util.select().position(LINK_COG), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(LINK_SHAFT), Direction.DOWN);
-        scene.idle(15);
+        scene.idle(16);
         pumpSpeed(scene, util.select().position(LINK_PUMP),
                 util.select().position(LINK_COG).add(util.select().position(LINK_SHAFT)), 64.0f);
         scene.world().propagatePipeChange(LINK_PUMP);
         scene.effects().rotationSpeedIndicator(LINK_COG);
         scene.world().modifyBlockEntity(LINK_TANK, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("A Pump behind one connector pushes Fluids through the Hose...")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connector_link.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LINK_A));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.world().modifyBlockEntity(LINK_B_TANK, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("...into whatever holds Fluids behind the other connector")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.hose_connector_link.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LINK_B));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Each Hose Connector holds a single Hose and cannot relay to another")
+        scene.overlay().showText(115)
+                .text(PonderText.get("loconautics.ponder.hose_connector_link.text_5"))
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LINK_A));
-        scene.idle(70);
+        scene.idle(121);
     }
 
     private static void merge(CreateSceneBuilder scene, ElementLink<WorldSectionElement> strip, Selection selection) {
@@ -833,14 +833,14 @@ public class HoseScenes {
     }
 
     public static void socket(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "nozzle_socket", "Docking Nozzles in Nozzle Sockets");
+        CreateSceneBuilder scene = open(builder, "nozzle_socket", PonderText.get("loconautics.ponder.nozzle_socket.header"));
 
         scene.world().showSection(util.select().position(SOCKET_MOUNT), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(SOCKET_ALONE), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showText(60)
-                .text("Nozzle Sockets hold a nozzle upright and take its Fluid")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET_ALONE));
@@ -848,10 +848,10 @@ public class HoseScenes {
 
         scene.overlay().showControls(util.vector().topOf(SOCKET_ALONE), Pointing.DOWN, 30)
                 .rightClick();
-        scene.idle(10);
+        scene.idle(31);
         scene.world().modifyBlock(SOCKET_ALONE, state -> state.setValue(BlockStateProperties.OPEN, true), false);
-        scene.overlay().showText(50)
-                .text("Right click the lid to open it")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET_ALONE));
@@ -859,27 +859,27 @@ public class HoseScenes {
 
         ElementLink<WorldSectionElement> nozzle =
                 scene.world().showIndependentSection(util.select().position(NOZZLE_ALONE), Direction.DOWN);
-        scene.idle(15);
+        scene.idle(31);
         scene.world().moveSection(nozzle, DOCK_DROP, 12);
-        scene.overlay().showText(60)
-                .text("A nozzle that comes near an open socket docks itself")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET_ALONE));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Alone, a socket stores Water in its own tank")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET_ALONE));
         scene.idle(70);
 
         scene.world().setBlock(SOCKET_MOUNT, AllBlocks.FLUID_TANK.getDefaultState(), true);
-        scene.idle(5);
+        scene.idle(16);
         scene.world().modifyBlockEntity(SOCKET_MOUNT, FluidTankBlockEntity.class, be -> be.getTankInventory()
                 .fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE));
-        scene.overlay().showText(60)
-                .text("With a Fluid Tank behind it, the Fluid goes there instead")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET_MOUNT));
@@ -895,16 +895,16 @@ public class HoseScenes {
         scene.world().toggleRedstonePower(util.select().position(LEVER));
         scene.effects().indicateRedstone(LEVER);
         scene.world().moveSection(nozzle, new Vec3(0.0, 1.0, 0.0), 8);
-        scene.overlay().showText(60)
-                .text("A Redstone signal shuts docking and pops the nozzle out")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SOCKET_ALONE));
-        scene.idle(70);
+        scene.idle(96);
     }
 
     public static void boiler(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "nozzle_socket_boiler", "Watering Boilers through Nozzle Sockets");
+        CreateSceneBuilder scene = open(builder, "nozzle_socket_boiler", PonderText.get("loconautics.ponder.nozzle_socket_boiler.header"));
 
         scene.world().showSection(util.select().fromTo(LEGS_FROM, LEGS_TO), Direction.DOWN);
         scene.idle(5);
@@ -915,8 +915,8 @@ public class HoseScenes {
         scene.world().showSection(util.select().position(BOILER_SOCKET), Direction.DOWN);
         scene.idle(10);
         scene.world().modifyBlock(BOILER_SOCKET, state -> state.setValue(BlockStateProperties.OPEN, true), false);
-        scene.overlay().showText(60)
-                .text("A Nozzle Socket touching a Boiler Body is a water inlet")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket_boiler.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BOILER_SOCKET));
@@ -928,39 +928,39 @@ public class HoseScenes {
         scene.world().moveSection(nozzle, new Vec3(0.0, -0.3125, 0.0), 12);
         scene.idle(15);
         scene.overlay().showLine(PonderPalette.BLUE, new Vec3(2.5, 4.2, 2.5), new Vec3(2.5, 2.6, 2.5), 60);
-        scene.overlay().showText(60)
-                .text("A docked nozzle pours its Water through the socket into the boiler")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket_boiler.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BOILER_SOCKET));
         scene.idle(70);
 
         scene.world().hideIndependentSection(nozzle, Direction.UP);
-        scene.idle(10);
+        scene.idle(21);
         scene.overlay().showOutline(PonderPalette.BLUE, "socket", util.select().position(BOILER_SOCKET), 60);
-        scene.overlay().showText(60)
-                .text("Without a nozzle the socket keeps Water in its own tank...")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket_boiler.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BOILER_SOCKET));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.BLUE, "firebox", util.select().position(FIREBOX), 60);
         scene.overlay().showLine(PonderPalette.BLUE, new Vec3(2.5, 3.4, 2.5), new Vec3(1.5, 2.6, 2.5), 60);
-        scene.overlay().showText(60)
-                .text("...and the Firebox draws from it until the boiler is full")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket_boiler.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FIREBOX));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.RED, "body", util.select().fromTo(BODY_FIRST, BODY_LAST), 60);
-        scene.overlay().showText(60)
-                .text("A Boiler Body only takes in Water")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.nozzle_socket_boiler.text_5"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(new BlockPos(3, 2, 2)));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     private static Selection pumpOf(SceneBuildingUtil util) {

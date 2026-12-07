@@ -1,6 +1,7 @@
 package com.lycoris.loconautics.content.controls.paneldisplay;
 
 import com.lycoris.loconautics.foundation.ui.NoBlurScreen;
+import com.lycoris.loconautics.foundation.ui.LiveUi;
 import com.lycoris.loconautics.network.packets.controls.StatusDisplayOpenPacket;
 import com.lycoris.loconautics.network.packets.controls.StatusDisplayRequestPacket;
 import net.minecraft.client.Minecraft;
@@ -16,6 +17,7 @@ public final class LocomotiveStatusScreen extends NoBlurScreen {
     private final BlockPos pos;
     private LocomotiveStatusData data;
     private int refreshTicks;
+    private long lastSnapshotNanos = System.nanoTime();
 
     private LocomotiveStatusScreen(StatusDisplayOpenPacket packet) {
         super(Component.translatable("gui.loconautics.status_display.title"));
@@ -26,7 +28,8 @@ public final class LocomotiveStatusScreen extends NoBlurScreen {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen instanceof LocomotiveStatusScreen screen && screen.pos.equals(packet.pos())) {
             screen.data = packet.data();
-        } else minecraft.setScreen(new LocomotiveStatusScreen(packet));
+            screen.lastSnapshotNanos = System.nanoTime();
+        } else if (packet.openScreen()) minecraft.setScreen(new LocomotiveStatusScreen(packet));
     }
     @Override public void tick() {
         super.tick();
@@ -41,12 +44,22 @@ public final class LocomotiveStatusScreen extends NoBlurScreen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
-        int left = (width - WIDTH) / 2;
-        int top = (height - HEIGHT) / 2;
+        float scale = Math.max(0.01f, Math.min(1f, Math.min((width - 8f) / WIDTH, (height - 8f) / HEIGHT)));
+        graphics.pose().pushPose();
+        graphics.pose().translate((width - WIDTH * scale) / 2, (height - HEIGHT * scale) / 2, 0);
+        graphics.pose().scale(scale, scale, 1);
+        int left = 0, top = 0;
         graphics.fill(left, top, left + WIDTH, top + HEIGHT, 0xF0111B24);
         graphics.fill(left, top, left + WIDTH, top + 3, 0xFF42B7C5);
         graphics.fill(left + 8, top + 8, left + WIDTH - 8, top + HEIGHT - 8, 0xFF1A2731);
         graphics.drawString(font, title, left + 14, top + 13, 0xFFEAF4F7, false);
+
+        if (LiveUi.isStale(lastSnapshotNanos)) {
+            graphics.drawString(font, LiveUi.snapshotStatus(lastSnapshotNanos), left + 16, top + 41, 0xFFFFC66D, false);
+            graphics.pose().popPose();
+            super.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
 
         int severity = data.severity();
         int statusColor = severity == 2 ? 0xFFFF5555 : severity == 1 ? 0xFFFFC34A : 0xFF67D49A;
@@ -99,7 +112,7 @@ public final class LocomotiveStatusScreen extends NoBlurScreen {
                 : data.severity() == 1 ? 0xFFFFC34A : 0xFF67D49A;
         Component safetyText = Component.translatable("gui.loconautics.status_display.safety")
                 .copy().append(Component.literal(": " + safety));
-        graphics.drawString(font, safetyText, left + 16, top + 194, safetyColor, false);
+        graphics.drawString(font, LiveUi.fit(font, safetyText.getString(), 164), left + 16, top + 194, safetyColor, false);
 
         drawRow(graphics, left + 16, top + 209, 164, "pad_wear",
                 data.brakePresent() ? String.format(Locale.ROOT, "%.0f %%", data.brakePadWearPercent()) : "--",
@@ -112,13 +125,16 @@ public final class LocomotiveStatusScreen extends NoBlurScreen {
                 + ": " + (data.trainPresent() ? String.format(Locale.ROOT, "%.0f %%", data.wheelSlipPercent()) : "--")
                 + "    " + Component.translatable("gui.loconautics.status_display.brake_demand").getString()
                 + ": " + (data.trainPresent() ? String.format(Locale.ROOT, "%.0f %%", data.brakeDemandPercent()) : "--");
-        graphics.drawString(font, lower, left + 16, top + 220, mutedColor, false);
+        graphics.drawString(font, LiveUi.fit(font, lower, WIDTH - 32), left + 16, top + 220, mutedColor, false);
+        graphics.pose().popPose();
         super.render(graphics, mouseX, mouseY, partialTick);
     }
     private void drawRow(GuiGraphics graphics, int x, int y, int rowWidth, String key, String value,
                          int labelColor, int valueColor) {
         Component label = Component.translatable("gui.loconautics.status_display." + key);
-        graphics.drawString(font, label, x, y, labelColor, false);
-        graphics.drawString(font, value, x + rowWidth - font.width(value), y, valueColor, false);
+        String shown = LiveUi.fit(font, value, rowWidth - 32);
+        int valueWidth = font.width(shown);
+        graphics.drawString(font, LiveUi.fit(font, label.getString(), rowWidth - valueWidth - 6), x, y, labelColor, false);
+        graphics.drawString(font, shown, x + rowWidth - valueWidth, y, valueColor, false);
     }
 }

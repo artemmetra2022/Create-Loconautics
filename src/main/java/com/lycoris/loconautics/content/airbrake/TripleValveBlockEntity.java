@@ -54,6 +54,11 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
     private float auxPressure;
     private float emergencyReservoirPressure;
     private float pipePressure;
+    private float savedPipePressure = Float.NaN;
+
+    float savedPipePressure() {
+        return savedPipePressure;
+    }
     private float brakeCylinderPressure;
     private float referencePipePressure = AirBrakeTuning.WORKING_PIPE_BAR;
     private float previousPipePressure = AirBrakeTuning.WORKING_PIPE_BAR;
@@ -234,13 +239,13 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
             return;
         }
 
-        // A first tick after a world load must not treat the difference between this
-        // valve's saved pressure and the bus as a pipe rupture. The bus is rebuilt in
-        // memory, so whichever block ticks first seeds it from its own saved value.
+        // The car bus restores once, before any hose can equalize it. Keep the
+        // local fallback for stationary blocks and skip the stale pressure delta
+        // on a distributor's first sample. The absolute emergency threshold stays active.
         boolean firstTick = !restoredToBus;
         if (firstTick) {
             restoredToBus = true;
-            if (pipePressure > 0f) {
+            if (pipePressure > 0f && !AirPipeBus.isCarPipe(this)) {
                 AirPipeBus.writePipePressure(this,
                         Math.max(pipePressure, AirPipeBus.readPipePressure(this)));
             }
@@ -429,7 +434,7 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
         super.write(tag, registries, clientPacket);
         tag.putFloat("AuxPressure", auxPressure);
         tag.putFloat("EmergencyReservoirPressure", emergencyReservoirPressure);
-        tag.putFloat("PipePressure", pipePressure);
+        tag.putFloat("PipePressure", clientPacket ? pipePressure : AirPipeBus.pressureForSave(this, pipePressure));
         tag.putFloat("BrakeCylinderPressure", brakeCylinderPressure);
         tag.putFloat("ReferencePipePressure", referencePipePressure);
         tag.putFloat("PreviousPipePressure", previousPipePressure);
@@ -441,6 +446,9 @@ public class TripleValveBlockEntity extends SmartBlockEntity implements IHaveGog
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
+        if (!clientPacket) {
+            savedPipePressure = tag.contains("PipePressure") ? tag.getFloat("PipePressure") : Float.NaN;
+        }
         auxPressure = Mth.clamp(tag.getFloat("AuxPressure"),
                 0f, AirBrakeTuning.MAX_AUX_RESERVOIR_BAR);
 

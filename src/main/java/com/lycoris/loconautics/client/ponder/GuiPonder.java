@@ -116,8 +116,8 @@ public final class GuiPonder {
             }
             blurStamp = System.nanoTime();
 
-            int x = screen.width * 2 / 5 - PANEL_W / 2;
-            int y = (screen.height - layout.panelHeight()) / 2 - 10;
+            int x = Math.max(4, screen.width * 2 / 5 - PANEL_W / 2);
+            int y = Math.max(4, (screen.height - layout.panelHeight()) / 2 - 10);
             Font font = Minecraft.getInstance().font;
             int alpha = (int) (fade * 255f) << 24;
 
@@ -129,9 +129,14 @@ public final class GuiPonder {
             graphics.setColor(1f, 1f, 1f, 1f);
 
             for (int row = 0; row < rows.length; row++) {
-                int labelY = y + LABEL_Y0 + ROW_STEP * row - font.lineHeight / 2;
-                graphics.drawString(font, rows[row], x + LABEL_CENTER_X - font.width(rows[row]) / 2, labelY,
-                        0xFFFFFF | alpha, true);
+                var lines = font.split(rows[row], 74);
+                int count = Math.min(2, lines.size());
+                int labelY = y + LABEL_Y0 + ROW_STEP * row - count * font.lineHeight / 2;
+                for (int line = 0; line < count; line++) {
+                    var label = lines.get(line);
+                    graphics.drawString(font, label, x + LABEL_CENTER_X - font.width(label) / 2,
+                            labelY + line * font.lineHeight, 0xFFFFFF | alpha, true);
+                }
             }
 
             graphics.pose().translate(0, 0, 50);

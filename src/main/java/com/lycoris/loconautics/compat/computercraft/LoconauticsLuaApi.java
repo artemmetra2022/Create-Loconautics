@@ -285,6 +285,7 @@ public class LoconauticsLuaApi implements ILuaAPI, CcEvents.Target {
         requireRemote();
         String junction = args.getString(0);
         String toward = args.getString(1);
+        if (PointOverrides.dispatcherLocked(junction)) throw new LuaException("Switch locked by dispatcher route");
         CcNetwork.requireJunctionTo(junction, toward);
         PointOverrides.set(junction, toward);
         setPoints.add(junction);
@@ -293,6 +294,7 @@ public class LoconauticsLuaApi implements ILuaAPI, CcEvents.Target {
     @LuaFunction(mainThread = true)
     public final void clearPoint(String junction) throws LuaException {
         requireRemote();
+        if (PointOverrides.dispatcherLocked(junction)) throw new LuaException("Switch locked by dispatcher route");
         PointOverrides.clear(junction);
         setPoints.remove(junction);
     }

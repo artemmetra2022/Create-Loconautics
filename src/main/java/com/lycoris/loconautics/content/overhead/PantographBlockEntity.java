@@ -22,6 +22,9 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
 
     private static final int CHECK_INTERVAL = 4;
 
+    // Saved block states can still show contact until the first server check.
+    private boolean tractionContact;
+
     private record Contact(boolean found, int reach) {
         private static final Contact NONE = new Contact(false, 0);
     }
@@ -38,6 +41,10 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
         return getBlockState().getValue(PantographBlock.CONTACT);
     }
 
+    public boolean hasTractionContact() {
+        return !isRemoved() && tractionContact;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -45,6 +52,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements IHaveGogg
         if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), CHECK_INTERVAL) != 0) return;
 
         Contact contact = findContact();
+        tractionContact = contact.found();
         BlockState state = getBlockState();
         if (state.getValue(PantographBlock.CONTACT) == contact.found()
                 && state.getValue(PantographBlock.REACH) == contact.reach()) return;

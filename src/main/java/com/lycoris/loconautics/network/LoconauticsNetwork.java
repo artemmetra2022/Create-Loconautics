@@ -219,6 +219,12 @@ public final class LoconauticsNetwork {
         r.playToServer(com.lycoris.loconautics.network.packets.dispatcher.DispatcherSignalPacket.TYPE,
                 com.lycoris.loconautics.network.packets.dispatcher.DispatcherSignalPacket.STREAM_CODEC,
                 com.lycoris.loconautics.network.packets.dispatcher.DispatcherSignalPacket::handle);
+        r.playToServer(com.lycoris.loconautics.network.packets.dispatcher.DispatcherPlanRequest.TYPE,
+                com.lycoris.loconautics.network.packets.dispatcher.DispatcherPlanRequest.STREAM_CODEC,
+                com.lycoris.loconautics.network.packets.dispatcher.DispatcherPlanRequest::handle);
+        r.playToClient(com.lycoris.loconautics.network.packets.dispatcher.DispatcherPlanResponse.TYPE,
+                com.lycoris.loconautics.network.packets.dispatcher.DispatcherPlanResponse.STREAM_CODEC,
+                com.lycoris.loconautics.network.packets.dispatcher.DispatcherPlanResponse::handle);
         r.playToServer(com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket.TYPE,
                 com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket.STREAM_CODEC,
                 com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket::handle);

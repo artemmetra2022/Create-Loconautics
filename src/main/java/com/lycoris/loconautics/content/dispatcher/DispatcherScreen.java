@@ -2,6 +2,7 @@ package com.lycoris.loconautics.content.dispatcher;
 
 import com.lycoris.loconautics.content.schedule.map.client.FullscreenMapScreen;
 import com.lycoris.loconautics.foundation.ui.NoBlurScreen;
+import com.lycoris.loconautics.foundation.ui.LiveUi;
 import com.lycoris.loconautics.network.packets.dispatcher.DispatcherCommandPacket;
 import com.lycoris.loconautics.network.packets.dispatcher.DispatcherRequestPacket;
 import com.lycoris.loconautics.network.packets.dispatcher.DispatcherRoutePacket;
@@ -16,7 +17,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 /** Live dispatcher console. All train state and commands are validated on the server. */
@@ -28,7 +28,6 @@ public final class DispatcherScreen extends NoBlurScreen {
     private static final int PAGE_SECTIONS = 1;
     private static final int PAGE_EVENTS = 2;
     private static final int PAGE_ROUTES = 3;
-    private static DispatcherScreen active;
 
     private final BlockPos pos;
     private List<DispatcherTrainEntry> trains = List.of();
@@ -45,8 +44,12 @@ public final class DispatcherScreen extends NoBlurScreen {
     private UUID selectedSectionId;
     private String selectedRouteKey;
     private int refreshTicks;
+    private long lastSnapshotNanos;
+    private float panelScale = 1;
+    private int panelLeft, panelTop;
     private Button holdButton;
     private Button releaseButton;
+    private Button routePlannerButton;
 
     private DispatcherScreen(DispatcherSnapshotPacket packet) {
         super(Component.translatable("gui.loconautics.dispatcher.title"));
@@ -66,12 +69,12 @@ public final class DispatcherScreen extends NoBlurScreen {
         if (minecraft.screen instanceof DispatcherScreen screen && screen.pos.equals(packet.pos())) {
             screen.accept(packet);
         } else {
-            active = new DispatcherScreen(packet);
-            minecraft.setScreen(active);
+            minecraft.setScreen(new DispatcherScreen(packet));
         }
     }
 
     private void accept(DispatcherSnapshotPacket packet) {
+        lastSnapshotNanos = System.nanoTime();
         trains = new ArrayList<>(packet.trains());
         sections = new ArrayList<>(packet.sections());
         events = new ArrayList<>(packet.events());
@@ -83,15 +86,12 @@ public final class DispatcherScreen extends NoBlurScreen {
         if (selectedId != null && trains.stream().noneMatch(t -> t.id().equals(selectedId))) {
             selectedId = null;
         }
-        if (selectedId == null && !trains.isEmpty()) selectedId = trains.get(0).id();
         if (selectedSectionId != null && sections.stream().noneMatch(s -> s.id().equals(selectedSectionId))) {
             selectedSectionId = null;
         }
-        if (selectedSectionId == null && !sections.isEmpty()) selectedSectionId = sections.get(0).id();
         if (selectedRouteKey != null && routes.stream().noneMatch(r -> routeKey(r).equals(selectedRouteKey))) {
             selectedRouteKey = null;
         }
-        if (selectedRouteKey == null && !routes.isEmpty()) selectedRouteKey = routeKey(routes.get(0));
         int maxScroll = switch (page) {
             case PAGE_SECTIONS -> Math.max(0, sections.size() - 7);
             case PAGE_TRAINS -> Math.max(0, visibleTrains().size() - 8);
@@ -100,24 +100,27 @@ public final class DispatcherScreen extends NoBlurScreen {
             default -> 0;
         };
         scroll = Math.min(scroll, maxScroll);
+        updateCommands();
     }
 
     @Override
     protected void init() {
-        active = this;
-        int left = (width - WIDTH) / 2;
-        int top = (height - HEIGHT) / 2;
+        panelScale = Math.max(0.01f, Math.min(1f, Math.min((width - 8f) / WIDTH, (height - 8f) / HEIGHT)));
+        panelLeft = Math.round((width - WIDTH * panelScale) / 2);
+        panelTop = Math.round((height - HEIGHT * panelScale) / 2);
+        int left = 0;
+        int top = 0;
         addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.tab_trains"),
-                        button -> { page = PAGE_TRAINS; scroll = 0; })
+                        button -> { page = PAGE_TRAINS; scroll = 0; updateCommands(); })
                 .bounds(left + 14, top + 39, 82, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.tab_sections"),
-                        button -> { page = PAGE_SECTIONS; scroll = 0; })
+                        button -> { page = PAGE_SECTIONS; scroll = 0; updateCommands(); })
                 .bounds(left + 100, top + 39, 82, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.tab_routes"),
-                        button -> { page = PAGE_ROUTES; scroll = 0; })
+                        button -> { page = PAGE_ROUTES; scroll = 0; updateCommands(); })
                 .bounds(left + 186, top + 39, 82, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.tab_events"),
-                        button -> { page = PAGE_EVENTS; scroll = 0; })
+                        button -> { page = PAGE_EVENTS; scroll = 0; updateCommands(); })
                 .bounds(left + 272, top + 39, 82, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.network_map"),
                         button -> openNetworkMap())
@@ -131,14 +134,18 @@ public final class DispatcherScreen extends NoBlurScreen {
         releaseButton = addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.release"),
                         button -> sendCommand(false))
                 .bounds(left + 128, top + HEIGHT - 31, 108, 20).build());
+        routePlannerButton = addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.route_planner.open"),
+                        button -> Minecraft.getInstance().setScreen(new DispatcherRoutePlannerScreen(this, pos)))
+                .bounds(left + 252, top + HEIGHT - 31, 156, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.dispatcher.close"),
                         button -> onClose())
                 .bounds(left + WIDTH - 94, top + HEIGHT - 31, 80, 20).build());
+        updateCommands();
     }
 
     private void openNetworkMap() {
         Minecraft.getInstance().setScreen(new FullscreenMapScreen(this, (edge, distance) -> { },
-                pos, trains, sections, routes));
+                pos, trains, sections, routes, lastSnapshotNanos));
     }
 
     private void requestRefresh() {
@@ -148,6 +155,7 @@ public final class DispatcherScreen extends NoBlurScreen {
     }
 
     private void sendCommand(boolean hold) {
+        if (page == PAGE_EVENTS || commandBlockReason() != null) return;
         if (page == PAGE_ROUTES) {
             DispatcherRouteEntry selected = selectedRoute();
             if (selected == null) return;
@@ -163,11 +171,6 @@ public final class DispatcherScreen extends NoBlurScreen {
         }
         DispatcherTrainEntry selected = selectedTrain();
         if (selected == null) return;
-        if (!"loconautics".equals(selected.type())) {
-            Minecraft.getInstance().player.displayClientMessage(
-                    Component.translatable("gui.loconautics.dispatcher.create_hold_unsupported"), true);
-            return;
-        }
         PacketDistributor.sendToServer(new DispatcherCommandPacket(pos, selected.id(), hold));
     }
 
@@ -194,12 +197,31 @@ public final class DispatcherScreen extends NoBlurScreen {
         return trains == null ? List.of() : trains;
     }
 
-    @Override
-    public void tick() {
-        super.tick();
+    private String commandBlockReason() {
+        if (page == PAGE_EVENTS) return null;
+        if (isStale() || Minecraft.getInstance().getConnection() == null)
+            return "gui.loconautics.ui.no_connection";
+        if (page == PAGE_ROUTES && selectedRoute() != null) {
+            return selectedRoute().state() == DispatcherRouteEntry.ROUTE_LOCKED
+                    ? "gui.loconautics.route_planner.status.route_conflict" : null;
+        }
+        if (page == PAGE_SECTIONS && selectedSection() != null) return null;
+        if (page == PAGE_TRAINS) {
+            DispatcherTrainEntry selected = selectedTrain();
+            if (selected != null) return "loconautics".equals(selected.type())
+                    ? null : "gui.loconautics.dispatcher.create_hold_unsupported";
+        }
+        return "gui.loconautics.dispatcher.select_target";
+    }
+
+    private boolean isStale() { return LiveUi.isStale(lastSnapshotNanos); }
+
+    private void updateCommands() {
         if (holdButton != null) {
             boolean sectionsPage = page == PAGE_SECTIONS;
             boolean routesPage = page == PAGE_ROUTES;
+            routePlannerButton.visible = routesPage;
+            routePlannerButton.active = routesPage && !isStale();
             holdButton.setMessage(Component.translatable(routesPage
                     ? "gui.loconautics.dispatcher.next_branch"
                     : sectionsPage ? "gui.loconautics.dispatcher.close_signal"
@@ -208,9 +230,17 @@ public final class DispatcherScreen extends NoBlurScreen {
                     ? "gui.loconautics.dispatcher.automatic_route"
                     : sectionsPage ? "gui.loconautics.dispatcher.open_signal"
                     : "gui.loconautics.dispatcher.release"));
-            holdButton.active = page != PAGE_EVENTS && (!routesPage || selectedRoute() != null);
-            releaseButton.active = page != PAGE_EVENTS && (!routesPage || selectedRoute() != null);
+            holdButton.visible = page != PAGE_EVENTS;
+            releaseButton.visible = holdButton.visible;
+            holdButton.active = holdButton.visible && commandBlockReason() == null;
+            releaseButton.active = holdButton.active;
         }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        updateCommands();
         if (++refreshTicks >= 20) {
             refreshTicks = 0;
             requestRefresh();
@@ -228,19 +258,26 @@ public final class DispatcherScreen extends NoBlurScreen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int left = (width - WIDTH) / 2;
-        int top = (height - HEIGHT) / 2;
+        int left = 0;
+        int top = 0;
         graphics.fill(0, 0, width, height, 0xB9000000);
+        graphics.pose().pushPose();
+        graphics.pose().translate(panelLeft, panelTop, 0);
+        graphics.pose().scale(panelScale, panelScale, 1);
         graphics.fill(left, top, left + WIDTH, top + HEIGHT, 0xF0101921);
         graphics.fill(left, top, left + WIDTH, top + 4, 0xFF48B8C6);
         graphics.fill(left + 8, top + 8, left + WIDTH - 8, top + HEIGHT - 8, 0xFF182631);
-        graphics.drawString(font, title, left + 15, top + 15, 0xFFF0F7FA, false);
-        graphics.drawString(font, Component.translatable("gui.loconautics.dispatcher.live"),
-                left + WIDTH - 124, top + 17, 0xFF75D5A4, false);
+        String status = LiveUi.snapshotStatus(lastSnapshotNanos).getString();
+        graphics.drawString(font, fit(title.getString(), WIDTH - 40 - font.width(status)), left + 15, top + 15, 0xFFF0F7FA, false);
+        graphics.drawString(font, status, WIDTH - 15 - font.width(status), 17,
+                isStale() ? 0xFFFFC66D : 0xFF75D5A4, false);
 
         renderTabContent(graphics, left, top, mouseX, mouseY);
+        renderListCount(graphics, left, top);
         renderSelectedFooter(graphics, left, top);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, (int) Math.floor((mouseX - panelLeft) / panelScale),
+                (int) Math.floor((mouseY - panelTop) / panelScale), partialTick);
+        graphics.pose().popPose();
     }
 
     private void renderTabContent(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
@@ -270,22 +307,18 @@ public final class DispatcherScreen extends NoBlurScreen {
             int typeColor = "create".equals(train.type()) ? 0xFFFFC56A : 0xFF70CED4;
             String tag = "create".equals(train.type()) ? "CREATE" : "LOCO";
             graphics.drawString(font, tag, x + 5, rowY + 5, typeColor, false);
-            graphics.drawString(font, truncate(train.name(), 21), x + 54, rowY + 5, 0xFFEAF2F6, false);
-            String speed = String.format(Locale.ROOT, "%.1f km/h", Math.abs(train.speed()) * 3.6);
-            graphics.drawString(font, speed, left + 270, rowY + 5, 0xFFD6E6EC, false);
+            graphics.drawString(font, fit(train.name(), 194), x + 54, rowY + 5, 0xFFEAF2F6, false);
+            String speed = LiveUi.speed(train.speed()).getString();
+            graphics.drawString(font, fit(speed, 64), left + 270, rowY + 5, 0xFFD6E6EC, false);
             String location = train.x() + ", " + train.z();
-            graphics.drawString(font, location, left + 338, rowY + 5, 0xFFB8CBD4, false);
-            graphics.drawString(font, stateLabel(train.state()), left + 422, rowY + 5,
+            graphics.drawString(font, fit(location, 80), left + 338, rowY + 5, 0xFFB8CBD4, false);
+            graphics.drawString(font, fit(stateLabel(train.state()), 80), left + 422, rowY + 5,
                     stateColor(train.state()), false);
         }
         if (rows.isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable("gui.loconautics.dispatcher.no_trains"),
                     left + WIDTH / 2, y + 92, 0xFF9DB0BA);
         }
-        String pageCount = rows.isEmpty() ? "0" : (scroll + 1) + "–" + Math.min(rows.size(), scroll + 8) + " / " + rows.size();
-        graphics.drawString(font, pageCount, left + WIDTH - 82, top + 242, 0xFF8FAAB9, false);
-        graphics.drawString(font, Component.translatable("gui.loconautics.dispatcher.scroll_hint"),
-                left + 15, top + 242, 0xFF78909D, false);
     }
 
     private void renderSections(GuiGraphics graphics, int left, int top) {
@@ -311,11 +344,11 @@ public final class DispatcherScreen extends NoBlurScreen {
             String idLabel = section.id().toString().substring(0, 8)
                     + (section.held() ? " *" : "");
             graphics.drawString(font, idLabel, x + 5, rowY + 5, 0xFFEAF2F6, false);
-            graphics.drawString(font, truncate(section.trains().isEmpty() ? "—" : section.trains(), 24),
+            graphics.drawString(font, fit(section.trains().isEmpty() ? "—" : section.trains(), 185),
                     left + 170, rowY + 5, 0xFFD6E6EC, false);
-            graphics.drawString(font, sectionStateLabel(section.state()), left + 360, rowY + 5,
+            graphics.drawString(font, fit(sectionStateLabel(section.state()), 66), left + 360, rowY + 5,
                     sectionStateColor(section.state()), false);
-            graphics.drawString(font, section.x() + ", " + section.z(), left + 430, rowY + 5, 0xFFB8CBD4, false);
+            graphics.drawString(font, fit(section.x() + ", " + section.z(), 72), left + 430, rowY + 5, 0xFFB8CBD4, false);
         }
         if (sections.isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable("gui.loconautics.dispatcher.no_sections"),
@@ -344,24 +377,23 @@ public final class DispatcherScreen extends NoBlurScreen {
             int bg = selected ? 0xFF344E5E : (i % 2 == 0 ? 0xFF1D2B35 : 0xFF202F3A);
             graphics.fill(x, rowY, left + WIDTH - 14, rowY + 18, bg);
             String location = route.pos().getX() + ", " + route.pos().getY() + ", " + route.pos().getZ();
-            graphics.drawString(font, truncate(location, 23), x + 5, rowY + 5, 0xFFEAF2F6, false);
-            graphics.drawString(font, truncate(route.target().isEmpty() ? "—" : route.target(), 18),
+            graphics.drawString(font, fit(location, 178), x + 5, rowY + 5, 0xFFEAF2F6, false);
+            graphics.drawString(font, fit(route.target().isEmpty() ? "—" : route.target(), 140),
                     left + 205, rowY + 5, 0xFFD6E6EC, false);
-            graphics.drawString(font, routeStateLabel(route), left + 350, rowY + 5,
+            graphics.drawString(font, fit(routeStateLabel(route), 152), left + 350, rowY + 5,
                     routeStateColor(route.state()), false);
         }
         if (routes.isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable("gui.loconautics.dispatcher.no_routes"),
                     left + WIDTH / 2, y + 80, 0xFF9DB0BA);
         }
-        graphics.drawString(font, Component.translatable("gui.loconautics.dispatcher.routes_hint"),
-                x + 2, top + 244, 0xFF78909D, false);
     }
 
     private String routeStateLabel(DispatcherRouteEntry route) {
         return Component.translatable(switch (route.state()) {
             case DispatcherRouteEntry.AUTOMATIC -> "gui.loconautics.dispatcher.route_auto";
             case DispatcherRouteEntry.FORCED -> "gui.loconautics.dispatcher.route_forced";
+            case DispatcherRouteEntry.ROUTE_LOCKED -> "gui.loconautics.route_planner.locked";
             case DispatcherRouteEntry.TRAIN_RESERVED -> "gui.loconautics.dispatcher.route_train_reserved";
             default -> "gui.loconautics.dispatcher.route_unbound";
         }).getString();
@@ -371,6 +403,7 @@ public final class DispatcherScreen extends NoBlurScreen {
         return switch (state) {
             case DispatcherRouteEntry.AUTOMATIC -> 0xFF75D5A4;
             case DispatcherRouteEntry.FORCED -> 0xFFFFC66D;
+            case DispatcherRouteEntry.ROUTE_LOCKED -> 0xFF74DDB6;
             case DispatcherRouteEntry.TRAIN_RESERVED -> 0xFF79C8E5;
             default -> 0xFF9FB2BC;
         };
@@ -400,12 +433,28 @@ public final class DispatcherScreen extends NoBlurScreen {
                 drawEvent(graphics, x, y + i * 23, color, message);
             }
         }
-        graphics.drawString(font, Component.translatable("gui.loconautics.dispatcher.events_hint"),
-                x, top + 244, 0xFF78909D, false);
-        if (events.size() > 7) {
-            String pageCount = (scroll + 1) + "–" + Math.min(events.size(), scroll + 7) + " / " + events.size();
-            graphics.drawString(font, pageCount, left + WIDTH - 82, top + 244, 0xFF8FAAB9, false);
+    }
+
+    private void renderListCount(GuiGraphics graphics, int left, int top) {
+        int count = page == PAGE_EVENTS ? events.size() : rowCount();
+        int cap = switch (page) {
+            case PAGE_SECTIONS -> DispatcherSnapshotPacket.MAX_SECTIONS;
+            case PAGE_EVENTS -> DispatcherSnapshotPacket.MAX_EVENTS;
+            case PAGE_ROUTES -> DispatcherSnapshotPacket.MAX_ROUTES;
+            default -> DispatcherSnapshotPacket.MAX_TRAINS;
+        };
+        int shown = page == PAGE_TRAINS ? 8 : 7;
+        String range = count == 0 ? "0" : (scroll + 1) + "–" + Math.min(count, scroll + shown) + " / " + count;
+        if (page == PAGE_SECTIONS && totalSections > count) {
+            range = Component.translatable("gui.loconautics.dispatcher.partial_count", range, totalSections).getString();
+        } else if (count == cap) {
+            range = Component.translatable("gui.loconautics.dispatcher.at_limit", range).getString();
         }
+        int y = top + 241;
+        graphics.drawString(font, range, left + WIDTH - 14 - font.width(range), y, 0xFF8FAAB9, false);
+        String key = page == PAGE_EVENTS ? "gui.loconautics.dispatcher.events_hint" : "gui.loconautics.dispatcher.select_hint";
+        graphics.drawString(font, fit(Component.translatable(key).getString(), WIDTH - 40 - font.width(range)),
+                left + 14, y, 0xFF9EB4C0, false);
     }
 
     private static String eventLang(int kind) {
@@ -425,32 +474,23 @@ public final class DispatcherScreen extends NoBlurScreen {
 
     private void drawEvent(GuiGraphics graphics, int x, int y, int color, Component message) {
         graphics.fill(x, y, x + 4, y + 15, color);
-        graphics.drawString(font, message, x + 12, y + 3, 0xFFE7F0F4, false);
+        graphics.drawString(font, fit(message.getString(), WIDTH - 46), x + 12, y + 3, 0xFFE7F0F4, false);
     }
 
     private void renderSelectedFooter(GuiGraphics graphics, int left, int top) {
-        if (page == PAGE_ROUTES) {
-            DispatcherRouteEntry route = selectedRoute();
-            String details = route == null ? Component.translatable("gui.loconautics.dispatcher.no_routes").getString()
-                    : route.dimension() + "  " + route.pos().getX() + ", " + route.pos().getY() + ", "
-                    + route.pos().getZ() + "  ·  " + route.branchNumber() + "/" + route.branchCount();
-            graphics.drawString(font, truncate(details, 42), left + 250, top + HEIGHT - 41,
-                    0xFF9EB4C0, false);
-            return;
-        }
-        DispatcherTrainEntry selected = selectedTrain();
-        if (selected == null || page != PAGE_TRAINS) {
-            graphics.drawString(font, Component.translatable("gui.loconautics.dispatcher.command_scope"),
-                    left + 250, top + HEIGHT - 41, 0xFF78909D, false);
-            return;
-        }
-        String dimension = selected.dimension();
-        String details = String.format(Locale.ROOT, "%s  %s  Y:%d  |  %d %s / %d %s",
-                selected.name(), dimension, selected.y(), selected.occupiedSections(),
-                Component.translatable("gui.loconautics.dispatcher.occupied_short").getString(),
-                selected.reservedSections(),
-                Component.translatable("gui.loconautics.dispatcher.reserved_short").getString());
-        graphics.drawString(font, truncate(details, 42), left + 250, top + HEIGHT - 41, 0xFF9EB4C0, false);
+        if (page == PAGE_EVENTS) return;
+        String reason = commandBlockReason();
+        String details = reason == null ? "" : Component.translatable(reason).getString();
+        String target = switch (page) {
+            case PAGE_TRAINS -> selectedTrain() == null ? "" : selectedTrain().name();
+            case PAGE_SECTIONS -> selectedSection() == null ? "" : selectedSection().id().toString().substring(0, 8);
+            case PAGE_ROUTES -> selectedRoute() == null ? "" : selectedRoute().pos().toShortString();
+            default -> "";
+        };
+        if (reason == null)
+            details = Component.translatable("gui.loconautics.dispatcher.command_target", target).getString();
+        graphics.drawString(font, fit(details, WIDTH - 28), left + 14, top + HEIGHT - 41,
+                reason == null ? 0xFFB9DCE9 : 0xFFFFC66D, false);
     }
 
     private String sectionStateLabel(int state) {
@@ -491,40 +531,69 @@ public final class DispatcherScreen extends NoBlurScreen {
         };
     }
 
-    private String truncate(String value, int max) {
-        if (value == null) return "";
-        if (value.length() <= max) return value;
-        return value.substring(0, Math.max(1, max - 1)) + "…";
+    private String fit(String text, int pixels) { return LiveUi.fit(font, text, pixels); }
+
+    private int rowCount() {
+        return switch (page) {
+            case PAGE_TRAINS -> trains.size();
+            case PAGE_SECTIONS -> sections.size();
+            case PAGE_ROUTES -> routes.size();
+            default -> 0;
+        };
+    }
+
+    private int selectedRow() {
+        for (int i = 0; i < rowCount(); i++) {
+            if (switch (page) {
+                case PAGE_TRAINS -> trains.get(i).id().equals(selectedId);
+                case PAGE_SECTIONS -> sections.get(i).id().equals(selectedSectionId);
+                case PAGE_ROUTES -> routeKey(routes.get(i)).equals(selectedRouteKey);
+                default -> false;
+            }) return i;
+        }
+        return -1;
+    }
+
+    private boolean selectRow(int index) {
+        if (index < 0 || index >= rowCount()) return false;
+        switch (page) {
+            case PAGE_TRAINS -> selectedId = trains.get(index).id();
+            case PAGE_SECTIONS -> selectedSectionId = sections.get(index).id();
+            case PAGE_ROUTES -> selectedRouteKey = routeKey(routes.get(index));
+        }
+        updateCommands();
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (rowCount() > 0 && (key == org.lwjgl.glfw.GLFW.GLFW_KEY_UP || key == org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN)) {
+            int previous = selectedRow();
+            int step = key == org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN ? 1 : -1;
+            int next = previous < 0 ? scroll : Math.max(0, Math.min(rowCount() - 1, previous + step));
+            if (selectRow(next)) {
+                int visible = page == PAGE_TRAINS ? 8 : 7;
+                scroll = Math.min(next, Math.max(scroll, next - visible + 1));
+                return true;
+            }
+        }
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && (page == PAGE_TRAINS || page == PAGE_SECTIONS || page == PAGE_ROUTES)) {
-            int left = (width - WIDTH) / 2;
-            int top = (height - HEIGHT) / 2;
-            int firstRowY = page == PAGE_TRAINS ? top + 87 : top + 100;
-            int rows = page == PAGE_TRAINS ? 8 : 7;
-            if (mouseX >= left + 14 && mouseX <= left + WIDTH - 14
-                    && mouseY >= firstRowY && mouseY < firstRowY + rows * 19) {
-                int row = (int) ((mouseY - firstRowY) / 19.0);
-                int index = scroll + row;
-                if (page == PAGE_SECTIONS) {
-                    if (index >= 0 && index < sections.size()) {
-                        selectedSectionId = sections.get(index).id();
-                        return true;
-                    }
-                } else if (page == PAGE_ROUTES) {
-                    if (index >= 0 && index < routes.size()) {
-                        selectedRouteKey = routeKey(routes.get(index));
-                        return true;
-                    }
-                } else if (index >= 0 && index < visibleTrains().size()) {
-                    selectedId = visibleTrains().get(index).id();
-                    return true;
-                }
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+        double x = (mouseX - panelLeft) / panelScale;
+        double y = (mouseY - panelTop) / panelScale;
+        int first = page == PAGE_TRAINS ? 87 : 100;
+        int visible = page == PAGE_TRAINS ? 8 : 7;
+        if (button == 0 && x >= 14 && x < WIDTH - 14 && y >= first && y < first + visible * 19
+                && selectRow(scroll + (int) ((y - first) / 19))) return true;
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return super.mouseReleased((mouseX - panelLeft) / panelScale, (mouseY - panelTop) / panelScale, button);
     }
 
     @Override
@@ -548,9 +617,4 @@ public final class DispatcherScreen extends NoBlurScreen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    @Override
-    public void onClose() {
-        if (active == this) active = null;
-        super.onClose();
-    }
 }

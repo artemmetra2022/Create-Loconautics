@@ -46,8 +46,8 @@ public final class ScheduleGui extends AnimatedOverlayElementBase implements Def
     }
 
     public static Card maneuver(int percent) {
-        return new Card(Component.translatable("loconautics.schedule.instruction.maneuver")
-                .append(": " + percent + "% speed"), AllBlocks.TRAIN_CONTROLS.asStack(), true);
+        return new Card(Component.translatable("loconautics.ponder.turntable_bearing_maneuver.speed",
+                Component.translatable("loconautics.schedule.instruction.maneuver"), percent), AllBlocks.TRAIN_CONTROLS.asStack(), true);
     }
 
     public void show(CreateSceneBuilder scene) {
@@ -92,8 +92,9 @@ public final class ScheduleGui extends AnimatedOverlayElementBase implements Def
         GuiPonder.stamp();
 
         AllGuiTextures background = AllGuiTextures.SCHEDULE;
-        int x = ui.width / 4 - 100;
-        int y = (ui.height - background.getHeight()) / 2 + 14;
+        int x = Math.max(4, Math.min(ui.width / 4 - 100, ui.width - background.getWidth() - 4));
+        int y = Math.max(4, Math.min((ui.height - background.getHeight()) / 2 + 14,
+                ui.height - background.getHeight() - 4));
         Font font = Minecraft.getInstance().font;
         int alpha = (int) (fade * 255f) << 24;
 

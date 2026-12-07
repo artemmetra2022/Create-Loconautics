@@ -65,12 +65,12 @@ public class SmallEngineScenes {
     private static final BlockPos PANEL = new BlockPos(1, 2, 3);
 
     public static void single(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "small_engine_single", "Generating Rotational Force using Small Combustion Engines");
+        CreateSceneBuilder scene = open(builder, "small_engine_single", PonderText.get("loconautics.ponder.small_engine_single.header"));
 
         scene.world().showSection(util.select().position(LONE), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(70)
-                .text("Small Combustion Engines burn liquid fuel to generate Rotational Force")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.small_engine_single.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE));
@@ -79,35 +79,35 @@ public class SmallEngineScenes {
         scene.overlay().showControls(util.vector().topOf(LONE), Pointing.DOWN, 40)
                 .rightClick()
                 .withItem(new ItemStack(CeriseneBlocks.CERISENE_BUCKET.get()));
-        scene.idle(25);
-        scene.overlay().showText(60)
-                .text("Right click it with a bucket of fuel to fill its tank")
+        scene.idle(26);
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.small_engine_single.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE));
         scene.idle(70);
 
         scene.world().showSection(util.select().fromTo(LONE_OUT, LONE_END), Direction.WEST);
-        scene.idle(10);
+        scene.idle(21);
         Selection turning = util.select().fromTo(LONE, LONE_END);
         drive(scene, util, 0, turning, LONE);
         scene.effects().rotationSpeedIndicator(LONE_OUT);
-        scene.overlay().showText(70)
-                .text("Rotational Force will be output through the shaft on its front")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_single.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE_OUT));
-        scene.idle(80);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("At most it provides 256 RPM and 8192 Stress Units")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_single.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE_OUT));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.GREEN, "fuel", util.select().position(LONE), 60);
-        scene.overlay().showText(60)
-                .text("Cerisene is the best fuel, while Lava is the weakest")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_single.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE));
@@ -117,24 +117,24 @@ public class SmallEngineScenes {
                 .rightClick()
                 .withItem(AllItems.GOGGLES.asStack());
         scene.idle(25);
-        scene.overlay().showText(70)
-                .text("Engineer's Goggles will show whether it is running or out of fuel")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.small_engine_single.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(LONE, Direction.NORTH));
-        scene.idle(80);
+        scene.idle(101);
     }
 
     public static void pipes(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "small_engine_pipes", "Fueling Engines using Pipes");
+        CreateSceneBuilder scene = open(builder, "small_engine_pipes", PonderText.get("loconautics.ponder.small_engine_pipes.header"));
 
         scene.world().setBlock(PUMP, AllBlocks.FLUID_PIPE.get().getAxisState(Axis.Z), false);
         join(scene, util, EnginePart.SINGLE, MIDDLE);
         ElementLink<WorldSectionElement> engine = ground(scene, util, util.select().position(MIDDLE));
         scene.idle(20);
 
-        scene.overlay().showText(60)
-                .text("Fuel is received through the bottom of the engine")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_pipes.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(MIDDLE.below(), Direction.DOWN));
@@ -148,16 +148,16 @@ public class SmallEngineScenes {
         scene.idle(10);
         scene.world().showSection(util.select().fromTo(PIPE, PUMP), Direction.NORTH);
         scene.idle(15);
-        scene.overlay().showText(60)
-                .text("A Fluid Tank and Pipes can supply it")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_pipes.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PIPE));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.RED, "pipes", util.select().fromTo(PIPE, PUMP), 60);
-        scene.overlay().showText(60)
-                .text("Pipes alone will not move any fuel")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_pipes.text_3"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
@@ -175,22 +175,22 @@ public class SmallEngineScenes {
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationSpeedIndicator(COG);
         drive(scene, util, 0, util.select().position(MIDDLE), MIDDLE);
-        scene.overlay().showText(70)
-                .text("Once powered, the pump will push fuel into the engine...")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.small_engine_pipes.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PUMP));
-        scene.idle(80);
+        scene.idle(91);
 
-        scene.overlay().showText(60)
-                .text("...which will run until the tank is empty")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_pipes.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(MIDDLE));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void tandem(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "small_engine_tandem", "Combining Small Combustion Engines");
+        CreateSceneBuilder scene = open(builder, "small_engine_tandem", PonderText.get("loconautics.ponder.small_engine_tandem.header"));
 
         join(scene, util, EnginePart.SINGLE, MIDDLE);
         ElementLink<WorldSectionElement> middle = ground(scene, util, util.select().position(MIDDLE));
@@ -201,33 +201,33 @@ public class SmallEngineScenes {
         scene.idle(15);
         join(scene, util, EnginePart.FRONT, MIDDLE);
         drive(scene, util, 0, util.select().position(MIDDLE), BACK, MIDDLE);
-        scene.overlay().showText(60)
-                .text("Engines placed in a line facing the same way will connect...")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.small_engine_tandem.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BACK.below()));
-        scene.idle(70);
+        scene.idle(101);
 
         scene.overlay().showOutline(PonderPalette.BLUE, "row", util.select().fromTo(BACK.below(), MIDDLE.below()), 50);
-        scene.overlay().showText(60)
-                .text("...and switch to models that fit together")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.small_engine_tandem.text_2"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(MIDDLE.below()));
         scene.idle(70);
 
         ElementLink<WorldSectionElement> front = ground(scene, util, util.select().position(FRONT));
-        scene.idle(15);
+        scene.idle(26);
         join(scene, util, EnginePart.MIDDLE, MIDDLE);
         drive(scene, util, 0, util.select().position(FRONT), BACK, MIDDLE, FRONT);
-        scene.overlay().showText(50)
-                .text("A row can hold up to 3 Engines")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_tandem.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FRONT.below()));
         scene.idle(60);
 
         lift(scene, util, back, middle, front);
-        scene.idle(20);
+        scene.idle(26);
         scene.world().showSection(util.select().position(FOOT_BACK), Direction.UP);
         scene.world().showSection(util.select().position(FOOT_FRONT), Direction.UP);
         fuelLine(scene, util);
@@ -235,22 +235,22 @@ public class SmallEngineScenes {
         Selection turning = util.select().position(FRONT).add(util.select().position(OUT));
         drive(scene, util, 0, turning, BACK, MIDDLE, FRONT);
         scene.overlay().showOutline(PonderPalette.GREEN, "head", util.select().position(FRONT), 60);
-        scene.overlay().showText(60)
-                .text("The front Engine outputs the Rotational Force of the whole row")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_tandem.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FRONT));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(70)
-                .text("Each running engine adds 8192 Stress Units to the output")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.small_engine_tandem.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(MIDDLE));
-        scene.idle(80);
+        scene.idle(91);
 
         scene.overlay().showOutline(PonderPalette.BLUE, "fuel", util.select().fromTo(BACK, FRONT), 60);
-        scene.overlay().showText(60)
-                .text("Fuel is shared, and a broken engine passes its own on")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.small_engine_tandem.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(MIDDLE));
@@ -260,64 +260,64 @@ public class SmallEngineScenes {
         scene.world().hideSection(util.select().position(FOOT_BACK), Direction.DOWN);
         join(scene, util, EnginePart.BACK, MIDDLE);
         drive(scene, util, 0, turningRow(util), MIDDLE, FRONT);
-        scene.idle(30);
+        scene.idle(46);
     }
 
     public static void redstone(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "small_engine_redstone", "Controlling Engines with Redstone");
+        CreateSceneBuilder scene = open(builder, "small_engine_redstone", PonderText.get("loconautics.ponder.small_engine_redstone.header"));
 
         buildRow(scene, util);
-        scene.overlay().showText(60)
-                .text("Without a Redstone signal engines run at full speed")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_redstone.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(MIDDLE));
         scene.idle(70);
 
         scene.world().showSection(util.select().fromTo(LEVER_BASE, LEVER), Direction.DOWN);
-        scene.idle(15);
+        scene.idle(16);
         power(scene, util, 4);
-        scene.overlay().showText(70)
-                .text("Every point of signal strength slows them by a sixteenth")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.small_engine_redstone.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LEVER));
-        scene.idle(80);
+        scene.idle(91);
 
         power(scene, util, 8);
-        scene.overlay().showText(50)
-                .text("A signal of 8 leaves half of the speed")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_redstone.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LEVER));
-        scene.idle(60);
+        scene.idle(86);
 
         power(scene, util, SmallEngineTuning.SLOWEST_SIGNAL);
-        scene.overlay().showText(50)
-                .text("At 14 the engines run at their slowest")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_redstone.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LEVER));
-        scene.idle(60);
+        scene.idle(86);
 
         power(scene, util, OFF);
         scene.overlay().showOutline(PonderPalette.RED, "off", util.select().fromTo(BACK, FRONT), 50);
-        scene.overlay().showText(50)
-                .text("A signal of 15 will turn them off")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_redstone.text_5"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LEVER));
-        scene.idle(60);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("A signal at any engine of the row controls the whole row")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_redstone.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(MIDDLE));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void panel(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "small_engine_panel", "Controlling Engines using Panels");
+        CreateSceneBuilder scene = open(builder, "small_engine_panel", PonderText.get("loconautics.ponder.small_engine_panel.header"));
 
         buildRow(scene, util);
         scene.world().showSection(util.select().fromTo(CASING_LOW, CASING_HIGH), Direction.DOWN);
@@ -328,8 +328,8 @@ public class SmallEngineScenes {
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()));
         scene.idle(25);
-        scene.overlay().showText(50)
-                .text("Right click an Engine with a Gauge Lever to bind it")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_panel.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FRONT));
@@ -340,8 +340,8 @@ public class SmallEngineScenes {
         lever(scene, util, 8);
         scene.idle(15);
         lever(scene, util, OFF);
-        scene.overlay().showText(70)
-                .text("Its power acts as a Redstone signal, 15 turns the engine off")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.small_engine_panel.text_2"))
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
         scene.idle(80);
@@ -353,8 +353,8 @@ public class SmallEngineScenes {
         drive(scene, util, OFF, turningRow(util), BACK, MIDDLE, FRONT);
         scene.idle(15);
         switchTo(scene, util, true);
-        scene.overlay().showText(60)
-                .text("A Gauge Switch works the other way round, on is full speed")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.small_engine_panel.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
@@ -365,24 +365,24 @@ public class SmallEngineScenes {
         scene.overlay().showControls(util.vector().topOf(FRONT), Pointing.DOWN, 40)
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.VALVE_ITEM.get()));
-        scene.idle(25);
+        scene.idle(36);
         put(scene, PanelSlot.BOTTOM_LEFT, new ValvePart(360f, FRONT, ValvePart.DEFAULT_WHEEL_COLOR));
         drive(scene, util, 0, turningRow(util), BACK, MIDDLE, FRONT);
-        scene.overlay().showText(50)
-                .text("A Valve is bound the same way")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.small_engine_panel.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
         scene.idle(60);
 
         valve(scene, util, 7);
-        scene.idle(25);
+        scene.idle(26);
         valve(scene, util, 0);
-        scene.overlay().showText(60)
-                .text("It goes from full speed to the slowest, never off")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.small_engine_panel.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
-        scene.idle(70);
+        scene.idle(111);
     }
 
     // the whole row on the ground, then lifted once the fuel line goes in underneath

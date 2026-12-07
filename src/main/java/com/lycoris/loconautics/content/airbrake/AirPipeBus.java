@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.airbrake;
 
+import com.lycoris.loconautics.common.sable.SubLevelBlocks;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -50,9 +51,68 @@ public final class AirPipeBus {
         }
         SubLevel sub = Sable.HELPER.getContaining(be);
         if (sub instanceof ServerSubLevel serverSub) {
-            return SUB_LEVEL_NODES.computeIfAbsent(serverSub, k -> new PipeNode());
+            return SUB_LEVEL_NODES.computeIfAbsent(serverSub, key -> restoreCarPipe(key, be));
         }
         return worldNode(serverLevel, be.getBlockPos());
+    }
+
+    // Restore both endpoints before equalize (or an exhaust) can touch either node.
+    // A newly allocated node at 0 bar is not a pressure sample from a loaded car.
+    private static PipeNode restoreCarPipe(ServerSubLevel sub, BlockEntity origin) {
+        float[] saved = {Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY};
+        collectSavedPressure(origin, saved);
+        for (BlockEntity be : SubLevelBlocks.blockEntities(sub)) {
+            if (be != origin && !be.isRemoved()) {
+                collectSavedPressure(be, saved);
+            }
+        }
+        PipeNode node = new PipeNode();
+        for (float pressure : saved) {
+            if (Float.isFinite(pressure)) {
+                node.pressureBar = pressure;
+                break;
+            }
+        }
+        return node;
+    }
+
+    private static void collectSavedPressure(BlockEntity be, float[] saved) {
+        // Legacy saves may have slightly different samples. Prefer the cab valve,
+        // then the distributor, then the hose (which also covers pipe-only cars).
+        // Within one tier, prefer the lower sample so loading cannot add air.
+        int priority;
+        float pressure;
+        if (be instanceof DriverBrakeValveBlockEntity valve) {
+            priority = 0;
+            pressure = valve.savedPipePressure();
+        } else if (be instanceof TripleValveBlockEntity valve) {
+            priority = 1;
+            pressure = valve.savedPipePressure();
+        } else if (be instanceof BrakeHoseConnectorBlockEntity hose) {
+            priority = 2;
+            pressure = hose.savedPipePressure();
+        } else {
+            return;
+        }
+        if (Float.isFinite(pressure)) {
+            saved[priority] = Math.min(saved[priority],
+                    Mth.clamp(pressure, 0f, AirBrakeTuning.WORKING_PIPE_BAR));
+        }
+    }
+
+    static boolean isCarPipe(BlockEntity be) {
+        return be.getLevel() instanceof ServerLevel && Sable.HELPER.getContaining(be) instanceof ServerSubLevel;
+    }
+
+    static float pressureForSave(BlockEntity be, float fallback) {
+        // Never allocate or restore a node from inside a block entity's NBT writer.
+        if (be.getLevel() instanceof ServerLevel && Sable.HELPER.getContaining(be) instanceof ServerSubLevel sub) {
+            PipeNode node = SUB_LEVEL_NODES.get(sub);
+            if (node != null) {
+                return node.pressureBar;
+            }
+        }
+        return fallback;
     }
 
     private static PipeNode worldNode(ServerLevel level, BlockPos pos) {

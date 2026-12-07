@@ -87,6 +87,8 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
     // state
     private boolean expanded = false;
     private boolean wireContact = false;
+    // NBT restores the visual state; traction waits for a fresh Sable wire check.
+    private boolean tractionContact;
     private boolean stateChanged = false;
     // Client-only visual effect throttle. Sparks are emitted only while the collector
     // is raised and the wire collision check reports actual contact.
@@ -127,6 +129,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
             sparkTransitionContact = this.wireContact;
             contactSparkTicks = 0;
         }
+        if (this.expandable != b) tractionContact = false;
         this.expandable = b;
     }
 
@@ -146,6 +149,10 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
     /** True only when the raised collector physically intersects a catenary wire. */
     public boolean isInWireContact() {
         return this.wireContact;
+    }
+
+    public boolean hasTractionContact() {
+        return !isRemoved() && tractionContact;
     }
 
     private void updateExpandedState(boolean value, double contactHeight, boolean wireContact) {
@@ -190,6 +197,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         setExpandable(tag.getBoolean(NBT_EXPANDABLE));
         setExpanded(tag.getBoolean(NBT_EXPANDED));
         wireContact = tag.getBoolean(NBT_WIRE_CONTACT);
+        if (!clientPacket) tractionContact = false;
         catenaryWireHeight = tag.contains(NBT_CONTACT_HEIGHT)
                 ? tag.getDouble(NBT_CONTACT_HEIGHT) : (expanded ? DELTA_HEIGHT : 0);
         animationTransition.chase(expanded ? catenaryWireHeight : 0, 0.2, Chaser.LINEAR);
@@ -242,6 +250,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
             if (subLevel != null && !subLevel.isRemoved()) {
                 updateSableContact(subLevel);
             } else {
+                tractionContact = false;
                 // Preserve upstream behaviour for a standalone block; moving Create contraptions
                 // are updated by PantographMovementBehaviour on the client.
                 // A standalone collector can still animate upward, but does not claim electrical contact.
@@ -260,6 +269,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         Vec3 localAnchor = Vec3.atCenterOf(worldPosition).add(0, MIN_HEIGHT - 0.5D, 0);
         Vec3 worldAnchor = Sable.HELPER.projectOutOfSubLevel(level, localAnchor);
         if (worldAnchor == null) {
+            tractionContact = false;
             updateExpandedState(false, 0, false);
             return;
         }
@@ -286,6 +296,7 @@ public class PantographBlockEntity extends SmartBlockEntity implements GeoBlockE
         Vector3d contactOrigin = new Vector3d(position).add(forward);
         double contactHeight = calculateWireContact(subLevel.getLevel(), contactOrigin, up, right);
         boolean contact = isExpandable() && contactHeight >= 0;
+        tractionContact = contact;
         updateExpandedState(contact, contactHeight, contact);
     }
 

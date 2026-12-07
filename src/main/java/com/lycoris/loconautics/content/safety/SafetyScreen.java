@@ -5,6 +5,7 @@ import com.lycoris.loconautics.network.packets.safety.SafetyOpenPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,7 @@ public class SafetyScreen extends Screen {
     private int left;
     private int top;
     private int panelHeight;
+    private EditBox limitBox;
 
     private SafetyScreen(SafetyOpenPacket packet) {
         super(Component.translatable("gui.loconautics.safety"));
@@ -105,18 +107,23 @@ public class SafetyScreen extends Screen {
             addRenderableWidget(clear);
         }
 
-        // speed limit of the overspeed system
         int limitY = top + HEADER + SafetyDevice.COUNT * ROW;
-        addRenderableWidget(Button.builder(Component.literal("-"), button -> {
-            speedLimit = Mth.clamp(speedLimit - step(), SafetyBlockEntity.MIN_SPEED_LIMIT,
-                    SafetyBlockEntity.MAX_SPEED_LIMIT);
-            send(-1, SafetyConfigurePacket.ACTION_NONE);
-        }).bounds(left + SWITCH_X, limitY, 20, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), button -> {
-            speedLimit = Mth.clamp(speedLimit + step(), SafetyBlockEntity.MIN_SPEED_LIMIT,
-                    SafetyBlockEntity.MAX_SPEED_LIMIT);
-            send(-1, SafetyConfigurePacket.ACTION_NONE);
-        }).bounds(left + SWITCH_X + 94, limitY, 20, 20).build());
+        limitBox = new EditBox(font, left + SWITCH_X + 24, limitY + 1, 45, 18,
+                Component.translatable("gui.loconautics.safety.limit"));
+        limitBox.setMaxLength(6);
+        limitBox.setFilter(value -> value.matches("[0-9]*"));
+        limitBox.setValue(Integer.toString(speedLimit));
+        addRenderableWidget(limitBox);
+        Tooltip stepHelp = Tooltip.create(Component.translatable("gui.loconautics.safety.limit_step"));
+        addRenderableWidget(Button.builder(Component.literal("-"), button -> changeLimit(-step()))
+                .bounds(left + SWITCH_X, limitY, 20, 20).tooltip(stepHelp).build());
+        addRenderableWidget(Button.builder(Component.literal("+"), button -> changeLimit(step()))
+                .bounds(left + SWITCH_X + 73, limitY, 20, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.loconautics.safety.limit_step"))).build());
+        Button apply = addRenderableWidget(Button.builder(Component.translatable("gui.loconautics.safety.limit_apply"),
+                button -> applyLimit()).bounds(left + SWITCH_X + 97, limitY, 43, 20).build());
+        apply.active = isValidLimit();
+        limitBox.setResponder(value -> apply.active = isValidLimit());
 
         // flips what counts as forward for the anti rollback system
         int invertY = limitY + ROW;
@@ -127,6 +134,39 @@ public class SafetyScreen extends Screen {
         }).bounds(left + SWITCH_X, invertY, SWITCH_W, 20)
                 .tooltip(Tooltip.create(Component.translatable("gui.loconautics.safety.invert.tooltip")))
                 .build());
+    }
+
+    private int typedLimit() {
+        String value = limitBox.getValue();
+        return value.isEmpty() ? -1 : Integer.parseInt(value);
+    }
+
+    private boolean isValidLimit() {
+        int value = typedLimit();
+        return value >= SafetyBlockEntity.MIN_SPEED_LIMIT && value <= SafetyBlockEntity.MAX_SPEED_LIMIT;
+    }
+
+    private void applyLimit() {
+        if (!isValidLimit()) return;
+        speedLimit = typedLimit();
+        send(-1, SafetyConfigurePacket.ACTION_NONE);
+    }
+
+    private void changeLimit(int step) {
+        speedLimit = Mth.clamp((isValidLimit() ? typedLimit() : speedLimit) + step,
+                SafetyBlockEntity.MIN_SPEED_LIMIT, SafetyBlockEntity.MAX_SPEED_LIMIT);
+        limitBox.setValue(Integer.toString(speedLimit));
+        send(-1, SafetyConfigurePacket.ACTION_NONE);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (limitBox != null && limitBox.isFocused() && (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER
+                || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER)) {
+            applyLimit();
+            return true;
+        }
+        return super.keyPressed(key, scanCode, modifiers);
     }
 
     private static int step() {
@@ -169,8 +209,6 @@ public class SafetyScreen extends Screen {
         int limitY = top + HEADER + SafetyDevice.COUNT * ROW;
         graphics.drawString(font, Component.translatable("gui.loconautics.safety.limit"),
                 left + LABEL_X + 8, limitY + 6, 0xFFFFFF, false);
-        graphics.drawCenteredString(font, Component.literal(speedLimit + " km/h"),
-                left + SWITCH_X + 57, limitY + 6, 0x55FFFF);
 
         graphics.drawString(font, Component.translatable("gui.loconautics.safety.invert"),
                 left + LABEL_X + 8, limitY + ROW + 6, 0xFFFFFF, false);

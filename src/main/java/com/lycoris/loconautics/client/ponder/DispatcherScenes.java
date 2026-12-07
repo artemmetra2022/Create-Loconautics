@@ -1,7 +1,9 @@
 package com.lycoris.loconautics.client.ponder;
 
+import com.lycoris.loconautics.content.dispatcher.TrackCircuitDetectorBlock;
 import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
@@ -25,6 +27,8 @@ public final class DispatcherScenes {
         scene.world().setBlock(CONSOLE, LoconauticsRegistries.DISPATCHER.get().defaultBlockState(), false);
         scene.world().showSection(util.select().position(CONSOLE), Direction.DOWN);
         scene.idle(15);
+        scene.overlay().showControls(util.vector().centerOf(CONSOLE), Pointing.DOWN, 35).rightClick();
+        scene.idle(12);
         scene.overlay().showText(95)
                 .text(tr("loconautics.ponder.dispatcher.text_1"))
                 .attachKeyFrame().placeNearTarget()
@@ -35,21 +39,21 @@ public final class DispatcherScenes {
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(CONSOLE));
         scene.idle(110);
-        scene.overlay().showText(100)
+        scene.overlay().showText(115)
                 .text(tr("loconautics.ponder.dispatcher.text_3"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(CONSOLE));
-        scene.idle(110);
-        scene.overlay().showText(110)
+        scene.idle(121);
+        scene.overlay().showText(140)
                 .text(tr("loconautics.ponder.dispatcher.text_4"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(CONSOLE));
-        scene.idle(120);
-        scene.overlay().showText(110)
+        scene.idle(146);
+        scene.overlay().showText(120)
                 .text(tr("loconautics.ponder.dispatcher.text_5"))
                 .attachKeyFrame().placeNearTarget()
                 .pointAt(util.vector().topOf(CONSOLE));
-        scene.idle(120);
+        scene.idle(126);
         scene.overlay().showText(110)
                 .text(tr("loconautics.ponder.dispatcher.text_6"))
                 .attachKeyFrame().placeNearTarget()
@@ -71,9 +75,11 @@ public final class DispatcherScenes {
         scene.world().setBlock(CONSOLE, LoconauticsRegistries.DISPATCHER_SIGNAL_BOX.get().defaultBlockState(), false);
         scene.world().showSection(util.select().position(CONSOLE), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(100).text(tr("loconautics.ponder.dispatcher_signal_box.text_1"))
+        scene.overlay().showControls(util.vector().centerOf(CONSOLE), Pointing.DOWN, 35).rightClick();
+        scene.idle(12);
+        scene.overlay().showText(110).text(tr("loconautics.ponder.dispatcher_signal_box.text_1"))
                 .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
-        scene.idle(110);
+        scene.idle(116);
         scene.overlay().showText(100).text(tr("loconautics.ponder.dispatcher_signal_box.text_2"))
                 .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
         scene.idle(110);
@@ -86,7 +92,7 @@ public final class DispatcherScenes {
         scene.scaleSceneView(0.85f);
         scene.showBasePlate();
         scene.idle(5);
-        scene.world().showSection(util.select().fromTo(0, 0, 0, 4, 0, 4), Direction.UP);
+        scene.world().showSection(util.select().fromTo(0, 1, 1, 4, 1, 1), Direction.DOWN);
         scene.idle(5);
         scene.world().setBlock(CONSOLE, LoconauticsRegistries.TRACK_CIRCUIT_DETECTOR.get().defaultBlockState(), false);
         scene.world().showSection(util.select().position(CONSOLE), Direction.DOWN);
@@ -94,8 +100,17 @@ public final class DispatcherScenes {
         scene.overlay().showText(100).text(tr("loconautics.ponder.track_circuit_detector.text_1"))
                 .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
         scene.idle(110);
+        scene.world().modifyBlocks(util.select().position(CONSOLE),
+                state -> state.setValue(TrackCircuitDetectorBlock.POWERED, true), false);
+        scene.effects().indicateRedstone(CONSOLE);
         scene.overlay().showText(100).text(tr("loconautics.ponder.track_circuit_detector.text_2"))
                 .attachKeyFrame().placeNearTarget().pointAt(util.vector().topOf(CONSOLE));
+        scene.idle(110);
+
+        scene.world().modifyBlocks(util.select().position(CONSOLE),
+                state -> state.setValue(TrackCircuitDetectorBlock.POWERED, false), false);
+        scene.overlay().showText(100).text(tr("loconautics.ponder.track_circuit_detector.text_3"))
+                .attachKeyFrame().pointAt(util.vector().topOf(CONSOLE));
         scene.idle(110);
     }
 }

@@ -53,12 +53,12 @@ public class BoilerScenes {
     private static final BlockPos TANK_HIGH = new BlockPos(0, 3, 2);
 
     public static void firebox(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_firebox", "Firing a Boiler");
+        CreateSceneBuilder scene = open(builder, "boiler_firebox", PonderText.get("loconautics.ponder.boiler_firebox.header"));
 
         scene.world().showSection(util.select().fromTo(LONE_LEG, LONE_FIREBOX), Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(60)
-                .text("The Firebox burns fuel to heat a Boiler")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_firebox.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE_FIREBOX));
@@ -69,24 +69,24 @@ public class BoilerScenes {
                 .withItem(new ItemStack(Items.COAL));
         scene.idle(20);
         light(scene, util, LONE_FIREBOX, true);
-        scene.overlay().showText(60)
-                .text("Right click it with any furnace fuel to light it")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_firebox.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(LONE_FIREBOX, Direction.WEST));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("It holds a single stack and burns it faster under load")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.boiler_firebox.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(LONE_FIREBOX));
         scene.idle(70);
 
         scene.overlay().showControls(util.vector().blockSurface(LONE_FIREBOX, Direction.WEST), Pointing.RIGHT, 30)
                 .rightClick();
-        scene.idle(20);
-        scene.overlay().showText(60)
-                .text("An empty hand will swing the doors open or closed")
+        scene.idle(26);
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_firebox.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(LONE_FIREBOX, Direction.WEST));
@@ -97,8 +97,8 @@ public class BoilerScenes {
                 .withItem(new ItemStack(Items.IRON_SHOVEL));
         scene.idle(20);
         light(scene, util, LONE_FIREBOX, false);
-        scene.overlay().showText(60)
-                .text("Using a Shovel scrapes the fire back out")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_firebox.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(LONE_FIREBOX, Direction.WEST));
@@ -108,165 +108,165 @@ public class BoilerScenes {
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), true);
         scene.idle(20);
         scene.overlay().showOutline(PonderPalette.GREEN, "stocker", util.select().position(LONE_LEG), 60);
-        scene.overlay().showText(60)
-                .text("A Firebox Stoker underneath holds 9 stacks of fuel")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_firebox.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(LONE_LEG, Direction.WEST));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void assembly(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_assembly", "Assembling a Boiler");
+        CreateSceneBuilder scene = open(builder, "boiler_assembly", PonderText.get("loconautics.ponder.boiler_assembly.header"));
 
         scene.world().showSection(util.select().fromTo(LEGS_FROM, LEGS_TO), Direction.DOWN);
         scene.world().showSection(util.select().position(FIREBOX), Direction.DOWN);
         scene.idle(15);
         scene.world().showSection(util.select().fromTo(BODY_NEAR, BODY_FAR), Direction.DOWN);
-        scene.overlay().showText(60)
-                .text("Boiler Body blocks touching the Firebox form the barrel")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_assembly.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.world().showSection(util.select().position(SMOKESTACK), Direction.DOWN);
-        scene.overlay().showText(60)
-                .text("A Smokestack on top of any body block lets waste gas out")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.boiler_assembly.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SMOKESTACK));
-        scene.idle(70);
+        scene.idle(111);
 
         showHatch(scene, util, HATCH);
-        scene.overlay().showText(60)
-                .text("Water enters through a Fluid Hatch touching a body block")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_assembly.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(HATCH));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.world().showSection(util.select().fromTo(SHAFT, TAKEOFF), Direction.SOUTH);
-        scene.overlay().showText(60)
-                .text("A Steam Takeoff against the barrel turns steam into rotation")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.boiler_assembly.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(TAKEOFF));
-        scene.idle(70);
+        scene.idle(101);
 
         scene.overlay().showControls(util.vector().topOf(FIREBOX), Pointing.DOWN, 50)
                 .withItem(AllItems.GOGGLES.asStack());
-        scene.overlay().showText(70)
-                .text("Engineer's Goggles on the Firebox name the next missing piece")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.boiler_assembly.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FIREBOX));
-        scene.idle(80);
+        scene.idle(106);
     }
 
     public static void ratio(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_ratio", "Sizing a Boiler");
+        CreateSceneBuilder scene = open(builder, "boiler_ratio", PonderText.get("loconautics.ponder.boiler_ratio.header"));
         base(scene, util);
         scene.idle(15);
 
         scene.overlay().showOutline(PonderPalette.GREEN, "fire", util.select().position(FIREBOX), 60);
         scene.overlay().showOutline(PonderPalette.BLUE, "barrel", util.select().fromTo(BODY_NEAR, BODY_FAR), 60);
-        scene.overlay().showText(60)
-                .text("One Firebox can heat 3 Boiler Body blocks")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_ratio.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Too much barrel leaves the boiler underfired and below full pressure")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.boiler_ratio.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_FAR));
-        scene.idle(70);
+        scene.idle(101);
 
         scene.overlay().showOutline(PonderPalette.RED, "fire", util.select().position(FIREBOX), 60);
-        scene.overlay().showText(60)
-                .text("Too much fire gains nothing and burns fuel faster")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_ratio.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FIREBOX));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showControls(util.vector().topOf(FIREBOX), Pointing.DOWN, 50)
                 .withItem(AllItems.GOGGLES.asStack());
-        scene.overlay().showText(60)
-                .text("The Efficiency reading shows how well the two match")
+        scene.overlay().showText(95)
+                .text(PonderText.get("loconautics.ponder.boiler_ratio.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(FIREBOX));
-        scene.idle(70);
+        scene.idle(101);
     }
 
     public static void smokestack(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_smokestack", "Smokestack and Draft");
+        CreateSceneBuilder scene = open(builder, "boiler_smokestack", PonderText.get("loconautics.ponder.boiler_smokestack.header"));
         base(scene, util);
         scene.idle(15);
 
         scene.world().showSection(util.select().position(SMOKESTACK), Direction.DOWN);
-        scene.overlay().showText(60)
-                .text("Waste gas leaves through a Smokestack on any body block")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.boiler_smokestack.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SMOKESTACK));
         scene.idle(70);
 
         scene.world().hideSection(util.select().position(SMOKESTACK), Direction.UP);
-        scene.idle(15);
+        scene.idle(36);
         scene.overlay().showOutline(PonderPalette.RED, "gas", util.select().position(BODY_FAR), 80);
-        scene.overlay().showText(60)
-                .text("Without a stack, gas builds up in the barrel...")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_smokestack.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_FAR));
         scene.effects().emitParticles(util.vector().topOf(BODY_FAR),
                 scene.effects().simpleParticleEmitter(ParticleTypes.LARGE_SMOKE,
                         util.vector().of(0.0, 0.1, 0.0)), 2.0f, 40);
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("...and chokes the output completely after 45 seconds")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_smokestack.text_3"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_FAR));
         scene.idle(70);
 
         scene.world().showSection(util.select().position(SMOKESTACK), Direction.DOWN);
         scene.idle(20);
-        scene.overlay().showText(60)
-                .text("Fitting the stack clears the gas twice as fast")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.boiler_smokestack.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SMOKESTACK));
-        scene.idle(70);
+        scene.idle(91);
 
-        scene.overlay().showText(60)
-                .text("The smoke color shows how hot the boiler is running")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_smokestack.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SMOKESTACK));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void water(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_water", "Watering a Boiler");
+        CreateSceneBuilder scene = open(builder, "boiler_water", PonderText.get("loconautics.ponder.boiler_water.header"));
 
         scene.world().setBlock(PUMP, AllBlocks.FLUID_PIPE.get().getAxisState(Axis.X), false);
         scene.world().showSection(util.select().position(WET_BODY), Direction.DOWN);
         scene.idle(10);
         showHatch(scene, util, WET_HATCH);
-        scene.overlay().showText(60)
-                .text("A Fluid Hatch against a body block is a water inlet")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_water.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(WET_HATCH));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Hose Nozzles can dock into it to fill the boiler")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_water.text_2"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(WET_HATCH));
         scene.idle(70);
@@ -276,8 +276,8 @@ public class BoilerScenes {
                 .withItem(new ItemStack(AllBlocks.FLUID_PIPE.get()));
         scene.idle(25);
         scene.world().showSection(util.select().position(CONNECTOR), Direction.EAST);
-        scene.overlay().showText(60)
-                .text("Using a Fluid Pipe on the barrel places a Barrel Pipe Connector")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.boiler_water.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(CONNECTOR));
@@ -287,10 +287,10 @@ public class BoilerScenes {
         scene.idle(5);
         fill(scene);
         scene.world().showSection(util.select().position(PUMP), Direction.EAST);
-        scene.idle(15);
+        scene.idle(36);
         scene.overlay().showOutline(PonderPalette.RED, "pipes", util.select().fromTo(PUMP, CONNECTOR), 60);
-        scene.overlay().showText(60)
-                .text("Pipes alone will not move any water")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_water.text_4"))
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .placeNearTarget()
@@ -306,24 +306,24 @@ public class BoilerScenes {
         scene.world().setKineticSpeed(feedLine(util), 32.0f);
         scene.world().propagatePipeChange(PUMP);
         scene.effects().rotationSpeedIndicator(COG);
-        scene.overlay().showText(60)
-                .text("A powered Mechanical Pump will push the water in")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.boiler_water.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(PUMP));
-        scene.idle(70);
+        scene.idle(91);
 
         scene.overlay().showOutline(PonderPalette.RED, "connector", util.select().position(CONNECTOR), 60);
-        scene.overlay().showText(60)
-                .text("The connector only takes water in, it cannot drain the boiler")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_water.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(CONNECTOR, Direction.NORTH));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void takeoff(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_takeoff", "Taking the Power Off");
+        CreateSceneBuilder scene = open(builder, "boiler_takeoff", PonderText.get("loconautics.ponder.boiler_takeoff.header"));
         base(scene, util);
         scene.idle(15);
 
@@ -331,63 +331,63 @@ public class BoilerScenes {
         scene.world().showSection(output, Direction.SOUTH);
         scene.world().setKineticSpeed(output, 32.0f);
         scene.effects().rotationSpeedIndicator(TAKEOFF);
-        scene.overlay().showText(60)
-                .text("Steam Takeoffs against the barrel generate Rotational Force")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_takeoff.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(TAKEOFF));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Speed follows the pressure, from 4 to 128 RPM")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_takeoff.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SHAFT));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.BLUE, "barrel", util.select().fromTo(BODY_NEAR, BODY_FAR), 60);
-        scene.overlay().showText(60)
-                .text("Stress Capacity depends on the size of the barrel")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_takeoff.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.world().setKineticSpeed(output, 0.0f);
-        scene.overlay().showText(60)
-                .text("Without the boiler, the shaft winds down in 3 seconds")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_takeoff.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(TAKEOFF));
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void pressure(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_pressure", "Pressure and the Safety Valve");
+        CreateSceneBuilder scene = open(builder, "boiler_pressure", PonderText.get("loconautics.ponder.boiler_pressure.header"));
         base(scene, util);
         light(scene, util, FIREBOX, true);
         scene.idle(15);
 
-        scene.overlay().showText(60)
-                .text("A burning, watered boiler builds up pressure")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_pressure.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("Working pressure is 1.0, and it bursts at 1.6")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_pressure.text_2"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
         scene.idle(70);
 
         scene.world().showSection(util.select().position(SAFETY_VALVE), Direction.DOWN);
-        scene.idle(10);
+        scene.idle(16);
         scene.effects().emitParticles(util.vector().topOf(SAFETY_VALVE),
                 scene.effects().simpleParticleEmitter(ParticleTypes.CLOUD,
                         util.vector().of(0.0, 0.25, 0.0)), 3.0f, 30);
-        scene.overlay().showText(60)
-                .text("Safety Valves vent the pressure from the barrel")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_pressure.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SAFETY_VALVE));
@@ -397,25 +397,25 @@ public class BoilerScenes {
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.VALVE_ITEM.get()));
         scene.idle(25);
-        scene.overlay().showText(60)
-                .text("Right click a Safety Valve with a Valve to bind it")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.boiler_pressure.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(SAFETY_VALVE, Direction.NORTH));
         scene.idle(70);
 
         scene.world().setBlock(SAFETY_VALVE, BoilerBlocks.SMART_SAFETY_VALVE.get().defaultBlockState(), true);
-        scene.idle(15);
-        scene.overlay().showText(60)
-                .text("Smart Safety Valves vent by themselves at 3/4 of burst pressure")
+        scene.idle(36);
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.boiler_pressure.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SAFETY_VALVE));
-        scene.idle(70);
+        scene.idle(116);
     }
 
     public static void failure(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_failure", "When a Boiler Lets Go");
+        CreateSceneBuilder scene = open(builder, "boiler_failure", PonderText.get("loconautics.ponder.boiler_failure.header"));
         base(scene, util);
         light(scene, util, FIREBOX, true);
         scene.idle(15);
@@ -423,37 +423,37 @@ public class BoilerScenes {
         scene.idle(10);
 
         scene.overlay().showOutline(PonderPalette.RED, "dry", util.select().position(HATCH), 60);
-        scene.overlay().showText(60)
-                .text("A hot boiler with no water will fail in 30 seconds...")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_failure.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(HATCH));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("...but refilling it brings the countdown down twice as fast")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_failure.text_2"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(HATCH));
-        scene.idle(70);
+        scene.idle(86);
 
         scene.overlay().showOutline(PonderPalette.RED, "burst", util.select().fromTo(BODY_NEAR, BODY_FAR), 60);
-        scene.overlay().showText(60)
-                .text("A full fire against a shut valve will burst the barrel")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.boiler_failure.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
-        scene.idle(70);
+        scene.idle(91);
 
         scene.overlay().showOutline(PonderPalette.GREEN, "gas", util.select().position(SMOKESTACK), 60);
-        scene.overlay().showText(60)
-                .text("Waste gas only chokes the output, it never explodes")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_failure.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(SMOKESTACK));
-        scene.idle(70);
+        scene.idle(86);
 
-        scene.overlay().showText(60)
-                .text("The blast scales with the size of the barrel")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_failure.text_5"))
                 .placeNearTarget()
                 .pointAt(util.vector().topOf(BODY_MID));
         scene.idle(70);
@@ -463,16 +463,16 @@ public class BoilerScenes {
                 .withItem(new ItemStack(Items.IRON_SHOVEL));
         scene.idle(25);
         light(scene, util, FIREBOX, false);
-        scene.overlay().showText(60)
-                .text("In Arcade mode it locks out, and a Shovel resets it")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.boiler_failure.text_6"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(FIREBOX, Direction.WEST));
-        scene.idle(70);
+        scene.idle(91);
     }
 
     public static void gauge(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "boiler_gauge", "Reading a Boiler");
+        CreateSceneBuilder scene = open(builder, "boiler_gauge", PonderText.get("loconautics.ponder.boiler_gauge.header"));
         base(scene, util);
         scene.idle(15);
 
@@ -480,8 +480,8 @@ public class BoilerScenes {
                 .rightClick()
                 .withItem(new ItemStack(BoilerBlocks.LOCOMOTIVE_GAUGE_ITEM.get()));
         scene.idle(25);
-        scene.overlay().showText(60)
-                .text("Right click a Firebox with a Locomotive Gauge to bind it")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.boiler_gauge.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(FIREBOX, Direction.WEST));
@@ -490,9 +490,9 @@ public class BoilerScenes {
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
         scene.world().modifyBlockEntity(PANEL, GaugeBlockEntity.class,
                 be -> be.addGauge(PanelSlot.TOP_LEFT, FIREBOX, GaugeMetric.PRESSURE));
-        scene.idle(20);
-        scene.overlay().showText(60)
-                .text("It can be placed on any face in the same level")
+        scene.idle(36);
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.boiler_gauge.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
@@ -502,18 +502,18 @@ public class BoilerScenes {
                 .rightClick()
                 .withItem(AllItems.WRENCH.asStack());
         scene.idle(25);
-        scene.overlay().showText(60)
-                .text("Using a Wrench on it opens its settings")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.boiler_gauge.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
-        scene.idle(70);
+        scene.idle(96);
 
-        scene.overlay().showText(60)
-                .text("Gauges also read speedometers, stressometers and fluid valves")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.boiler_gauge.text_4"))
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(PANEL, Direction.NORTH));
-        scene.idle(70);
+        scene.idle(106);
     }
 
     private static CreateSceneBuilder open(SceneBuilder builder, String id, String title) {

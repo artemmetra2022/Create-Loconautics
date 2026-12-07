@@ -53,45 +53,45 @@ public class PanelScenes {
     private static final int CLICK_LANDS = 8;
 
     public static void parts(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "panel_parts", "Using Instrument Panels");
+        CreateSceneBuilder scene = open(builder, "panel_parts", PonderText.get("loconautics.ponder.panel_parts.header"));
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
 
         scene.world().showSection(util.select().fromTo(CASING_LOW, CASING_HIGH), Direction.DOWN);
         scene.idle(10);
         scene.world().showSection(util.select().position(PANEL), Direction.SOUTH);
-        scene.overlay().showText(60)
-                .text("Panels hold up to 4 parts, one in each quadrant")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.panel_parts.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(91);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_LEVER_ITEM.get()), false,
                 () -> putCentered(scene, PanelSlot.BOTTOM_LEFT, new LeverPart(0, LEFT_LINK, LeverPart.DEFAULT_BODY,
                         LeverPart.DEFAULT_KNOB_COLOR, LeverPart.DEFAULT_STYLE, LeverPart.DEFAULT_OPTIONS)));
-        scene.overlay().showText(70)
-                .text("A lone part sits centered until a second one moves it to a corner")
+        scene.overlay().showText(110)
+                .text(PonderText.get("loconautics.ponder.panel_parts.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(80);
+        scene.idle(116);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get()), false,
                 () -> addButton(scene, PanelSlot.TOP_LEFT, LEFT_LINK));
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()), false,
                 () -> addSwitch(scene, PanelSlot.TOP_RIGHT, RIGHT_LINK, false));
-        scene.overlay().showText(60)
-                .text("Aim at a free quadrant to place the next part there")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.panel_parts.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(96);
 
         click(scene, face, AllItems.WRENCH.asStack(), true,
                 () -> scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
                         be -> be.removePart(PanelSlot.BOTTOM_LEFT)));
-        scene.overlay().showText(60)
-                .text("Sneak and right click with a Wrench to take a part back")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.panel_parts.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
@@ -103,15 +103,15 @@ public class PanelScenes {
         scene.idle(15);
         scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class, be -> be.removePart(PanelSlot.TOP_RIGHT));
         scene.idle(25);
-        scene.overlay().showText(60)
-                .text("Breaking the panel takes its parts out one at a time")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_parts.text_5"))
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void controls(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "panel_controls", "Controlling Redstone with Panels");
+        CreateSceneBuilder scene = open(builder, "panel_controls", PonderText.get("loconautics.ponder.panel_controls.header"));
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
         Vec3 leftLinkTop = util.vector().blockSurface(LEFT_LINK, Direction.UP);
 
@@ -123,22 +123,22 @@ public class PanelScenes {
 
         click(scene, leftLinkTop, new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get()), false,
                 () -> addButton(scene, PanelSlot.TOP_LEFT, LEFT_LINK));
-        scene.overlay().showText(60)
-                .text("Controls are bound to a Redstone Link receiver first")
+        scene.overlay().showText(105)
+                .text(PonderText.get("loconautics.ponder.panel_controls.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(leftLinkTop);
         scene.idle(70);
 
         click(scene, face, ItemStack.EMPTY, false, () -> press(scene, util, LEFT_LAMP, true));
-        scene.idle(20);
+        scene.idle(41);
         press(scene, util, LEFT_LAMP, false);
-        scene.overlay().showText(60)
-                .text("A Gauge Button sends a full signal for 1 second")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_controls.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(86);
 
         click(scene, face, new ItemStack(BoilerBlocks.GAUGE_SWITCH_ITEM.get()), false,
                 () -> addSwitch(scene, PanelSlot.TOP_RIGHT, RIGHT_LINK, false));
@@ -146,8 +146,8 @@ public class PanelScenes {
             addSwitch(scene, PanelSlot.TOP_RIGHT, RIGHT_LINK, true);
             press(scene, util, RIGHT_LAMP, true);
         });
-        scene.overlay().showText(60)
-                .text("A Gauge Switch holds the signal until it is toggled")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_controls.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
@@ -161,70 +161,66 @@ public class PanelScenes {
             if (power == 3) press(scene, util, LEFT_LAMP, true);
             scene.idle(12);
         }
-        scene.idle(5);
-        scene.overlay().showText(60)
-                .text("A Gauge Lever is analog, drag it from 0 to 15")
+        scene.idle(16);
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.panel_controls.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(91);
 
         click(scene, face, ItemStack.EMPTY, false, () -> scene.effects().indicateRedstone(LEFT_LINK));
-        scene.overlay().showText(60)
-                .text("Two controls on one link do not fight, the strongest wins")
+        scene.overlay().showText(100)
+                .text(PonderText.get("loconautics.ponder.panel_controls.text_5"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(106);
     }
 
     public static void gui(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "panel_gui", "Setting up Panel Parts");
+        CreateSceneBuilder scene = open(builder, "panel_gui", PonderText.get("loconautics.ponder.panel_gui.header"));
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
         PartGui gui = PartGui.open();
 
         showPlain(scene, util);
         click(scene, face, AllItems.WRENCH.asStack(), false, () -> {
         });
-        scene.overlay().showText(50)
-                .text("Using a Wrench on a part opens its Interface")
+        scene.overlay().showText(85)
+                .text(PonderText.get("loconautics.ponder.panel_gui.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
         scene.idle(55);
 
         gui.show(scene);
-        scene.idle(20);
+        scene.idle(36);
         gui.mark(scene, Region.LABEL);
-        gui.label(scene, "Whistle");
-        scene.overlay().showText(70)
-                .text("The top bar holds a label for the part")
-                .attachKeyFrame()
-                .placeNearTarget();
-        scene.idle(80);
+        gui.label(scene, PonderText.get("loconautics.ponder.panel_gui.sample_label"));
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_gui.text_2"))
+                .attachKeyFrame();
+        scene.idle(86);
 
         gui.mark(scene, Region.SIGNAL);
         scene.overlay().showText(80)
-                .text("The Signal row takes 2 Items that set the Frequency it sends on")
-                .attachKeyFrame()
-                .placeNearTarget();
+                .text(PonderText.get("loconautics.ponder.panel_gui.text_3"))
+                .attachKeyFrame();
         gui.frequency(scene, 0, new ItemStack(Items.GOLD_INGOT));
         scene.idle(30);
         gui.frequency(scene, 1, new ItemStack(Items.REDSTONE));
         scene.idle(60);
 
         gui.mark(scene, Region.VIEW);
-        scene.overlay().showText(70)
-                .text("The preview shows the part as it will look")
-                .attachKeyFrame()
-                .placeNearTarget();
-        scene.idle(80);
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_gui.text_4"))
+                .attachKeyFrame();
+        scene.idle(86);
 
         gui.mark(scene, Region.STYLE);
         scene.overlay().showText(80)
-                .text("The arrows and dots below it switch between styles")
-                .attachKeyFrame()
-                .placeNearTarget();
+                .text(PonderText.get("loconautics.ponder.panel_gui.text_5"))
+                .attachKeyFrame();
         scene.idle(20);
         gui.style(scene, 1);
         scene.idle(30);
@@ -237,7 +233,7 @@ public class PanelScenes {
     }
 
     public static void look(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "panel_look", "Styling Panel Parts");
+        CreateSceneBuilder scene = open(builder, "panel_look", PonderText.get("loconautics.ponder.panel_look.header"));
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
         PartGui gui = PartGui.open();
         int look = ButtonPart.DEFAULT_OPTIONS ^ (1 << PanelStyles.BUTTON_LIGHT) ^ (1 << PanelStyles.BUTTON_GLASS);
@@ -249,48 +245,43 @@ public class PanelScenes {
         scene.idle(20);
 
         gui.mark(scene, Region.BODY);
-        scene.overlay().showText(70)
-                .text("The Body column picks the casing of the part")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_look.text_1"))
+                .attachKeyFrame();
         scene.idle(20);
         gui.body(scene, 1);
-        scene.idle(60);
+        scene.idle(66);
 
         gui.mark(scene, Region.COLOR);
-        scene.overlay().showText(70)
-                .text("The Color column paints the cap, knob or wheel")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_look.text_2"))
+                .attachKeyFrame();
         scene.idle(20);
         gui.color(scene, 14);
-        scene.idle(60);
+        scene.idle(66);
 
         gui.mark(scene, Region.OPTIONS);
-        scene.overlay().showText(80)
-                .text("Toggles add a Plate, a Light or a Glass case")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.panel_look.text_3"))
+                .attachKeyFrame();
         scene.idle(20);
         gui.toggleOption(scene, PanelStyles.BUTTON_LIGHT);
         scene.idle(20);
         gui.toggleOption(scene, PanelStyles.BUTTON_GLASS);
-        scene.idle(50);
+        scene.idle(56);
 
         gui.mark(scene, Region.INVERT);
-        scene.overlay().showText(80)
-                .text("Invert swaps the signal, on sends off and off sends on")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(130)
+                .text(PonderText.get("loconautics.ponder.panel_look.text_4"))
+                .attachKeyFrame();
         scene.idle(20);
         gui.inverted(scene, true);
-        scene.idle(70);
+        scene.idle(116);
 
         gui.mark(scene, Region.CONFIRM);
-        scene.overlay().showText(60)
-                .text("Confirm applies the new look to the part")
-                .attachKeyFrame()
-                .placeNearTarget();
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_look.text_5"))
+                .attachKeyFrame();
         scene.idle(70);
 
         gui.mark(scene);
@@ -303,7 +294,7 @@ public class PanelScenes {
     }
 
     public static void glass(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "panel_glass", "Protecting Panel Parts with Glass");
+        CreateSceneBuilder scene = open(builder, "panel_glass", PonderText.get("loconautics.ponder.panel_glass.header"));
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
         int cased = ButtonPart.DEFAULT_OPTIONS | (1 << PanelStyles.BUTTON_GLASS);
 
@@ -317,8 +308,8 @@ public class PanelScenes {
 
         click(scene, face, ItemStack.EMPTY, false, () -> {
         });
-        scene.overlay().showText(60)
-                .text("A closed Glass case keeps a part from being used")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_glass.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
@@ -327,9 +318,9 @@ public class PanelScenes {
         click(scene, face, ItemStack.EMPTY, true,
                 () -> scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
                         be -> be.setGlassOpen(PanelSlot.TOP_LEFT, true)));
-        scene.idle(15);
-        scene.overlay().showText(60)
-                .text("Sneak and right click to open the case")
+        scene.idle(16);
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_glass.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
@@ -338,8 +329,8 @@ public class PanelScenes {
         click(scene, face, ItemStack.EMPTY, false, () -> press(scene, util, LEFT_LAMP, true));
         scene.idle(20);
         press(scene, util, LEFT_LAMP, false);
-        scene.overlay().showText(60)
-                .text("Once the case is open the part works as usual")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_glass.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
@@ -348,17 +339,17 @@ public class PanelScenes {
         click(scene, face, ItemStack.EMPTY, true,
                 () -> scene.world().modifyBlockEntity(PANEL, PanelBlockEntity.class,
                         be -> be.setGlassOpen(PanelSlot.TOP_LEFT, false)));
-        scene.idle(15);
-        scene.overlay().showText(60)
-                .text("Sneak and right click again to close it")
+        scene.idle(16);
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_glass.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
-        scene.idle(70);
+        scene.idle(86);
     }
 
     public static void targets(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = open(builder, "panel_targets", "Connecting Panel Parts to Blocks");
+        CreateSceneBuilder scene = open(builder, "panel_targets", PonderText.get("loconautics.ponder.panel_targets.header"));
         Vec3 face = util.vector().blockSurface(PANEL, Direction.NORTH);
         Vec3 targetTop = util.vector().blockSurface(TARGET, Direction.NORTH);
         ItemStack button = new ItemStack(BoilerBlocks.GAUGE_BUTTON_ITEM.get());
@@ -371,17 +362,17 @@ public class PanelScenes {
 
         click(scene, targetTop, button, true, () -> {
         });
-        scene.overlay().showText(70)
-                .text("Panel parts can be bound to any block that accepts Redstone")
+        scene.overlay().showText(90)
+                .text(PonderText.get("loconautics.ponder.panel_targets.text_1"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(targetTop);
-        scene.idle(80);
+        scene.idle(96);
 
         click(scene, face, button, false, () -> addButton(scene, PanelSlot.TOP_LEFT, TARGET));
         click(scene, face, ItemStack.EMPTY, false, () -> setTarget(scene, LAMP_ON, true));
-        scene.overlay().showText(60)
-                .text("The part powers the block directly, no Link is needed")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_targets.text_2"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(face);
@@ -391,8 +382,8 @@ public class PanelScenes {
 
         setTarget(scene, TRAPDOOR_SHUT, true);
         scene.idle(15);
-        scene.overlay().showText(60)
-                .text("The part stays bound when another block takes its place")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_targets.text_3"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(targetTop);
@@ -405,8 +396,8 @@ public class PanelScenes {
         setTarget(scene, RAIL_OFF, true);
         scene.idle(15);
         click(scene, face, ItemStack.EMPTY, false, () -> setTarget(scene, RAIL_ON, false));
-        scene.overlay().showText(70)
-                .text("Rails, Doors and Machines answer to it the same way")
+        scene.overlay().showText(80)
+                .text(PonderText.get("loconautics.ponder.panel_targets.text_4"))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .pointAt(targetTop);

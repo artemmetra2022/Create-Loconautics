@@ -144,6 +144,10 @@ public class TrackSwitchBlockEntity extends BlockEntity {
             tell(player, "loconautics.track_switch.no_junction");
             return;
         }
+        if (PointOverrides.dispatcherLocked(junction) || PointOverrides.dispatcherLocked(found.id())) {
+            tell(player, "gui.loconautics.route_planner.status.route_conflict");
+            return;
+        }
         String previous = junction;
         if (!claim(found.id())) {
             tell(player, "loconautics.track_switch.occupied");
@@ -168,6 +172,10 @@ public class TrackSwitchBlockEntity extends BlockEntity {
     /** auto, then each branch in turn as a lock, then auto again */
     public void cycle(Player player) {
         if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (PointOverrides.dispatcherLocked(junction)) {
+            tell(player, "gui.loconautics.route_planner.status.route_conflict");
             return;
         }
         if (junction.isEmpty()) {
@@ -219,7 +227,7 @@ public class TrackSwitchBlockEntity extends BlockEntity {
     public boolean setDispatcherBranch(int branchIndex) {
         if (!(level instanceof ServerLevel) || junction.isEmpty() || isRemoved()) return false;
         // A scheduled train may already be traversing this junction. Never change its live reservation.
-        if (PointOverrides.isHeldByTrain(junction)) return false;
+        if (PointOverrides.isHeldByTrain(junction) || PointOverrides.dispatcherLocked(junction)) return false;
         TrackSwitchJunctions.Junction current = TrackSwitchJunctions.find(junction);
         if (current == null) return false;
         List<TrackSwitchJunctions.Branch> branches = current.branches();
@@ -250,7 +258,7 @@ public class TrackSwitchBlockEntity extends BlockEntity {
     /** Advance through the available branches, then return to automatic routing. */
     public boolean advanceDispatcherBranch() {
         if (!(level instanceof ServerLevel) || junction.isEmpty() || isRemoved()) return false;
-        if (PointOverrides.isHeldByTrain(junction)) return false;
+        if (PointOverrides.isHeldByTrain(junction) || PointOverrides.dispatcherLocked(junction)) return false;
         TrackSwitchJunctions.Junction current = TrackSwitchJunctions.find(junction);
         if (current == null || current.branches().isEmpty()) return false;
         int currentIndex = -1;
