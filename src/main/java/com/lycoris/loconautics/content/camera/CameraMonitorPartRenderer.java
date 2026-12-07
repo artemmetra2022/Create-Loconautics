@@ -1,6 +1,8 @@
 package com.lycoris.loconautics.content.camera;
 
-import com.lycoris.loconautics.content.controls.paneldisplay.LocomotiveStatusPartRenderer;
+import com.lycoris.loconautics.client.LoconauticsPartialModels;
+import net.createmod.catnip.render.CachedBuffers;
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,8 +15,8 @@ public final class CameraMonitorPartRenderer {
 
     public static void render(PoseStack pose, MultiBufferSource buffers, int packedLight,
                               BlockState panelState, CameraMonitorPart part, float partialTick) {
-        LocomotiveStatusPartRenderer.render(pose, buffers, packedLight, panelState);
-        CameraFeedManager.request(part.camera());
-        CameraFeedManager.renderMonitor(part.camera(), pose, buffers);
+        CachedBuffers.partial(LoconauticsPartialModels.CAMERA_MONITOR, panelState)
+                .light(packedLight).renderInto(pose, buffers.getBuffer(RenderType.cutout()));
+        CameraFeedManager.renderMonitor(part.camera(), pose);
     }
 }

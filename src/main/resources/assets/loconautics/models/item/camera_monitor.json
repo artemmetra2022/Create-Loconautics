@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "loconautics:item/locomotive_status_display"
+    "layer0": "loconautics:item/camera_monitor"
   }
 }

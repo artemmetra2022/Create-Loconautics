@@ -69,6 +69,8 @@ public record CameraMonitorPart(GlobalPos camera) implements PanelPart {
     public void addToGoggleTooltip(PanelBlockEntity panel, List<Component> tooltip) {
         tooltip.add(Component.translatable("gui.loconautics.camera_monitor.linked")
                 .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("gui.loconautics.camera_monitor.local_range")
+                .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal(camera.dimension().location() + " " + camera.pos().toShortString())
                 .withStyle(ChatFormatting.AQUA));
     }

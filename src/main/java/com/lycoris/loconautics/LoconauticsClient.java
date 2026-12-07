@@ -226,11 +226,13 @@ public final class LoconauticsClient {
         SimpleBlockEntityVisualizer
                 .builder(com.lycoris.loconautics.content.boiler.BoilerBlocks.LOCOMOTIVE_GAUGE_BE.get())
                 .factory(com.lycoris.loconautics.content.controls.panel.visual.PanelVisual::new)
+                .skipVanillaRender(panel -> !com.lycoris.loconautics.content.controls.panel.visual.PanelVisual.hasCameraMonitor(panel))
                 .apply();
 
         SimpleBlockEntityVisualizer
                 .builder(com.lycoris.loconautics.content.dashboard.DashboardBlocks.DASHBOARD_BE.get())
                 .factory(com.lycoris.loconautics.content.controls.panel.visual.PanelVisual::new)
+                .skipVanillaRender(panel -> !com.lycoris.loconautics.content.controls.panel.visual.PanelVisual.hasCameraMonitor(panel))
                 .apply();
 
         SimpleBlockEntityVisualizer

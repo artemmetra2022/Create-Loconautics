@@ -2050,6 +2050,7 @@
   "block.loconautics.security_camera": "Камера наблюдения",
   "item.loconautics.security_camera": "Камера наблюдения",
   "item.loconautics.camera_monitor": "Монитор камеры",
+  "gui.loconautics.camera_monitor.local_range": "Локальное видео: камера должна быть в загруженной области, не дальше 48 блоков.",
   "gui.loconautics.camera_monitor.linked": "Привязана камера:",
   "gui.loconautics.camera_monitor.unbound": "Монитор отвязан от камеры",
   "gui.loconautics.camera_monitor.bind_first": "Сначала нажмите ПКМ по установленной камере, чтобы привязать монитор",

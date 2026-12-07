@@ -66,7 +66,20 @@ public class PanelVisual extends AbstractBlockEntityVisual<PanelBlockEntity> imp
         lightChanged = true;
     }
 
+    /** Camera panels use their regular renderer, including the live screen quad. */
+    public static boolean hasCameraMonitor(PanelBlockEntity panel) {
+        for (PanelSlot slot : PANEL_SLOTS) {
+            if (panel.getPart(slot) instanceof com.lycoris.loconautics.content.camera.CameraMonitorPart) return true;
+        }
+        return false;
+    }
+
     private void refresh(float partialTick) {
+        if (hasCameraMonitor(blockEntity)) {
+            parts.values().forEach(PanelPartVisual::delete);
+            parts.clear();
+            return;
+        }
         BlockState state = blockEntity.getBlockState();
         boolean centered = blockEntity.isCentered();
         boolean full = lightChanged || state != lastState || centered != lastCentered;
@@ -123,8 +136,6 @@ public class PanelVisual extends AbstractBlockEntityVisual<PanelBlockEntity> imp
                     new com.lycoris.loconautics.content.controls.panelcabsignal.CabSignalPartVisual(context, cab);
             case com.lycoris.loconautics.content.controls.panelcabsignal.SignalDistancePart dist ->
                     new com.lycoris.loconautics.content.controls.panelcabsignal.SignalDistancePartVisual(context, dist);
-            case com.lycoris.loconautics.content.camera.CameraMonitorPart monitor ->
-                    new com.lycoris.loconautics.content.camera.CameraMonitorPartVisual(context, monitor);
             case com.lycoris.loconautics.content.controls.paneldisplay.LocomotiveStatusPart display ->
                     new com.lycoris.loconautics.content.controls.paneldisplay.LocomotiveStatusPartVisual(context);
             default -> null;

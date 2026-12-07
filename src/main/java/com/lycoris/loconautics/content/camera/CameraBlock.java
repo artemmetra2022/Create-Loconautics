@@ -1,6 +1,5 @@
 package com.lycoris.loconautics.content.camera;
 
-import com.lycoris.loconautics.registry.LoconauticsRegistries;
 import com.simibubi.create.foundation.block.IBE;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -58,9 +57,34 @@ public final class CameraBlock extends HorizontalDirectionalBlock implements IBE
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
+    private static final VoxelShape[] CAMERA_SHAPES = createShapes();
+
+    private static VoxelShape[] createShapes() {
+        VoxelShape[] shapes = new VoxelShape[4];
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            VoxelShape mount = switch (direction) {
+                case NORTH -> Shapes.or(box(4, 0, 5, 12, 2, 13), box(7, 2, 7, 9, 6, 11));
+                case SOUTH -> Shapes.or(box(4, 0, 3, 12, 2, 11), box(7, 2, 5, 9, 6, 9));
+                case WEST -> Shapes.or(box(5, 0, 4, 13, 2, 12), box(7, 2, 7, 11, 6, 9));
+                case EAST -> Shapes.or(box(3, 0, 4, 11, 2, 12), box(5, 2, 7, 9, 6, 9));
+                default -> throw new IllegalArgumentException("Not horizontal: " + direction);
+            };
+            VoxelShape shape = Shapes.or(mount, box(4, 6, 4, 12, 12, 12));
+            VoxelShape lens = switch (direction) {
+                case NORTH -> box(5, 6, 2, 11, 12, 4);
+                case SOUTH -> box(5, 6, 12, 11, 12, 14);
+                case WEST -> box(2, 6, 5, 4, 12, 11);
+                case EAST -> box(12, 6, 5, 14, 12, 11);
+                default -> throw new IllegalArgumentException("Not horizontal: " + direction);
+            };
+            shapes[direction.get2DDataValue()] = Shapes.or(shape, lens);
+        }
+        return shapes;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
+        return CAMERA_SHAPES[state.getValue(FACING).get2DDataValue()];
     }
 
     @Override

@@ -1,16 +1,16 @@
 package com.lycoris.loconautics.content.camera;
 
 import com.lycoris.loconautics.LoconauticsConstants;
+import com.lycoris.loconautics.mixin.client.camera.MinecraftRenderTargetAccessor;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Camera;
-import com.lycoris.loconautics.mixin.client.camera.MinecraftRenderTargetAccessor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
@@ -19,194 +19,196 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Marker;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
-/**
- * Client-side camera capture pipeline.
- *
- * Frames are rendered locally into small off-screen targets. Only camera
- * identifiers/positions are synchronized by the game; video pixels never
- * travel over the network.
- */
+/** Local, demand-driven camera feeds. No video packets or chunk tickets. */
 public final class CameraFeedManager {
-
-    public static final int WIDTH = 320;
-    public static final int HEIGHT = 180;
-    private static final long FRAME_INTERVAL_MS = 200L;
-
-    private static final Map<GlobalPos, RenderTarget> TARGETS = new HashMap<>();
-    private static final Map<GlobalPos, Long> LAST_CAPTURE = new HashMap<>();
-    private static final Set<GlobalPos> REQUESTED = new HashSet<>();
-    private static final Set<GlobalPos> FAILED = new HashSet<>();
-
-    @Nullable
+    private static final int WIDTH = 192;
+    private static final int HEIGHT = 108;
+    private static final int RANGE = 48;
+    private static final long RETRY_MS = 5000;
+    private static final Map<GlobalPos, Feed> FEEDS = new LinkedHashMap<>();
+    private static final CameraFeedBudget BUDGET = new CameraFeedBudget();
+    private static long frame;
+    private static boolean capturing;
+    private static boolean reportedFailure;
+    private static ClientLevel world;
+    private static Marker viewpoint;
     private static ShaderInstance shader;
-    @Nullable
-    private static GlobalPos currentlyCaptured;
+    private static MultiBufferSource.BufferSource screenBuffer;
 
     private static final RenderType CAMERA_SCREEN = RenderType.create(
-            "loconautics_camera_screen",
-            DefaultVertexFormat.POSITION_TEX,
-            VertexFormat.Mode.QUADS,
-            256,
-            false,
-            true,
+            "loconautics_camera_screen", DefaultVertexFormat.POSITION_TEX,
+            VertexFormat.Mode.QUADS, 256, false, false,
             RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(CameraFeedManager::shader))
+                    .setShaderState(new RenderStateShard.ShaderStateShard(() -> shader))
                     .createCompositeState(false));
 
-    private CameraFeedManager() {
+    private CameraFeedManager() {}
+
+    private static final class Feed {
+        RenderTarget target;
+        long requestedFrame;
+        long lastRequest;
+        long lastAttempt = Long.MIN_VALUE;
+        long lastImage;
+        long retryAfter = Long.MIN_VALUE;
+        boolean valid;
+
+        void close() {
+            if (target != null) target.destroyBuffers();
+            target = null;
+            valid = false;
+        }
     }
 
-    @Nullable
-    private static ShaderInstance shader() {
-        return shader;
+    private static long now() {
+        return System.nanoTime() / 1_000_000L;
     }
 
     public static void registerShaders(RegisterShadersEvent event) {
+        shader = null;
         try {
             ShaderInstance instance = new ShaderInstance(event.getResourceProvider(),
                     LoconauticsConstants.id("camera_feed"), DefaultVertexFormat.POSITION_TEX);
             event.registerShader(instance, loaded -> shader = loaded);
         } catch (IOException exception) {
-            throw new IllegalStateException("Loconautics camera feed shader could not be loaded", exception);
+            LoconauticsConstants.LOGGER.warn("Camera feeds unavailable: could not load shader", exception);
         }
     }
 
-    public static void request(GlobalPos camera) {
-        if (currentlyCaptured == null) {
-            REQUESTED.add(camera);
-        }
+    @Nullable
+    private static CameraBlockEntity available(Minecraft mc, GlobalPos key) {
+        if (mc.level == null || mc.player == null || !key.dimension().equals(mc.level.dimension())
+                || mc.player.distanceToSqr(Vec3.atCenterOf(key.pos())) > RANGE * RANGE
+                || !mc.level.isLoaded(key.pos())) return null;
+        return mc.level.getBlockEntity(key.pos()) instanceof CameraBlockEntity camera ? camera : null;
     }
 
-    /**
-     * Called after the normal world render. Rendering from this hook avoids
-     * recursively capturing a monitor that happens to be visible in the feed.
-     */
-    public static void captureRequested(DeltaTracker partialTick) {
+    /** Runs before the main world draw, which reestablishes the normal projection and render state. */
+    public static void captureRequested(boolean renderBlockOutline) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null || REQUESTED.isEmpty() || currentlyCaptured != null) {
-            REQUESTED.clear();
-            return;
+        if (capturing) return;
+        if (world != mc.level) {
+            clear();
+            world = mc.level;
         }
+        long requested = frame++;
+        if (FEEDS.isEmpty()) return;
+        long now = now();
+        FEEDS.entrySet().removeIf(entry -> {
+            Feed feed = entry.getValue();
+            if (now - feed.lastRequest <= CameraFeedBudget.IDLE_MS) return false;
+            feed.close();
+            return true;
+        });
+        if (mc.isPaused() || Minecraft.useShaderTransparency() || shader == null || !BUDGET.ready(now)) return;
 
-        Set<GlobalPos> requested = Set.copyOf(REQUESTED);
-        REQUESTED.clear();
-        long now = System.currentTimeMillis();
-
-        for (GlobalPos globalPos : requested) {
-            if (!globalPos.dimension().equals(mc.level.dimension())) continue;
-            if (now - LAST_CAPTURE.getOrDefault(globalPos, 0L) < FRAME_INTERVAL_MS) continue;
-            if (!mc.level.isLoaded(globalPos.pos())) continue;
-            if (!(mc.level.getBlockEntity(globalPos.pos()) instanceof CameraBlockEntity cameraBlockEntity)) continue;
-
-            RenderTarget target = TARGETS.computeIfAbsent(globalPos,
-                    ignored -> new TextureTarget(WIDTH, HEIGHT, true, Minecraft.ON_OSX));
-            captureOne(mc, mc.level, globalPos, cameraBlockEntity, target, partialTick);
-            LAST_CAPTURE.put(globalPos, now);
+        GlobalPos selected = null;
+        Feed oldest = null;
+        CameraBlockEntity camera = null;
+        for (var entry : FEEDS.entrySet()) {
+            Feed feed = entry.getValue();
+            if (feed.requestedFrame != requested || now < feed.retryAfter
+                    || (oldest != null && feed.lastAttempt >= oldest.lastAttempt)) continue;
+            CameraBlockEntity candidate = available(mc, entry.getKey());
+            if (candidate == null) continue;
+            selected = entry.getKey();
+            oldest = feed;
+            camera = candidate;
         }
+        if (oldest == null) return;
+        oldest.lastAttempt = now;
+        boolean success = captureOne(mc, selected, camera, oldest, renderBlockOutline);
+        long finished = now();
+        oldest.valid = success;
+        if (success) oldest.lastImage = finished;
+        else oldest.retryAfter = finished + RETRY_MS;
+        BUDGET.finish(finished, finished - now, success);
     }
 
-    private static void captureOne(Minecraft mc, Level level, GlobalPos globalPos,
-                                   CameraBlockEntity cameraBlockEntity, RenderTarget target,
-                                   DeltaTracker partialTick) {
-        Entity oldCameraEntity = mc.cameraEntity;
-        RenderTarget oldMainTarget = mc.getMainRenderTarget();
-        Camera camera = mc.gameRenderer.getMainCamera();
-        boolean oldOutline = true;
-        Marker cameraEntity = new Marker(EntityType.MARKER, level);
-        Vec3 cameraPosition = Vec3.atCenterOf(globalPos.pos()).add(
-                cameraBlockEntity.facing().getStepX() * 0.18,
-                0.08,
-                cameraBlockEntity.facing().getStepZ() * 0.18);
-
+    private static boolean captureOne(Minecraft mc, GlobalPos key, CameraBlockEntity camera,
+                                      Feed feed, boolean renderBlockOutline) {
+        Entity previousCamera = mc.cameraEntity;
+        RenderTarget previousTarget = mc.getMainRenderTarget();
+        capturing = true;
         try {
-            cameraEntity.setPos(cameraPosition);
-            cameraEntity.setYRot(cameraBlockEntity.yaw());
-            cameraEntity.setXRot(cameraBlockEntity.pitch());
-            mc.cameraEntity = cameraEntity;
-            camera.setup(level, cameraEntity, false, false,
-                    partialTick.getGameTimeDeltaPartialTick(false));
-
-            currentlyCaptured = globalPos;
-            target.clear(true);
-            target.bindWrite(true);
-            ((MinecraftRenderTargetAccessor) (Object) mc).loconautics$setMainRenderTarget(target);
+            if (feed.target == null) feed.target = new TextureTarget(WIDTH, HEIGHT, true, Minecraft.ON_OSX);
+            if (viewpoint == null) viewpoint = new Marker(EntityType.MARKER, mc.level);
+            var facing = camera.facing();
+            viewpoint.setPos(Vec3.atCenterOf(key.pos()).add(facing.getStepX() * .42,
+                    .0625, facing.getStepZ() * .42));
+            viewpoint.setYRot(camera.yaw());
+            viewpoint.setXRot(camera.pitch());
+            mc.cameraEntity = viewpoint;
+            ((MinecraftRenderTargetAccessor) (Object) mc).loconautics$setMainRenderTarget(feed.target);
+            feed.target.clear(Minecraft.ON_OSX);
+            feed.target.bindWrite(true);
             mc.gameRenderer.setRenderBlockOutline(false);
             mc.gameRenderer.renderLevel(DeltaTracker.ONE);
-            FAILED.remove(globalPos);
-        } catch (Throwable throwable) {
-            if (FAILED.add(globalPos)) {
-                LoconauticsConstants.LOGGER.error("Failed to render camera feed at {}", globalPos, throwable);
+            return true;
+        } catch (RuntimeException exception) {
+            if (!reportedFailure) {
+                reportedFailure = true;
+                LoconauticsConstants.LOGGER.warn("Failed to render camera feed at {}", key, exception);
             }
+            return false;
         } finally {
-            currentlyCaptured = null;
-            mc.cameraEntity = oldCameraEntity;
-            ((MinecraftRenderTargetAccessor) (Object) mc).loconautics$setMainRenderTarget(oldMainTarget);
-            oldMainTarget.bindWrite(true);
-            Entity restoreEntity = oldCameraEntity == null ? mc.player : oldCameraEntity;
-            camera.setup(level, restoreEntity, !mc.options.getCameraType().isFirstPerson(),
-                    mc.options.getCameraType().isMirrored(),
-                    partialTick.getGameTimeDeltaPartialTick(true));
-            mc.gameRenderer.setRenderBlockOutline(oldOutline);
-            cameraEntity.discard();
+            mc.cameraEntity = previousCamera;
+            ((MinecraftRenderTargetAccessor) (Object) mc).loconautics$setMainRenderTarget(previousTarget);
+            previousTarget.bindWrite(true);
+            mc.gameRenderer.setRenderBlockOutline(renderBlockOutline);
+            capturing = false;
         }
     }
 
-    public static void renderMonitor(GlobalPos camera, PoseStack pose, MultiBufferSource buffers) {
-        RenderTarget target = TARGETS.get(camera);
-        ShaderInstance activeShader = shader;
-        if (target == null || activeShader == null || currentlyCaptured != null) return;
+    public static void renderMonitor(GlobalPos key, PoseStack pose) {
+        if (capturing || shader == null || Minecraft.useShaderTransparency()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (world != mc.level || available(mc, key) == null) return;
 
-        activeShader.setSampler("DiffuseSampler", target.getColorTextureId());
-        if (activeShader.MODEL_VIEW_MATRIX != null) {
-            activeShader.MODEL_VIEW_MATRIX.set(pose.last().pose());
+        long now = now();
+        Feed feed = FEEDS.get(key);
+        if (feed == null) {
+            if (FEEDS.size() >= CameraFeedBudget.MAX_FEEDS) return;
+            feed = new Feed();
+            FEEDS.put(key, feed);
         }
-        if (activeShader.PROJECTION_MATRIX != null) {
-            activeShader.PROJECTION_MATRIX.set(Minecraft.getInstance().gameRenderer.getProjectionMatrix(90.0f));
-        }
-        activeShader.apply();
+        feed.requestedFrame = frame;
+        feed.lastRequest = now;
+        if (!feed.valid || now - feed.lastImage > CameraFeedBudget.STALE_MS) return;
 
-        VertexConsumer consumer = buffers.getBuffer(CAMERA_SCREEN);
+        // Flush each quad with its own texture. Delayed batching can show the wrong camera.
+        if (screenBuffer == null) screenBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(256));
+        shader.setSampler("DiffuseSampler", feed.target.getColorTextureId());
+        var vertices = screenBuffer.getBuffer(CAMERA_SCREEN);
         var matrix = pose.last().pose();
-        float left = 2.5f / 16.0f;
-        float right = 5.5f / 16.0f;
-        float front = 1.5f / 16.0f;
-        float back = 6.5f / 16.0f;
-        float y = 2.035f / 16.0f;
-
-        consumer.addVertex(matrix, left, y, front).setUv(0, 0).setColor(0xFFFFFFFF);
-        consumer.addVertex(matrix, left, y, back).setUv(0, 1).setColor(0xFFFFFFFF);
-        consumer.addVertex(matrix, right, y, back).setUv(1, 1).setColor(0xFFFFFFFF);
-        consumer.addVertex(matrix, right, y, front).setUv(1, 0).setColor(0xFFFFFFFF);
-
-        if (buffers instanceof MultiBufferSource.BufferSource source) {
-            source.endBatch(CAMERA_SCREEN);
-        }
-        activeShader.clear();
+        float left = 2.60f / 16, right = 5.40f / 16;
+        float front = 1.45f / 16, back = 6.55f / 16, y = 2.14f / 16;
+        vertices.addVertex(matrix, left, y, front).setUv(0, 0);
+        vertices.addVertex(matrix, left, y, back).setUv(1, 0);
+        vertices.addVertex(matrix, right, y, back).setUv(1, 1);
+        vertices.addVertex(matrix, right, y, front).setUv(0, 1);
+        screenBuffer.endBatch(CAMERA_SCREEN);
     }
 
     public static boolean isCapturing() {
-        return currentlyCaptured != null;
+        return capturing;
     }
 
     public static void clear() {
-        for (RenderTarget target : TARGETS.values()) {
-            target.destroyBuffers();
-        }
-        TARGETS.clear();
-        LAST_CAPTURE.clear();
-        REQUESTED.clear();
-        FAILED.clear();
-        currentlyCaptured = null;
+        FEEDS.values().forEach(Feed::close);
+        FEEDS.clear();
+        BUDGET.reset();
+        frame = 0;
+        world = null;
+        viewpoint = null;
+        reportedFailure = false;
     }
 }
