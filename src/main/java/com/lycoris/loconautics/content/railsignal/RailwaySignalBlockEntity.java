@@ -1,5 +1,6 @@
 package com.lycoris.loconautics.content.railsignal;
 
+import com.lycoris.loconautics.common.railway.PointOverrides;
 import com.lycoris.loconautics.config.LoconauticsConfig;
 import com.lycoris.loconautics.content.trackswitch.TrackSwitchBlockEntity;
 import com.lycoris.loconautics.trainphysics.signal.TrainSignals;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Block;
@@ -34,7 +36,22 @@ public class RailwaySignalBlockEntity extends SignalBlockEntity {
     /** Include Sable occupancy in the block's comparator output as well as its rendered aspect. */
     @Override
     public boolean isPowered() {
-        return super.isPowered() || isSectionBlockedBySableTraffic();
+        SignalState routed = switchRouteState();
+        return routed == null ? super.isPowered() || isSectionBlockedBySableTraffic() : routed == SignalState.RED;
+    }
+
+    private SignalState switchRouteState() {
+        if (!(getLevel() instanceof ServerLevel level) || edgePoint == null || !edgePoint.hasValidTrack()) return null;
+        SignalBoundary boundary = getSignal();
+        if (boundary == null) return null;
+        boolean primary = boundary.blockEntities.getFirst().containsKey(worldPosition);
+        if (!primary && !boundary.blockEntities.getSecond().containsKey(worldPosition)) return null;
+        if (!PointOverrides.hasAuto()
+                && !PointOverrides.hasManualLocks()) return null;
+        if (boundary.types.get(primary) != SignalType.CROSS_SIGNAL) return null;
+        var location = edgePoint.determineGraphLocation();
+        return location == null || location.graph == null ? null
+                : SwitchSignalRoute.evaluate(level, location.graph, boundary, primary);
     }
 
     private boolean isSectionBlockedBySableTraffic() {
@@ -164,7 +181,9 @@ public class RailwaySignalBlockEntity extends SignalBlockEntity {
         }
 
         updateAutomaticCrossMode(level);
-        SignalState signalState = isSectionBlockedBySableTraffic() ? SignalState.RED : getState();
+        SignalState routed = switchRouteState();
+        SignalState signalState = routed != null ? routed
+                : isSectionBlockedBySableTraffic() ? SignalState.RED : getState();
 
         RailwaySignalBlock.Aspect aspect = switch (signalState) {
             case GREEN -> RailwaySignalBlock.Aspect.GREEN;
@@ -174,8 +193,8 @@ public class RailwaySignalBlockEntity extends SignalBlockEntity {
         };
 
         // Four-aspect automatic block: green = three or more free sections, yellow-green = two,
-        // yellow = one, red = occupied. Never freer than Create's own state says.
-        if (aspect != RailwaySignalBlock.Aspect.RED && LoconauticsConfig.FOUR_ASPECT_SIGNALS.get()) {
+        // yellow = one, red = occupied. Route-controlled cross signals use red/green instead.
+        if (routed == null && aspect != RailwaySignalBlock.Aspect.RED && LoconauticsConfig.FOUR_ASPECT_SIGNALS.get()) {
             if (scanCooldown-- <= 0) {
                 scanNextSignal(level);
                 scanCooldown = 5;
@@ -208,6 +227,9 @@ public class RailwaySignalBlockEntity extends SignalBlockEntity {
         updated = updateRouteIndicator(level, updated, aspect);
         if (updated != current) {
             level.setBlock(worldPosition, updated, Block.UPDATE_CLIENTS);
+            if (current.getValue(RailwaySignalBlock.ASPECT) != aspect) {
+                level.updateNeighbourForOutputSignal(worldPosition, updated.getBlock());
+            }
             if (updated.getBlock() instanceof TallRailwaySignalBlock) {
                 TallRailwaySignalBlock.syncTop(level, worldPosition, updated);
             }
