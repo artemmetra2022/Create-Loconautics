@@ -5,6 +5,13 @@ final class CameraFeedBudget {
     static final int MAX_FEEDS = 4;
     static final long IDLE_MS = 5000;
     static final long STALE_MS = 4500;
+    private static final long RECLAIM_MS = 350;
+    private static final long RECLAIM_FRAMES = 3;
+
+    static boolean canReclaim(long framesWithoutRequest, long millisWithoutRequest) {
+        return framesWithoutRequest >= RECLAIM_FRAMES && millisWithoutRequest >= RECLAIM_MS;
+    }
+
     private long nextCapture = Long.MIN_VALUE;
 
     boolean ready(long now) {

@@ -54,12 +54,28 @@ public final class CameraFeedManager {
 
     private static final class Feed {
         RenderTarget target;
+        CameraBlockEntity source;
         long requestedFrame;
         long lastRequest;
         long lastAttempt = Long.MIN_VALUE;
         long lastImage;
         long retryAfter = Long.MIN_VALUE;
         boolean valid;
+
+        void bindSource(CameraBlockEntity source) {
+            if (this.source == source) return;
+            this.source = source;
+            valid = false;
+            lastAttempt = Long.MIN_VALUE;
+            retryAfter = Long.MIN_VALUE;
+        }
+
+        RenderTarget takeBuffer() {
+            RenderTarget oldTarget = target;
+            target = null;
+            valid = false;
+            return oldTarget;
+        }
 
         void close() {
             if (target != null) target.destroyBuffers();
@@ -115,10 +131,11 @@ public final class CameraFeedManager {
         CameraBlockEntity camera = null;
         for (var entry : FEEDS.entrySet()) {
             Feed feed = entry.getValue();
-            if (feed.requestedFrame != requested || now < feed.retryAfter
-                    || (oldest != null && feed.lastAttempt >= oldest.lastAttempt)) continue;
+            if (feed.requestedFrame != requested) continue;
             CameraBlockEntity candidate = available(mc, entry.getKey());
-            if (candidate == null) continue;
+            feed.bindSource(candidate);
+            if (candidate == null || now < feed.retryAfter
+                    || (oldest != null && feed.lastAttempt >= oldest.lastAttempt)) continue;
             selected = entry.getKey();
             oldest = feed;
             camera = candidate;
@@ -129,7 +146,10 @@ public final class CameraFeedManager {
         long finished = now();
         oldest.valid = success;
         if (success) oldest.lastImage = finished;
-        else oldest.retryAfter = finished + RETRY_MS;
+        else {
+            oldest.retryAfter = finished + RETRY_MS;
+            oldest.close();
+        }
         BUDGET.finish(finished, finished - now, success);
     }
 
@@ -168,18 +188,39 @@ public final class CameraFeedManager {
         }
     }
 
+    @Nullable
+    private static Feed admitFeed(long now) {
+        Feed next = new Feed();
+        if (FEEDS.size() < CameraFeedBudget.MAX_FEEDS) return next;
+
+        // Reclaim only a feed that was not requested for several frames AND enough real time.
+        // This keeps the order of monitor draws within one frame from affecting existing feeds.
+        var iterator = FEEDS.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Feed previous = iterator.next().getValue();
+            if (!CameraFeedBudget.canReclaim(frame - previous.requestedFrame, now - previous.lastRequest)) continue;
+            next.target = previous.takeBuffer();
+            iterator.remove();
+            return next;
+        }
+        return null;
+    }
+
     public static void renderMonitor(GlobalPos key, PoseStack pose) {
         if (capturing || shader == null || Minecraft.useShaderTransparency()) return;
         Minecraft mc = Minecraft.getInstance();
-        if (world != mc.level || available(mc, key) == null) return;
+        if (world != mc.level) return;
+        CameraBlockEntity source = available(mc, key);
+        if (source == null) return;
 
         long now = now();
         Feed feed = FEEDS.get(key);
         if (feed == null) {
-            if (FEEDS.size() >= CameraFeedBudget.MAX_FEEDS) return;
-            feed = new Feed();
+            feed = admitFeed(now);
+            if (feed == null) return;
             FEEDS.put(key, feed);
         }
+        feed.bindSource(source);
         feed.requestedFrame = frame;
         feed.lastRequest = now;
         if (!feed.valid || now - feed.lastImage > CameraFeedBudget.STALE_MS) return;
